@@ -2,9 +2,11 @@
 
 declare(strict_types=1);
 
-namespace App\Entity;
+namespace App\Commande\Entity;
 
-use App\Enum\StatutCom;
+use App\Authentification\Entity\Utilisateur;
+use App\Commande\Enum\StatutCom;
+use App\Prestation\Entity\Service;
 use DateTimeImmutable;
 use Doctrine\DBAL\Types\Types;
 use InvalidArgumentException;

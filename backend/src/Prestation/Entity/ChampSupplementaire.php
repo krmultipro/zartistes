@@ -2,14 +2,15 @@
 
 declare(strict_types=1);
 
-namespace App\Entity;
+namespace App\Prestation\Entity;
 
-use App\Enum\TypeChampSupplementaire;
+use App\Prestation\Enum\TypeChampSupplementaire;
+use App\Prestation\Repository\ChampSupplementaireRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use InvalidArgumentException;
 
-#[ORM\Entity]
+#[ORM\Entity(repositoryClass: ChampSupplementaireRepository::class)]
 class ChampSupplementaire
 {
     #[ORM\Id]

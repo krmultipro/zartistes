@@ -2,9 +2,10 @@
 
 declare(strict_types=1);
 
-namespace App\Entity;
+namespace App\Transaction\Entity;
 
-use App\Enum\StatutPaie;
+use App\Commande\Entity\Commande;
+use App\Transaction\Enum\StatutPaie;
 use InvalidArgumentException;
 use Doctrine\ORM\Mapping as ORM;
 

@@ -2,8 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\Entity;
+namespace App\Prestation\Entity;
 
+use App\Authentification\Entity\Utilisateur;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity]
