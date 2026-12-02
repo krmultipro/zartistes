@@ -1,0 +1,50 @@
+services:
+  php:
+    image: zartist-php-dev
+    build: .
+    # Réutilise l’image construite sur le PC.
+    pull_policy: never
+    # Sur Linux, les fichiers créés dans backend/ appartiennent à ton compte.
+    user: "${ZARTIST_UID:-1000}:${ZARTIST_GID:-1000}"
+    environment:
+      COMPOSER_HOME: /tmp/composer
+      SYMFONY_DOCKER: "0"
+      # « database » est le nom du service PostgreSQL sur le réseau Compose.
+      DATABASE_URL: "postgresql://zartist:zartist_dev@database:5432/zartist?serverVersion=16&charset=utf8"
+    volumes:
+      - ./backend:/app
+    ports:
+      # Le serveur de développement est accessible depuis ton PC.
+      - "127.0.0.1:8000:8000"
+    command: ["php", "-S", "0.0.0.0:8000", "-t", "public"]
+    depends_on:
+      database:
+        condition: service_healthy
+
+  database:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: zartist
+      POSTGRES_USER: zartist
+      POSTGRES_PASSWORD: zartist_dev
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "pg_isready",
+          "-h",
+          "127.0.0.1",
+          "-U",
+          "zartist",
+          "-d",
+          "zartist",
+        ]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    volumes:
+      # Les données survivent à la recréation du conteneur PostgreSQL.
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:
