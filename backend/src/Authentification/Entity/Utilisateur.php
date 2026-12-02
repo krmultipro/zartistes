@@ -6,6 +6,7 @@ namespace App\Authentification\Entity;
 
 use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\Patch;
 use ApiPlatform\Metadata\Post;
 use App\Authentification\Dto\InscriptionDto;
 use App\Authentification\Repository\UtilisateurRepository;
@@ -18,15 +19,19 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Component\Serializer\Attribute\Groups;
+use Symfony\Component\Validator\Constraints as Assert;
 
 /*
  * API Platform — groupes de sérialisation :
- *  - utilisateur:lire  → profil public (visible par tous, RM01) ;
- *  - utilisateur:prive → données personnelles (email, rôles…), seulement pour l'utilisateur lui-même.
+ *  - utilisateur:lire     → profil public (visible par tous, RM01) ;
+ *  - utilisateur:prive    → données personnelles (email, rôles…), seulement pour l'utilisateur lui-même ;
+ *  - utilisateur:modifier → champs que l'utilisateur peut changer via PATCH /api/moi.
  * Le mot de passe, le code de vérification et les relations ne sont dans aucun groupe : jamais exposés.
+ * L'email et le mot de passe ne sont pas modifiables ici : ils demanderont une vérification par email.
  */
 #[ApiResource(
     operations: [
@@ -50,10 +55,22 @@ use Symfony\Component\Serializer\Attribute\Groups;
             processor: InscriptionProcessor::class,
             name: 'api_inscription',
         ),
+        // Modification de son propre profil. Le provider renvoie l'utilisateur du jeton :
+        // impossible de modifier le profil de quelqu'un d'autre.
+        // Corps en "application/merge-patch+json" : seuls les champs envoyés sont modifiés.
+        new Patch(
+            uriTemplate: '/moi',
+            normalizationContext: ['groups' => ['utilisateur:lire', 'utilisateur:prive']],
+            denormalizationContext: ['groups' => ['utilisateur:modifier']],
+            security: "is_granted('IS_AUTHENTICATED_FULLY')",
+            provider: MoiProvider::class,
+            name: 'api_moi_modifier',
+        ),
     ],
 )]
 #[ORM\Entity(repositoryClass: UtilisateurRepository::class)]
 #[ORM\UniqueConstraint(name: 'UNIQ_IDENTIFIER_EMAIL', fields: ['email'])]
+#[UniqueEntity(fields: ['identifiant'], message: 'Cet identifiant est déjà pris.')]
 class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
 {
     #[ORM\Id]
@@ -79,9 +96,19 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column]
     private ?string $password = null;
 
+    // RM02 : identifiant unique, modifiable (mêmes règles qu'à l'inscription).
     #[ORM\Column(unique: true)]
-    #[Groups(['utilisateur:lire'])]
+    #[Groups(['utilisateur:lire', 'utilisateur:modifier'])]
+    #[Assert\NotBlank]
+    #[Assert\Length(min: 3, max: 50)]
+    #[Assert\Regex(pattern: '/^[a-zA-Z0-9_.-]+$/', message: 'Lettres, chiffres, « _ », « . » et « - » uniquement.')]
     private string $identifiant;
+
+    // Message de statut affiché sur le profil (CDC §4 : « son message de statut »).
+    #[ORM\Column(length: 150, nullable: true)]
+    #[Groups(['utilisateur:lire', 'utilisateur:modifier'])]
+    #[Assert\Length(max: 150)]
+    private ?string $statut = null;
 
     /** @var Collection<int, Oeuvre> */
     #[ORM\ManyToMany(targetEntity: Oeuvre::class, inversedBy: 'utilisateursFavoris')]
@@ -102,22 +129,36 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
     public function __construct(
         string $email,
         string $password,
+        // RM03 : pseudo facultatif, doublons autorisés.
         #[ORM\Column(nullable: true)]
-        #[Groups(['utilisateur:lire'])]
+        #[Groups(['utilisateur:lire', 'utilisateur:modifier'])]
+        #[Assert\Length(max: 50)]
         private ?string $pseudo = null,
         ?string $identifiant = null,
         array $roles = [],
         #[ORM\Column(type: Types::TEXT, nullable: true)]
-        #[Groups(['utilisateur:lire'])]
+        #[Groups(['utilisateur:lire', 'utilisateur:modifier'])]
+        #[Assert\Length(max: 2000)]
         private ?string $description = null,
+        // Pour l'instant un lien HTTPS vers l'image ; le téléversement viendra avec le service de stockage.
         #[ORM\Column(type: Types::TEXT, nullable: true)]
-        #[Groups(['utilisateur:lire'])]
+        #[Groups(['utilisateur:lire', 'utilisateur:modifier'])]
+        #[Assert\Url(protocols: ['https'], requireTld: true, message: 'Lien invalide : une adresse https:// est attendue.')]
+        #[Assert\Length(max: 2048)]
         private ?string $photoProfil = null,
         #[ORM\Column(type: Types::TEXT, nullable: true)]
-        #[Groups(['utilisateur:lire'])]
+        #[Groups(['utilisateur:lire', 'utilisateur:modifier'])]
+        #[Assert\Url(protocols: ['https'], requireTld: true, message: 'Lien invalide : une adresse https:// est attendue.')]
+        #[Assert\Length(max: 2048)]
         private ?string $banniere = null,
+        // Liens vers les réseaux sociaux : liste de 10 adresses https:// au maximum.
         #[ORM\Column(type: Types::JSONB)]
-        #[Groups(['utilisateur:lire'])]
+        #[Groups(['utilisateur:lire', 'utilisateur:modifier'])]
+        #[Assert\Count(max: 10)]
+        #[Assert\All([
+            new Assert\Url(protocols: ['https'], requireTld: true, message: 'Lien invalide : une adresse https:// est attendue.'),
+            new Assert\Length(max: 2048),
+        ])]
         private array $reseaux = [],
         #[ORM\Column]
         #[Groups(['utilisateur:prive'])]
@@ -242,6 +283,71 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
     public function getPseudo(): ?string
     {
         return $this->pseudo;
+    }
+
+    // ---- Modification du profil (utilisés par PATCH /api/moi) ----
+    // Une chaîne vide est enregistrée comme null : « effacer le champ ».
+
+    public function setIdentifiant(string $identifiant): static
+    {
+        $this->identifiant = trim($identifiant);
+
+        return $this;
+    }
+
+    public function setPseudo(?string $pseudo): static
+    {
+        $this->pseudo = self::videVersNull($pseudo);
+
+        return $this;
+    }
+
+    public function setDescription(?string $description): static
+    {
+        $this->description = self::videVersNull($description);
+
+        return $this;
+    }
+
+    public function setPhotoProfil(?string $photoProfil): static
+    {
+        $this->photoProfil = self::videVersNull($photoProfil);
+
+        return $this;
+    }
+
+    public function setBanniere(?string $banniere): static
+    {
+        $this->banniere = self::videVersNull($banniere);
+
+        return $this;
+    }
+
+    /** @param list<string> $reseaux */
+    public function setReseaux(array $reseaux): static
+    {
+        $this->reseaux = array_values($reseaux);
+
+        return $this;
+    }
+
+    public function getStatut(): ?string
+    {
+        return $this->statut;
+    }
+
+    public function setStatut(?string $statut): static
+    {
+        $this->statut = self::videVersNull($statut);
+
+        return $this;
+    }
+
+    private static function videVersNull(?string $valeur): ?string
+    {
+        $valeur = $valeur === null ? null : trim($valeur);
+
+        return $valeur === '' ? null : $valeur;
     }
 
     // ---- Code identique à celui généré par make:user (MakerBundle 1.68) ----
