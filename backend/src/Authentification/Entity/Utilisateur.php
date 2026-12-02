@@ -4,7 +4,13 @@ declare(strict_types=1);
 
 namespace App\Authentification\Entity;
 
+use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\Post;
+use App\Authentification\Dto\InscriptionDto;
 use App\Authentification\Repository\UtilisateurRepository;
+use App\Authentification\State\InscriptionProcessor;
+use App\Authentification\State\MoiProvider;
 use App\Moderation\Entity\Signalement;
 use App\Oeuvre\Entity\Oeuvre;
 use DateTimeImmutable;
@@ -14,7 +20,38 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
+use Symfony\Component\Serializer\Attribute\Groups;
 
+/*
+ * API Platform — groupes de sérialisation :
+ *  - utilisateur:lire  → profil public (visible par tous, RM01) ;
+ *  - utilisateur:prive → données personnelles (email, rôles…), seulement pour l'utilisateur lui-même.
+ * Le mot de passe, le code de vérification et les relations ne sont dans aucun groupe : jamais exposés.
+ */
+#[ApiResource(
+    operations: [
+        // Profil public d'un utilisateur.
+        new Get(
+            normalizationContext: ['groups' => ['utilisateur:lire']],
+        ),
+        // Utilisateur connecté (déduit du jeton JWT).
+        new Get(
+            uriTemplate: '/moi',
+            normalizationContext: ['groups' => ['utilisateur:lire', 'utilisateur:prive']],
+            security: "is_granted('IS_AUTHENTICATED_FULLY')",
+            provider: MoiProvider::class,
+            name: 'api_moi',
+        ),
+        // Inscription : le JSON reçu est validé dans InscriptionDto, puis transformé par InscriptionProcessor.
+        new Post(
+            uriTemplate: '/inscription',
+            normalizationContext: ['groups' => ['utilisateur:lire', 'utilisateur:prive']],
+            input: InscriptionDto::class,
+            processor: InscriptionProcessor::class,
+            name: 'api_inscription',
+        ),
+    ],
+)]
 #[ORM\Entity(repositoryClass: UtilisateurRepository::class)]
 #[ORM\UniqueConstraint(name: 'UNIQ_IDENTIFIER_EMAIL', fields: ['email'])]
 class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
@@ -22,15 +59,18 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+    #[Groups(['utilisateur:lire'])]
     private ?int $id = null;
 
     #[ORM\Column(length: 180)]
+    #[Groups(['utilisateur:prive'])]
     private ?string $email = null;
 
     /**
      * @var list<string> The user roles
      */
     #[ORM\Column]
+    #[Groups(['utilisateur:prive'])]
     private array $roles = [];
 
     /**
@@ -40,6 +80,7 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
     private ?string $password = null;
 
     #[ORM\Column(unique: true)]
+    #[Groups(['utilisateur:lire'])]
     private string $identifiant;
 
     /** @var Collection<int, Oeuvre> */
@@ -62,18 +103,24 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
         string $email,
         string $password,
         #[ORM\Column(nullable: true)]
+        #[Groups(['utilisateur:lire'])]
         private ?string $pseudo = null,
         ?string $identifiant = null,
         array $roles = [],
         #[ORM\Column(type: Types::TEXT, nullable: true)]
+        #[Groups(['utilisateur:lire'])]
         private ?string $description = null,
         #[ORM\Column(type: Types::TEXT, nullable: true)]
+        #[Groups(['utilisateur:lire'])]
         private ?string $photoProfil = null,
         #[ORM\Column(type: Types::TEXT, nullable: true)]
+        #[Groups(['utilisateur:lire'])]
         private ?string $banniere = null,
         #[ORM\Column(type: Types::JSONB)]
+        #[Groups(['utilisateur:lire'])]
         private array $reseaux = [],
         #[ORM\Column]
+        #[Groups(['utilisateur:prive'])]
         private bool $emailEstVerifie = false,
         #[ORM\Column(nullable: true)]
         private ?string $codeVerification = null,

@@ -4,12 +4,17 @@ declare(strict_types=1);
 
 namespace App\Authentification\Dto;
 
+use App\Authentification\Entity\Utilisateur;
+use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Validator\Constraints as Assert;
 
 /**
- * Données JSON attendues par POST /api/inscription.
- * Symfony remplit cet objet depuis le corps de la requête puis le valide.
+ * Données JSON attendues par POST /api/inscription (entrée de l'opération API Platform).
+ * API Platform remplit cet objet depuis le corps de la requête, le valide,
+ * puis le transmet à InscriptionProcessor.
  */
+#[UniqueEntity(fields: ['email'], entityClass: Utilisateur::class, message: 'Cet email est déjà utilisé.')]
+#[UniqueEntity(fields: ['identifiant'], entityClass: Utilisateur::class, message: 'Cet identifiant est déjà pris.')]
 final class InscriptionDto
 {
     public function __construct(
