@@ -21,7 +21,10 @@ class Signalement
     private ?int $id = null;
 
     #[ORM\ManyToOne]
-    #[ORM\JoinColumn(nullable: true)]
+    #[ORM\JoinColumn(
+        nullable: true,
+        columnDefinition: 'INTEGER DEFAULT NULL CONSTRAINT signalement_une_cible CHECK (num_nonnulls(commande_id, oeuvre_id, utilisateur_cible_id) = 1)',
+    )]
     private ?Commande $commande = null;
 
     #[ORM\ManyToOne]

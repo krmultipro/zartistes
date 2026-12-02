@@ -49,6 +49,9 @@ class Service
         #[ORM\Column(nullable: true)]
         private ?int $placesDisponible = null,
     ) {
+        if ($estActif && (trim($description ?? '') === '' || trim($conditions ?? '') === '')) {
+            throw new \InvalidArgumentException('Une prestation active requiert une description et des conditions.');
+        }
         $this->oeuvreExpo = new ArrayCollection();
         $this->champsSupplementaires = new ArrayCollection();
     }

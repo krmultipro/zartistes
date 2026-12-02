@@ -85,6 +85,9 @@ class Commande
         if (!$estExterne && ($client === null || trim($descriptionDemande ?? '') === '')) {
             throw new InvalidArgumentException('Une demande interne requiert un client et une description.');
         }
+        if ($estExterne && $client === null && !filter_var($emailClientExterne, FILTER_VALIDATE_EMAIL)) {
+            throw new InvalidArgumentException('Une commande externe sans compte requiert un email de contact valide.');
+        }
         if (!array_is_list($reference) || count(array_filter($reference, 'is_string')) !== count($reference)) {
             throw new InvalidArgumentException('Les références doivent former une liste de chaînes.');
         }

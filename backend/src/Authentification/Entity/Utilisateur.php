@@ -42,11 +42,11 @@ class Utilisateur
     public function __construct(
         #[ORM\Column(length: 180, unique: true)]
         private string $email,
+        #[ORM\Column(name: 'mdp')]
+        private string $motDePasseHache,
         #[ORM\Column(nullable: true)]
         private ?string $pseudo = null,
         ?string $identifiant = null,
-        #[ORM\Column(name: 'mdp', nullable: true)]
-        private ?string $motDePasseHache = null,
         #[ORM\Column]
         private string $role = 'ROLE_USER',
         #[ORM\Column(type: Types::TEXT, nullable: true)]
@@ -64,6 +64,9 @@ class Utilisateur
         #[ORM\Column(nullable: true)]
         private ?DateTimeImmutable $codeExpiration = null,
     ) {
+        if (password_get_info($motDePasseHache)['algo'] === null) {
+            throw new \InvalidArgumentException('Un compte requiert un mot de passe haché.');
+        }
         $this->identifiant = $identifiant ?? $email;
         $this->favori = new ArrayCollection();
         $this->abonnement = new ArrayCollection();
@@ -80,7 +83,7 @@ class Utilisateur
         return $this->identifiant;
     }
 
-    public function getMotDePasseHache(): ?string
+    public function getMotDePasseHache(): string
     {
         return $this->motDePasseHache;
     }

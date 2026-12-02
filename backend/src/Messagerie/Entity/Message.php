@@ -19,20 +19,23 @@ class Message
     private ?int $id = null;
 
     public function __construct(
-        #[ORM\ManyToOne(inversedBy: 'messages')]
-        #[ORM\JoinColumn(nullable: false)]
-        private Commande $commande,
         #[ORM\ManyToOne]
         #[ORM\JoinColumn(nullable: false)]
         private Utilisateur $auteur,
+        #[ORM\ManyToOne]
+        #[ORM\JoinColumn(nullable: false)]
+        private Utilisateur $destinataire,
         #[ORM\Column(type: Types::TEXT)]
         private string $message,
+        #[ORM\ManyToOne(inversedBy: 'messages')]
+        #[ORM\JoinColumn(nullable: true)]
+        private ?Commande $commande = null,
         #[ORM\Column(type: Types::TEXT, nullable: true)]
         private ?string $pieceJointe = null,
         #[ORM\Column]
         private DateTimeImmutable $date = new DateTimeImmutable(),
     ) {
-        $commande->ajouterMessage($this);
+        $commande?->ajouterMessage($this);
     }
 
     public function getId(): ?int
@@ -40,7 +43,7 @@ class Message
         return $this->id;
     }
 
-    public function getCommande(): Commande
+    public function getCommande(): ?Commande
     {
         return $this->commande;
     }
@@ -48,6 +51,11 @@ class Message
     public function getAuteur(): Utilisateur
     {
         return $this->auteur;
+    }
+
+    public function getDestinataire(): Utilisateur
+    {
+        return $this->destinataire;
     }
 
     public function getMessage(): string
