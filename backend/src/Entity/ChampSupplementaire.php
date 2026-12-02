@@ -7,6 +7,7 @@ namespace App\Entity;
 use App\Enum\TypeChampSupplementaire;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use InvalidArgumentException;
 
 #[ORM\Entity]
 class ChampSupplementaire
@@ -34,6 +35,7 @@ class ChampSupplementaire
         #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 2)]
         private string $prixSupplementaire = '0.00',
     ) {
+        $this->verifierOptions($type, $options);
     }
 
     public function getId(): ?int
@@ -79,10 +81,62 @@ class ChampSupplementaire
     /** @param list<array{code: string, libelle: string}> $options */
     public function configurer(string $categorie, ?string $description, TypeChampSupplementaire $type, bool $estObligatoire, array $options): void
     {
+        $this->verifierOptions($type, $options);
         $this->categorie = $categorie;
         $this->description = $description;
         $this->type = $type;
         $this->estObligatoire = $estObligatoire;
         $this->options = $options;
+    }
+
+    private function verifierOptions(TypeChampSupplementaire $type, array $options): void
+    {
+        if (!array_is_list($options)) {
+            throw new InvalidArgumentException('Les options doivent former une liste.');
+        }
+        if ($type === TypeChampSupplementaire::TEXTE && $options !== []) {
+            throw new InvalidArgumentException('Un champ texte ne peut pas contenir d’options.');
+        }
+
+        $codesUtilises = [];
+        foreach ($options as $option) {
+            $code = $option['code'] ?? null;
+            $libelle = $option['libelle'] ?? null;
+            if (!is_string($code) || trim($code) === '' || !is_string($libelle) || trim($libelle) === '') {
+                throw new InvalidArgumentException('Chaque option doit avoir un code et un libellé.');
+            }
+            if (isset($codesUtilises[$code])) {
+                throw new InvalidArgumentException("Le code « $code » apparaît plusieurs fois dans ce champ.");
+            }
+            $codesUtilises[$code] = true;
+        }
+    }
+
+    public function verifierReponse(mixed $reponse): void
+    {
+        $codes = array_column($this->options, 'code');
+        $valide = match ($this->type) {
+            TypeChampSupplementaire::TEXTE => is_string($reponse) && (!$this->estObligatoire || trim($reponse) !== ''),
+            TypeChampSupplementaire::CHOIX_UNIQUE => in_array($reponse, $codes, true),
+            TypeChampSupplementaire::CHOIX_MULTIPLE => $this->choixMultipleValide($reponse, $codes),
+        };
+
+        if (!$valide) {
+            throw new InvalidArgumentException("Réponse invalide pour le champ « {$this->categorie} ».");
+        }
+    }
+
+    private function choixMultipleValide(mixed $reponse, array $codes): bool
+    {
+        if (!is_array($reponse) || !array_is_list($reponse) || ($this->estObligatoire && $reponse === [])) {
+            return false;
+        }
+        foreach ($reponse as $choix) {
+            if (!in_array($choix, $codes, true)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 }
