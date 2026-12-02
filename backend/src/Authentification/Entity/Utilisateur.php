@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Authentification\Entity;
 
+use App\Authentification\Repository\UtilisateurRepository;
 use App\Moderation\Entity\Signalement;
 use App\Oeuvre\Entity\Oeuvre;
 use DateTimeImmutable;
@@ -11,14 +12,32 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
+use Symfony\Component\Security\Core\User\UserInterface;
 
-#[ORM\Entity]
-class Utilisateur
+#[ORM\Entity(repositoryClass: UtilisateurRepository::class)]
+#[ORM\UniqueConstraint(name: 'UNIQ_IDENTIFIER_EMAIL', fields: ['email'])]
+class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
     private ?int $id = null;
+
+    #[ORM\Column(length: 180)]
+    private ?string $email = null;
+
+    /**
+     * @var list<string> The user roles
+     */
+    #[ORM\Column]
+    private array $roles = [];
+
+    /**
+     * @var string The hashed password
+     */
+    #[ORM\Column]
+    private ?string $password = null;
 
     #[ORM\Column(unique: true)]
     private string $identifiant;
@@ -40,15 +59,12 @@ class Utilisateur
     private Collection $signalements;
 
     public function __construct(
-        #[ORM\Column(length: 180, unique: true)]
-        private string $email,
-        #[ORM\Column(name: 'mdp')]
-        private string $motDePasseHache,
+        string $email,
+        string $password,
         #[ORM\Column(nullable: true)]
         private ?string $pseudo = null,
         ?string $identifiant = null,
-        #[ORM\Column]
-        private string $role = 'ROLE_USER',
+        array $roles = [],
         #[ORM\Column(type: Types::TEXT, nullable: true)]
         private ?string $description = null,
         #[ORM\Column(type: Types::TEXT, nullable: true)]
@@ -64,9 +80,12 @@ class Utilisateur
         #[ORM\Column(nullable: true)]
         private ?DateTimeImmutable $codeExpiration = null,
     ) {
-        if (password_get_info($motDePasseHache)['algo'] === null) {
+        if (password_get_info($password)['algo'] === null) {
             throw new \InvalidArgumentException('Un compte requiert un mot de passe haché.');
         }
+        $this->email = $email;
+        $this->password = $password;
+        $this->roles = $roles;
         $this->identifiant = $identifiant ?? $email;
         $this->favori = new ArrayCollection();
         $this->abonnement = new ArrayCollection();
@@ -81,16 +100,6 @@ class Utilisateur
     public function getIdentifiant(): string
     {
         return $this->identifiant;
-    }
-
-    public function getMotDePasseHache(): string
-    {
-        return $this->motDePasseHache;
-    }
-
-    public function getRole(): string
-    {
-        return $this->role;
     }
 
     public function getDescription(): ?string
@@ -183,13 +192,86 @@ class Utilisateur
         }
     }
 
-    public function getEmail(): string
+    public function getPseudo(): ?string
+    {
+        return $this->pseudo;
+    }
+
+    // ---- Code identique à celui généré par make:user (MakerBundle 1.68) ----
+
+    public function getEmail(): ?string
     {
         return $this->email;
     }
 
-    public function getPseudo(): ?string
+    public function setEmail(string $email): static
     {
-        return $this->pseudo;
+        $this->email = $email;
+
+        return $this;
+    }
+
+    /**
+     * A visual identifier that represents this user.
+     *
+     * @see UserInterface
+     */
+    public function getUserIdentifier(): string
+    {
+        return (string) $this->email;
+    }
+
+    /**
+     * @see UserInterface
+     */
+    public function getRoles(): array
+    {
+        $roles = $this->roles;
+        // guarantee every user at least has ROLE_USER
+        $roles[] = 'ROLE_USER';
+
+        return array_unique($roles);
+    }
+
+    /**
+     * @param list<string> $roles
+     */
+    public function setRoles(array $roles): static
+    {
+        $this->roles = $roles;
+
+        return $this;
+    }
+
+    /**
+     * @see PasswordAuthenticatedUserInterface
+     */
+    public function getPassword(): ?string
+    {
+        return $this->password;
+    }
+
+    public function setPassword(string $password): static
+    {
+        $this->password = $password;
+
+        return $this;
+    }
+
+    /**
+     * Ensure the session doesn't contain actual password hashes by CRC32C-hashing them, as supported since Symfony 7.3.
+     */
+    public function __serialize(): array
+    {
+        $data = (array) $this;
+        $data["\0".self::class."\0password"] = hash('crc32c', $this->password);
+
+        return $data;
+    }
+
+    #[\Deprecated]
+    public function eraseCredentials(): void
+    {
+        // @deprecated, to be removed when upgrading to Symfony 8
     }
 }

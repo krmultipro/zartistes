@@ -1,0 +1,8 @@
+_security_logout:
+    resource: security.route_loader.logout
+    type: service
+
+# Route interceptée par le pare-feu « connexion » (json_login) : aucun contrôleur n'est exécuté.
+api_connexion:
+    path: /api/connexion
+    methods: [POST]
