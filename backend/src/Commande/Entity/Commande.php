@@ -10,6 +10,10 @@ use App\Prestation\Entity\Service;
 use DateTimeImmutable;
 use Doctrine\DBAL\Types\Types;
 use InvalidArgumentException;
+use App\Messagerie\Entity\Message;
+use App\Oeuvre\Entity\Oeuvre;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity]
@@ -28,6 +32,33 @@ class Commande
 
     #[ORM\Column(enumType: StatutCom::class, nullable: true)]
     private ?StatutCom $statut;
+
+    #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 2, nullable: true)]
+    private ?string $prixPropose = null;
+
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $messageProposition = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?DateTimeImmutable $dateLivraison = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?DateTimeImmutable $dateValidation = null;
+
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: true)]
+    private ?Utilisateur $annuleePar = null;
+
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $motifAnnulation = null;
+
+    /** @var Collection<int, Oeuvre> */
+    #[ORM\OneToMany(mappedBy: 'commande', targetEntity: Oeuvre::class)]
+    private Collection $oeuvreFinale;
+
+    /** @var Collection<int, Message> */
+    #[ORM\OneToMany(mappedBy: 'commande', targetEntity: Message::class)]
+    private Collection $messages;
 
     /**
      * @param list<string> $reference
@@ -58,6 +89,8 @@ class Commande
             throw new InvalidArgumentException('Les références doivent former une liste de chaînes.');
         }
 
+        $this->oeuvreFinale = new ArrayCollection();
+        $this->messages = new ArrayCollection();
         $this->dateDemande = new DateTimeImmutable();
         $this->statut = $estExterne ? null : StatutCom::DEMANDE;
     }
@@ -115,6 +148,68 @@ class Commande
     public function getStatut(): ?StatutCom
     {
         return $this->statut;
+    }
+
+    public function getPrixPropose(): ?string
+    {
+        return $this->prixPropose;
+    }
+
+    public function getMessageProposition(): ?string
+    {
+        return $this->messageProposition;
+    }
+
+    public function getDateLivraison(): ?DateTimeImmutable
+    {
+        return $this->dateLivraison;
+    }
+
+    public function getDateValidation(): ?DateTimeImmutable
+    {
+        return $this->dateValidation;
+    }
+
+    public function getAnnuleePar(): ?Utilisateur
+    {
+        return $this->annuleePar;
+    }
+
+    public function getMotifAnnulation(): ?string
+    {
+        return $this->motifAnnulation;
+    }
+
+    /** @return list<Oeuvre> */
+    public function getOeuvreFinale(): array
+    {
+        return $this->oeuvreFinale->getValues();
+    }
+
+    public function ajouterOeuvreFinale(Oeuvre $oeuvre): void
+    {
+        if ($oeuvre->getCommande() !== $this) {
+            throw new \InvalidArgumentException('Cette relation appartient à un autre objet.');
+        }
+        if (!$this->oeuvreFinale->contains($oeuvre)) {
+            $this->oeuvreFinale->add($oeuvre);
+        }
+    }
+
+    /** @return list<Message> */
+    public function getMessages(): array
+    {
+        return $this->messages->getValues();
+    }
+
+    public function ajouterMessage(Message $message): void
+    {
+        if ($message->getCommande() !== $this) {
+            throw new \InvalidArgumentException('Cette relation appartient à un autre objet.');
+        }
+        if (!$this->messages->contains($message)) {
+            $this->messages->add($message);
+        }
     }
 
     public function fixerDateLimite(DateTimeImmutable $dateLimite): void

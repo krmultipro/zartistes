@@ -20,7 +20,7 @@ class ChampSupplementaire
 
     /** @param list<array{code: string, libelle: string}> $options */
     public function __construct(
-        #[ORM\ManyToOne]
+        #[ORM\ManyToOne(inversedBy: 'champsSupplementaires')]
         #[ORM\JoinColumn(nullable: false)]
         private Service $service,
         #[ORM\Column]
@@ -37,6 +37,7 @@ class ChampSupplementaire
         private string $prixSupplementaire = '0.00',
     ) {
         $this->verifierOptions($type, $options);
+        $service->ajouterChampSupplementaire($this);
     }
 
     public function getId(): ?int

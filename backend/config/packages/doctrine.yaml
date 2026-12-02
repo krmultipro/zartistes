@@ -38,6 +38,31 @@ doctrine:
                 is_bundle: false
                 dir: '%kernel.project_dir%/src/Transaction/Entity'
                 prefix: 'App\Transaction\Entity'
+            Oeuvre:
+                type: attribute
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Oeuvre/Entity'
+                prefix: 'App\Oeuvre\Entity'
+            Profil:
+                type: attribute
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Profil/Entity'
+                prefix: 'App\Profil\Entity'
+            Messagerie:
+                type: attribute
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Messagerie/Entity'
+                prefix: 'App\Messagerie\Entity'
+            Avis:
+                type: attribute
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Avis/Entity'
+                prefix: 'App\Avis\Entity'
+            Moderation:
+                type: attribute
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Moderation/Entity'
+                prefix: 'App\Moderation\Entity'
         controller_resolver:
             auto_mapping: false
 
