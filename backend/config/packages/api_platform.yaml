@@ -22,6 +22,16 @@ api_platform:
         json: ['application/json']
         jsonld: ['application/ld+json']
 
+    # Swagger (/api/docs) : bouton « Authorize » pour coller le jeton JWT reçu de /api/connexion.
+    # Swagger ajoute lui-même "Bearer " devant ; le jeton est conservé si on recharge la page.
+    swagger:
+        http_auth:
+            JWT:
+                scheme: bearer
+                bearerFormat: JWT
+        swagger_ui_extra_configuration:
+            persistAuthorization: true
+
     defaults:
         stateless: true
         cache_headers:
