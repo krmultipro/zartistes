@@ -22,6 +22,11 @@ api_platform:
         json: ['application/json']
         jsonld: ['application/ld+json']
 
+    # PATCH : le standard est "application/merge-patch+json" ; on accepte aussi "application/json"
+    # (même comportement : seuls les champs envoyés sont modifiés) pour simplifier React et Postman.
+    patch_formats:
+        json: ['application/merge-patch+json', 'application/json']
+
     # Swagger (/api/docs) : bouton « Authorize » pour coller le jeton JWT reçu de /api/connexion.
     # Swagger ajoute lui-même "Bearer " devant ; le jeton est conservé si on recharge la page.
     swagger:
