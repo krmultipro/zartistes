@@ -57,12 +57,15 @@ use Symfony\Component\Validator\Constraints as Assert;
         ),
         // Modification de son propre profil. Le provider renvoie l'utilisateur du jeton :
         // impossible de modifier le profil de quelqu'un d'autre.
-        // Corps en "application/merge-patch+json" : seuls les champs envoyés sont modifiés.
+        // Seuls les champs envoyés sont modifiés (JSON Merge Patch).
         new Patch(
             uriTemplate: '/moi',
             normalizationContext: ['groups' => ['utilisateur:lire', 'utilisateur:prive']],
             denormalizationContext: ['groups' => ['utilisateur:modifier']],
             security: "is_granted('IS_AUTHENTICATED_FULLY')",
+            // Sans identifiant dans l'URL, API Platform ne lit l'objet existant que pour GET :
+            // read: true force l'appel à MoiProvider, sinon il tenterait de créer un nouvel utilisateur.
+            read: true,
             provider: MoiProvider::class,
             name: 'api_moi_modifier',
         ),
