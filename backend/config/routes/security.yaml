@@ -1,0 +1,12 @@
+_security_logout:
+    resource: security.route_loader.logout
+    type: service
+
+# Route interceptée par le pare-feu « connexion » (json_login) : aucun contrôleur n'est exécuté.
+# _format: json -> la connexion est reconnue même si le client n'envoie pas
+# "Content-Type: application/json" (ex. Postman en Body « Text »).
+api_connexion:
+    path: /api/connexion
+    methods: [POST]
+    defaults:
+        _format: json

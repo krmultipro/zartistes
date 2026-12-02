@@ -4,6 +4,14 @@ declare(strict_types=1);
 
 namespace App\Authentification\Entity;
 
+use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\Patch;
+use ApiPlatform\Metadata\Post;
+use App\Authentification\Dto\InscriptionDto;
+use App\Authentification\Repository\UtilisateurRepository;
+use App\Authentification\State\InscriptionProcessor;
+use App\Authentification\State\MoiProvider;
 use App\Moderation\Entity\Signalement;
 use App\Oeuvre\Entity\Oeuvre;
 use DateTimeImmutable;
@@ -11,17 +19,96 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
+use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
+use Symfony\Component\Security\Core\User\UserInterface;
+use Symfony\Component\Serializer\Attribute\Groups;
+use Symfony\Component\Validator\Constraints as Assert;
 
-#[ORM\Entity]
-class Utilisateur
+/*
+ * API Platform — groupes de sérialisation :
+ *  - utilisateur:lire     → profil public (visible par tous, RM01) ;
+ *  - utilisateur:prive    → données personnelles (email, rôles…), seulement pour l'utilisateur lui-même ;
+ *  - utilisateur:modifier → champs que l'utilisateur peut changer via PATCH /api/moi.
+ * Le mot de passe, le code de vérification et les relations ne sont dans aucun groupe : jamais exposés.
+ * L'email et le mot de passe ne sont pas modifiables ici : ils demanderont une vérification par email.
+ */
+#[ApiResource(
+    operations: [
+        // Profil public d'un utilisateur.
+        new Get(
+            normalizationContext: ['groups' => ['utilisateur:lire']],
+        ),
+        // Utilisateur connecté (déduit du jeton JWT).
+        new Get(
+            uriTemplate: '/moi',
+            normalizationContext: ['groups' => ['utilisateur:lire', 'utilisateur:prive']],
+            security: "is_granted('IS_AUTHENTICATED_FULLY')",
+            provider: MoiProvider::class,
+            name: 'api_moi',
+        ),
+        // Inscription : le JSON reçu est validé dans InscriptionDto, puis transformé par InscriptionProcessor.
+        new Post(
+            uriTemplate: '/inscription',
+            normalizationContext: ['groups' => ['utilisateur:lire', 'utilisateur:prive']],
+            input: InscriptionDto::class,
+            processor: InscriptionProcessor::class,
+            name: 'api_inscription',
+        ),
+        // Modification de son propre profil. Le provider renvoie l'utilisateur du jeton :
+        // impossible de modifier le profil de quelqu'un d'autre.
+        // Corps en "application/merge-patch+json" : seuls les champs envoyés sont modifiés.
+        new Patch(
+            uriTemplate: '/moi',
+            normalizationContext: ['groups' => ['utilisateur:lire', 'utilisateur:prive']],
+            denormalizationContext: ['groups' => ['utilisateur:modifier']],
+            security: "is_granted('IS_AUTHENTICATED_FULLY')",
+            provider: MoiProvider::class,
+            name: 'api_moi_modifier',
+        ),
+    ],
+)]
+#[ORM\Entity(repositoryClass: UtilisateurRepository::class)]
+#[ORM\UniqueConstraint(name: 'UNIQ_IDENTIFIER_EMAIL', fields: ['email'])]
+#[UniqueEntity(fields: ['identifiant'], message: 'Cet identifiant est déjà pris.')]
+class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+    #[Groups(['utilisateur:lire'])]
     private ?int $id = null;
 
+    #[ORM\Column(length: 180)]
+    #[Groups(['utilisateur:prive'])]
+    private ?string $email = null;
+
+    /**
+     * @var list<string> The user roles
+     */
+    #[ORM\Column]
+    #[Groups(['utilisateur:prive'])]
+    private array $roles = [];
+
+    /**
+     * @var string The hashed password
+     */
+    #[ORM\Column]
+    private ?string $password = null;
+
+    // RM02 : identifiant unique, modifiable (mêmes règles qu'à l'inscription).
     #[ORM\Column(unique: true)]
+    #[Groups(['utilisateur:lire', 'utilisateur:modifier'])]
+    #[Assert\NotBlank]
+    #[Assert\Length(min: 3, max: 50)]
+    #[Assert\Regex(pattern: '/^[a-zA-Z0-9_.-]+$/', message: 'Lettres, chiffres, « _ », « . » et « - » uniquement.')]
     private string $identifiant;
+
+    // Message de statut affiché sur le profil (CDC §4 : « son message de statut »).
+    #[ORM\Column(length: 150, nullable: true)]
+    #[Groups(['utilisateur:lire', 'utilisateur:modifier'])]
+    #[Assert\Length(max: 150)]
+    private ?string $statut = null;
 
     /** @var Collection<int, Oeuvre> */
     #[ORM\ManyToMany(targetEntity: Oeuvre::class, inversedBy: 'utilisateursFavoris')]
@@ -40,33 +127,53 @@ class Utilisateur
     private Collection $signalements;
 
     public function __construct(
-        #[ORM\Column(length: 180, unique: true)]
-        private string $email,
-        #[ORM\Column(name: 'mdp')]
-        private string $motDePasseHache,
+        string $email,
+        string $password,
+        // RM03 : pseudo facultatif, doublons autorisés.
         #[ORM\Column(nullable: true)]
+        #[Groups(['utilisateur:lire', 'utilisateur:modifier'])]
+        #[Assert\Length(max: 50)]
         private ?string $pseudo = null,
         ?string $identifiant = null,
-        #[ORM\Column]
-        private string $role = 'ROLE_USER',
+        array $roles = [],
         #[ORM\Column(type: Types::TEXT, nullable: true)]
+        #[Groups(['utilisateur:lire', 'utilisateur:modifier'])]
+        #[Assert\Length(max: 2000)]
         private ?string $description = null,
+        // Pour l'instant un lien HTTPS vers l'image ; le téléversement viendra avec le service de stockage.
         #[ORM\Column(type: Types::TEXT, nullable: true)]
+        #[Groups(['utilisateur:lire', 'utilisateur:modifier'])]
+        #[Assert\Url(protocols: ['https'], requireTld: true, message: 'Lien invalide : une adresse https:// est attendue.')]
+        #[Assert\Length(max: 2048)]
         private ?string $photoProfil = null,
         #[ORM\Column(type: Types::TEXT, nullable: true)]
+        #[Groups(['utilisateur:lire', 'utilisateur:modifier'])]
+        #[Assert\Url(protocols: ['https'], requireTld: true, message: 'Lien invalide : une adresse https:// est attendue.')]
+        #[Assert\Length(max: 2048)]
         private ?string $banniere = null,
+        // Liens vers les réseaux sociaux : liste de 10 adresses https:// au maximum.
         #[ORM\Column(type: Types::JSONB)]
+        #[Groups(['utilisateur:lire', 'utilisateur:modifier'])]
+        #[Assert\Count(max: 10)]
+        #[Assert\All([
+            new Assert\Url(protocols: ['https'], requireTld: true, message: 'Lien invalide : une adresse https:// est attendue.'),
+            new Assert\Length(max: 2048),
+        ])]
         private array $reseaux = [],
         #[ORM\Column]
+        #[Groups(['utilisateur:prive'])]
         private bool $emailEstVerifie = false,
         #[ORM\Column(nullable: true)]
         private ?string $codeVerification = null,
         #[ORM\Column(nullable: true)]
         private ?DateTimeImmutable $codeExpiration = null,
     ) {
-        if (password_get_info($motDePasseHache)['algo'] === null) {
+        if (password_get_info($password)['algo'] === null) {
             throw new \InvalidArgumentException('Un compte requiert un mot de passe haché.');
         }
+        $this->email = $email;
+        $this->password = $password;
+        $this->roles = $roles;
         $this->identifiant = $identifiant ?? $email;
         $this->favori = new ArrayCollection();
         $this->abonnement = new ArrayCollection();
@@ -81,16 +188,6 @@ class Utilisateur
     public function getIdentifiant(): string
     {
         return $this->identifiant;
-    }
-
-    public function getMotDePasseHache(): string
-    {
-        return $this->motDePasseHache;
-    }
-
-    public function getRole(): string
-    {
-        return $this->role;
     }
 
     public function getDescription(): ?string
@@ -183,13 +280,151 @@ class Utilisateur
         }
     }
 
-    public function getEmail(): string
+    public function getPseudo(): ?string
+    {
+        return $this->pseudo;
+    }
+
+    // ---- Modification du profil (utilisés par PATCH /api/moi) ----
+    // Une chaîne vide est enregistrée comme null : « effacer le champ ».
+
+    public function setIdentifiant(string $identifiant): static
+    {
+        $this->identifiant = trim($identifiant);
+
+        return $this;
+    }
+
+    public function setPseudo(?string $pseudo): static
+    {
+        $this->pseudo = self::videVersNull($pseudo);
+
+        return $this;
+    }
+
+    public function setDescription(?string $description): static
+    {
+        $this->description = self::videVersNull($description);
+
+        return $this;
+    }
+
+    public function setPhotoProfil(?string $photoProfil): static
+    {
+        $this->photoProfil = self::videVersNull($photoProfil);
+
+        return $this;
+    }
+
+    public function setBanniere(?string $banniere): static
+    {
+        $this->banniere = self::videVersNull($banniere);
+
+        return $this;
+    }
+
+    /** @param list<string> $reseaux */
+    public function setReseaux(array $reseaux): static
+    {
+        $this->reseaux = array_values($reseaux);
+
+        return $this;
+    }
+
+    public function getStatut(): ?string
+    {
+        return $this->statut;
+    }
+
+    public function setStatut(?string $statut): static
+    {
+        $this->statut = self::videVersNull($statut);
+
+        return $this;
+    }
+
+    private static function videVersNull(?string $valeur): ?string
+    {
+        $valeur = $valeur === null ? null : trim($valeur);
+
+        return $valeur === '' ? null : $valeur;
+    }
+
+    // ---- Code identique à celui généré par make:user (MakerBundle 1.68) ----
+
+    public function getEmail(): ?string
     {
         return $this->email;
     }
 
-    public function getPseudo(): ?string
+    public function setEmail(string $email): static
     {
-        return $this->pseudo;
+        $this->email = $email;
+
+        return $this;
+    }
+
+    /**
+     * A visual identifier that represents this user.
+     *
+     * @see UserInterface
+     */
+    public function getUserIdentifier(): string
+    {
+        return (string) $this->email;
+    }
+
+    /**
+     * @see UserInterface
+     */
+    public function getRoles(): array
+    {
+        $roles = $this->roles;
+        // guarantee every user at least has ROLE_USER
+        $roles[] = 'ROLE_USER';
+
+        return array_unique($roles);
+    }
+
+    /**
+     * @param list<string> $roles
+     */
+    public function setRoles(array $roles): static
+    {
+        $this->roles = $roles;
+
+        return $this;
+    }
+
+    /**
+     * @see PasswordAuthenticatedUserInterface
+     */
+    public function getPassword(): ?string
+    {
+        return $this->password;
+    }
+
+    public function setPassword(string $password): static
+    {
+        $this->password = $password;
+
+        return $this;
+    }
+
+    /**
+     * Ensure the session doesn't contain actual password hashes by CRC32C-hashing them, as supported since Symfony 7.3.
+     */
+    public function __serialize(): array
+    {
+        $data = (array) $this;
+        $data["\0".self::class."\0password"] = hash('crc32c', $this->password);
+
+        return $data;
+    }
+
+    #[\Deprecated]
+    public function eraseCredentials(): void
+    {
+        // @deprecated, to be removed when upgrading to Symfony 8
     }
 }

@@ -1,0 +1,38 @@
+api_platform:
+    title: Zartist API
+    version: 1.0.0
+
+    # Architecture par module : API Platform doit lire les entités dans chaque module.
+    # Seules les classes portant #[ApiResource] sont exposées ; les autres sont ignorées.
+    mapping:
+        paths:
+            - '%kernel.project_dir%/src/Authentification/Entity'
+            - '%kernel.project_dir%/src/Avis/Entity'
+            - '%kernel.project_dir%/src/Commande/Entity'
+            - '%kernel.project_dir%/src/Messagerie/Entity'
+            - '%kernel.project_dir%/src/Moderation/Entity'
+            - '%kernel.project_dir%/src/Oeuvre/Entity'
+            - '%kernel.project_dir%/src/Prestation/Entity'
+            - '%kernel.project_dir%/src/Profil/Entity'
+            - '%kernel.project_dir%/src/Transaction/Entity'
+
+    # JSON simple en premier : c'est le format par défaut, le plus simple pour React.
+    # JSON-LD (Hydra) reste disponible avec "Accept: application/ld+json".
+    formats:
+        json: ['application/json']
+        jsonld: ['application/ld+json']
+
+    # Swagger (/api/docs) : bouton « Authorize » pour coller le jeton JWT reçu de /api/connexion.
+    # Swagger ajoute lui-même "Bearer " devant ; le jeton est conservé si on recharge la page.
+    swagger:
+        http_auth:
+            JWT:
+                scheme: bearer
+                bearerFormat: JWT
+        swagger_ui_extra_configuration:
+            persistAuthorization: true
+
+    defaults:
+        stateless: true
+        cache_headers:
+            vary: ['Content-Type', 'Authorization', 'Origin']
