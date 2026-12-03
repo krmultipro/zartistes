@@ -4,15 +4,59 @@ declare(strict_types=1);
 
 namespace App\Prestation\Entity;
 
+use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\Patch;
+use ApiPlatform\Metadata\Post;
 use App\Authentification\Entity\Utilisateur;
 use App\Oeuvre\Entity\Oeuvre;
+use App\Prestation\Dto\CreerPrestationDto;
+use App\Prestation\Dto\ModifierPrestationDto;
+use App\Prestation\State\CreerPrestationProcessor;
+use App\Prestation\State\ModifierPrestationProcessor;
+use App\Prestation\State\ModifierPrestationProvider;
+use App\Prestation\State\PrestationProvider;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Attribute\Groups;
 
+#[ApiResource(
+    operations: [
+        new Get(
+            uriTemplate: '/prestations/{id}',
+            requirements: ['id' => '[1-9][0-9]{0,9}'],
+            normalizationContext: ['groups' => ['prestation:lire'], 'skip_null_values' => false],
+            provider: PrestationProvider::class,
+            name: 'api_prestation_detail',
+        ),
+        new Post(
+            uriTemplate: '/prestations',
+            normalizationContext: ['groups' => ['prestation:lire'], 'skip_null_values' => false],
+            denormalizationContext: ['allow_extra_attributes' => false],
+            security: "is_granted('ROLE_ARTISTE')",
+            input: CreerPrestationDto::class,
+            processor: CreerPrestationProcessor::class,
+            name: 'api_prestation_creer',
+        ),
+        new Patch(
+            uriTemplate: '/prestations/{id}',
+            requirements: ['id' => '[1-9][0-9]{0,9}'],
+            inputFormats: ['json' => ['application/merge-patch+json']],
+            normalizationContext: ['groups' => ['prestation:lire'], 'skip_null_values' => false],
+            denormalizationContext: ['allow_extra_attributes' => false],
+            security: "is_granted('ROLE_ARTISTE')",
+            input: ModifierPrestationDto::class,
+            provider: ModifierPrestationProvider::class,
+            processor: ModifierPrestationProcessor::class,
+            name: 'api_prestation_modifier',
+        ),
+    ],
+)]
 #[ORM\Entity]
-class Service
+#[ORM\Table(name: 'service')]
+class Prestation
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
@@ -22,10 +66,12 @@ class Service
     /** @var Collection<int, Oeuvre> */
     #[ORM\ManyToMany(targetEntity: Oeuvre::class)]
     #[ORM\JoinTable(name: 'service_oeuvre_expo')]
+    #[ORM\JoinColumn(name: 'service_id', onDelete: 'CASCADE')]
+    #[ORM\InverseJoinColumn(name: 'oeuvre_id', onDelete: 'CASCADE')]
     private Collection $oeuvreExpo;
 
     /** @var Collection<int, ChampSupplementaire> */
-    #[ORM\OneToMany(mappedBy: 'service', targetEntity: ChampSupplementaire::class)]
+    #[ORM\OneToMany(mappedBy: 'prestation', targetEntity: ChampSupplementaire::class, cascade: ['persist'])]
     private Collection $champsSupplementaires;
 
     public function __construct(
@@ -56,42 +102,50 @@ class Service
         $this->champsSupplementaires = new ArrayCollection();
     }
 
+    #[Groups(['prestation:lire'])]
     public function getId(): ?int
     {
         return $this->id;
     }
 
+    #[Groups(['prestation:lire'])]
     public function getDescription(): ?string
     {
         return $this->description;
     }
 
+    #[Groups(['prestation:lire'])]
     public function getDomaine(): ?string
     {
         return $this->domaine;
     }
 
+    #[Groups(['prestation:lire'])]
     public function getConditions(): ?string
     {
         return $this->conditions;
     }
 
+    #[Groups(['prestation:lire'])]
     public function getPrixBase(): ?string
     {
         return $this->prixBase;
     }
 
+    #[Groups(['prestation:lire'])]
     public function getLiensImage(): array
     {
         return $this->liensImage;
     }
 
+    #[Groups(['prestation:lire'])]
     public function getPlacesDisponible(): ?int
     {
         return $this->placesDisponible;
     }
 
     /** @return list<Oeuvre> */
+    #[Groups(['prestation:lire'])]
     public function getOeuvreExpo(): array
     {
         return $this->oeuvreExpo->getValues();
@@ -110,6 +164,7 @@ class Service
     }
 
     /** @return list<ChampSupplementaire> */
+    #[Groups(['prestation:lire'])]
     public function getChampsSupplementaires(): array
     {
         return $this->champsSupplementaires->getValues();
@@ -117,7 +172,7 @@ class Service
 
     public function ajouterChampSupplementaire(ChampSupplementaire $champ): void
     {
-        if ($champ->getService() !== $this) {
+        if ($champ->getPrestation() !== $this) {
             throw new \InvalidArgumentException('Cette relation appartient à un autre objet.');
         }
         if (!$this->champsSupplementaires->contains($champ)) {
@@ -125,11 +180,13 @@ class Service
         }
     }
 
+    #[Groups(['prestation:lire'])]
     public function getArtiste(): Utilisateur
     {
         return $this->artiste;
     }
 
+    #[Groups(['prestation:lire'])]
     public function getTitre(): string
     {
         return $this->titre;
