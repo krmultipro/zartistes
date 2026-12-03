@@ -20,3 +20,6 @@ if (!$key || !openssl_pkey_export($key, $privateKey)) {
 $_SERVER['JWT_SECRET_KEY'] = $_ENV['JWT_SECRET_KEY'] = $privateKey;
 $_SERVER['JWT_PUBLIC_KEY'] = $_ENV['JWT_PUBLIC_KEY'] = openssl_pkey_get_details($key)['key'];
 $_SERVER['JWT_PASSPHRASE'] = $_ENV['JWT_PASSPHRASE'] = '';
+
+// Le webhook de recette est signé localement et ne nécessite aucune clé Stripe réelle.
+$_SERVER['STRIPE_WEBHOOK_SECRET'] = $_ENV['STRIPE_WEBHOOK_SECRET'] = 'whsec_recette_locale';

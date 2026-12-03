@@ -5,38 +5,11 @@ declare(strict_types=1);
 namespace App\Tests\Commande;
 
 use App\Commande\Entity\Commande;
-use App\Tests\Prestation\PrestationApiTestCase;
 use Symfony\Component\Mailer\Messenger\SendEmailMessage;
 use Symfony\Component\Messenger\Stamp\ReceivedStamp;
 
-final class SuiviCommandeTest extends PrestationApiTestCase
+final class SuiviCommandeTest extends CommandeApiTestCase
 {
-    private function requete(string $jeton, string $methode, string $url, array $donnees = []): void
-    {
-        $this->navigateur->jsonRequest($methode, $url, $donnees, ['HTTP_AUTHORIZATION' => 'Bearer '.$jeton]);
-    }
-
-    private function commander(string $client, string $artiste): int
-    {
-        $url = $this->creerFiche($artiste, $this->ficheValide());
-        $this->requete($client, 'POST', '/api/commandes', [
-            'prestationId' => (int) basename($url),
-            'descriptionDemande' => 'Un portrait en couleur.',
-        ]);
-        self::assertResponseStatusCodeSame(201);
-
-        return $this->lireJson()['id'];
-    }
-
-    private function proposition(): array
-    {
-        return [
-            'prixPropose' => '150.00',
-            'messageProposition' => 'Un portrait en couleur, livré en PNG.',
-            'dateLimite' => (new \DateTimeImmutable('+10 days'))->format('Y-m-d'),
-        ];
-    }
-
     public function testCmd19HistoriquePersonnel(): void
     {
         $client = $this->connecterCompte('ROLE_USER');
@@ -79,6 +52,11 @@ final class SuiviCommandeTest extends PrestationApiTestCase
         $artiste = $this->connecterCompte('ROLE_ARTISTE');
         $client = $this->connecterCompte('ROLE_USER');
         $id = $this->commander($client, $artiste);
+        $this->requete($artiste, 'GET', '/api/notifications');
+        self::assertResponseStatusCodeSame(200);
+        $avisArtisteAvant = $this->lireJson();
+        $file = static::getContainer()->get('messenger.transport.emails');
+        $emailsAvant = $file->getMessageCount();
         $emailClient = $this->em->find(Commande::class, $id)->getClient()->getEmail();
         $offre = $this->proposition();
         $url = '/api/commandes/'.$id;
@@ -101,20 +79,27 @@ final class SuiviCommandeTest extends PrestationApiTestCase
         self::assertStringContainsString('150.00', $this->lireJson()[0]['message']);
         $this->requete($artiste, 'GET', '/api/notifications');
         self::assertResponseStatusCodeSame(200);
-        self::assertSame([], $this->lireJson());
+        self::assertSame($avisArtisteAvant, $this->lireJson());
 
         // Reproduire le traitement du worker avec le transport mail de recette.
-        $file = static::getContainer()->get('messenger.transport.emails');
-        self::assertSame(1, $file->getMessageCount());
-        $enveloppes = iterator_to_array($file->get(), false);
-        self::assertCount(1, $enveloppes);
-        $enveloppe = $enveloppes[0];
-        self::assertInstanceOf(SendEmailMessage::class, $enveloppe->getMessage());
-        static::getContainer()->get('messenger.default_bus')->dispatch($enveloppe->with(new ReceivedStamp('emails')));
-        $file->ack($enveloppe);
-        self::assertEmailCount(1);
-        $email = self::getMailerMessage();
-        self::assertEmailAddressContains($email, 'To', $emailClient);
+        $total = $file->getMessageCount();
+        self::assertSame($emailsAvant + 1, $total);
+        for ($i = 0; $i < $total; ++$i) {
+            $enveloppes = iterator_to_array($file->get(), false);
+            self::assertCount(1, $enveloppes);
+            $enveloppe = $enveloppes[0];
+            self::assertInstanceOf(SendEmailMessage::class, $enveloppe->getMessage());
+            static::getContainer()->get('messenger.default_bus')->dispatch($enveloppe->with(new ReceivedStamp('emails')));
+            $file->ack($enveloppe);
+        }
+        self::assertEmailCount($total);
+        $emailsClient = array_filter(self::getMailerEvents(), static fn ($evenement): bool =>
+            !$evenement->isQueued() && in_array($emailClient, array_map(
+                static fn ($adresse): string => $adresse->getAddress(),
+                $evenement->getMessage()->getTo(),
+            ), true));
+        self::assertCount(1, $emailsClient);
+        $email = reset($emailsClient)->getMessage();
         self::assertEmailTextBodyContains($email, '150.00');
         self::assertEmailTextBodyContains($email, (string) $id);
     }
@@ -123,9 +108,10 @@ final class SuiviCommandeTest extends PrestationApiTestCase
     {
         $client = $this->connecterCompte('ROLE_USER');
         $id = $this->commander($client, $this->connecterCompte('ROLE_ARTISTE'));
+        $emailsAvant = static::getContainer()->get('messenger.transport.emails')->getMessageCount();
         $this->requete($this->connecterCompte('ROLE_ARTISTE'), 'POST', '/api/commandes/'.$id.'/proposition', $this->proposition());
         self::assertResponseStatusCodeSame(404);
-        $this->verifierDemandeIntacte($id, $client);
+        $this->verifierDemandeIntacte($id, $client, $emailsAvant);
     }
 
     public function testCmd02UnePropositionIncompleteEstRefusee(): void
@@ -133,6 +119,7 @@ final class SuiviCommandeTest extends PrestationApiTestCase
         $artiste = $this->connecterCompte('ROLE_ARTISTE');
         $client = $this->connecterCompte('ROLE_USER');
         $id = $this->commander($client, $artiste);
+        $emailsAvant = static::getContainer()->get('messenger.transport.emails')->getMessageCount();
         foreach (array_keys($this->proposition()) as $champ) {
             $offre = $this->proposition();
             unset($offre[$champ]);
@@ -140,10 +127,10 @@ final class SuiviCommandeTest extends PrestationApiTestCase
             self::assertResponseStatusCodeSame(422);
             self::assertContains($champ, array_column($this->lireJson()['violations'], 'propertyPath'));
         }
-        $this->verifierDemandeIntacte($id, $client);
+        $this->verifierDemandeIntacte($id, $client, $emailsAvant);
     }
 
-    private function verifierDemandeIntacte(int $id, string $client): void
+    private function verifierDemandeIntacte(int $id, string $client, int $emailsAvant): void
     {
         $this->em->clear();
         $this->requete($client, 'GET', '/api/commandes/'.$id);
@@ -153,6 +140,6 @@ final class SuiviCommandeTest extends PrestationApiTestCase
         $this->requete($client, 'GET', '/api/notifications');
         self::assertResponseStatusCodeSame(200);
         self::assertSame([], $this->lireJson());
-        self::assertSame(0, static::getContainer()->get('messenger.transport.emails')->getMessageCount());
+        self::assertSame($emailsAvant, static::getContainer()->get('messenger.transport.emails')->getMessageCount());
     }
 }

@@ -49,14 +49,140 @@
       <h1>Recette Prestation et Commande</h1>
       <p class="meta">Exécution du <time datetime="2026-12-03">3 décembre 2026</time> sur
         <code>zartist_test</code> · PHPUnit 11.5.58</p>
-      <p><strong>16 tests Prestation et 10 tests Commande réussis.</strong></p>
-      <pre aria-label="Résultat de la suite PHPUnit"><code>OK (26 tests, 279 assertions)</code></pre>
+      <p><strong>Prestation : 16 réussites sur 16. Commande : 12 réussites et 14 échecs sur 26.</strong></p>
+      <pre aria-label="Résultat de la suite PHPUnit"><code>42 tests · 402 assertions · 28 réussites · 14 échecs · 0 erreur · 0 test ignoré</code></pre>
       <ul class="legend" aria-label="Légende des résultats">
         <li class="status passed">Réussi</li>
         <li class="status blocked">Bloqué</li>
         <li class="status failed">Échoué</li>
       </ul>
     </header>
+    <article aria-labelledby="cycle-commande">
+      <h2 id="cycle-commande">Commande · Résultats des 16 nouveaux tests</h2>
+      <p>Les routes de contre-demande, paiement, démarrage, livraison, validation, annulation et dépôt externe ainsi que le webhook Stripe constituent les points d’entrée proposés pour la suite du développement. Un retour 404 sur une route absente laisse la règle métier à vérifier.</p>
+      <section class="cas">
+        <h3>CMD-01 et CMD-16 · Réception d’une demande</h3>
+        <dl>
+          <div><dt>Action et attendu</dt><dd>Le client envoie une demande. L’artiste doit pouvoir la retrouver et recevoir un avis dans l’application et un email.</dd></div>
+          <div><dt>Résultat observé</dt><dd>La commande est enregistrée en DEMANDE. Pour l’artiste, le test relève zéro nouvel avis et zéro email.</dd></div>
+          <div><dt>Verdict</dt><dd><span class="status failed">Échoué</span></dd></div>
+        </dl>
+      </section>
+      <section class="cas">
+        <h3>CMD-03 et CMD-16 · Négociation</h3>
+        <dl>
+          <div><dt>Action et attendu</dt><dd>Le client répond à la proposition. L’artiste reçoit un avis et un email, puis peut proposer 140 €. Un deuxième tour doit permettre de proposer 130 €.</dd></div>
+          <div><dt>Résultat observé</dt><dd>La première contre-demande renvoie 404. Les tours suivants et leurs notifications restent à vérifier.</dd></div>
+          <div><dt>Verdict</dt><dd><span class="status failed">Échoué</span></dd></div>
+        </dl>
+      </section>
+      <section class="cas">
+        <h3>CMD-04 et CMD-16 · Confirmation du paiement</h3>
+        <dl>
+          <div><dt>Action et attendu</dt><dd>Un événement Stripe signé localement confirme 150 € sur une proposition. La commande doit passer en file d’attente, le paiement en NON_TRANSFERE et l’artiste recevoir la notification.</dd></div>
+          <div><dt>Résultat observé</dt><dd>Le webhook renvoie 404. La confirmation et ses effets restent à vérifier. Le test simule la confirmation après ouverture de la tentative. Le parcours Checkout hébergé en mode test reste à réaliser.</dd></div>
+          <div><dt>Verdict</dt><dd><span class="status failed">Échoué</span></dd></div>
+        </dl>
+      </section>
+      <section class="cas">
+        <h3>CMD-05 et CMD-16 · Démarrage</h3>
+        <dl>
+          <div><dt>Action et attendu</dt><dd>Sur une commande financée en file d’attente, l’artiste démarre le travail. Le statut attendu est EN_COURS et le client doit être notifié.</dd></div>
+          <div><dt>Résultat observé</dt><dd>Le démarrage renvoie 404.</dd></div>
+          <div><dt>Verdict</dt><dd><span class="status failed">Échoué</span></dd></div>
+        </dl>
+      </section>
+      <section class="cas">
+        <h3>CMD-06 et CMD-16 · Livraison et validation</h3>
+        <dl>
+          <div><dt>Action et attendu</dt><dd>L’artiste livre le lien du portrait, puis le client valide. Le test attend le livrable enregistré, les deux dates, le statut TERMINEE et une notification à l’artiste.</dd></div>
+          <div><dt>Résultat observé</dt><dd>La livraison renvoie 404. La validation qui suit dans ce test reste à vérifier.</dd></div>
+          <div><dt>Verdict</dt><dd><span class="status failed">Échoué</span></dd></div>
+        </dl>
+      </section>
+      <section class="cas">
+        <h3>CMD-07 · Retour en proposition</h3>
+        <dl>
+          <div><dt>Action et attendu</dt><dd>L’artiste tente de ramener à 5 € une commande de 150 € déjà en cours.</dd></div>
+          <div><dt>Résultat observé</dt><dd>La proposition renvoie 409. Après relecture, la commande reste EN_COURS au prix de 150 €.</dd></div>
+          <div><dt>Verdict</dt><dd><span class="status passed">Réussi</span></dd></div>
+        </dl>
+      </section>
+      <section class="cas">
+        <h3>CMD-08 · Démarrage sans paiement</h3>
+        <dl>
+          <div><dt>Action et attendu</dt><dd>L’artiste tente de démarrer une simple demande. Le test attend un conflit et la conservation des statuts de commande et de paiement.</dd></div>
+          <div><dt>Résultat observé</dt><dd>Le démarrage renvoie 404. La règle métier reste à vérifier.</dd></div>
+          <div><dt>Verdict</dt><dd><span class="status failed">Échoué</span></dd></div>
+        </dl>
+      </section>
+      <section class="cas">
+        <h3>CMD-09 · Expiration de la demande</h3>
+        <dl>
+          <div><dt>Action et attendu</dt><dd>Deux demandes sont créées avec une horloge de test. Juste avant sept jours, une proposition doit être acceptée. À sept jours, la seconde doit être refusée et la demande doit apparaître comme expirée dans les historiques du client et de l’artiste.</dd></div>
+          <div><dt>Résultat observé</dt><dd>Les deux propositions renvoient 200. Le refus attendu à sept jours manque. Le test s’arrête avant la lecture des historiques.</dd></div>
+          <div><dt>Verdict</dt><dd><span class="status failed">Échoué</span></dd></div>
+        </dl>
+      </section>
+      <section class="cas">
+        <h3>CMD-10 · Expiration de la proposition</h3>
+        <dl>
+          <div><dt>Action et attendu</dt><dd>L’artiste propose un tarif trois jours après la demande. Sept jours après cette proposition, le client tente de payer avant la date limite de livraison. Le test attend un refus et le statut EXPIREE dans les deux historiques.</dd></div>
+          <div><dt>Résultat observé</dt><dd>Le paiement renvoie 404. Le contrôle de l’âge de la proposition et la relecture des historiques restent à vérifier.</dd></div>
+          <div><dt>Verdict</dt><dd><span class="status failed">Échoué</span></dd></div>
+        </dl>
+      </section>
+      <section class="cas">
+        <h3>CMD-11 · Paiement par un autre client</h3>
+        <dl>
+          <div><dt>Action et attendu</dt><dd>Un autre compte tente de payer la proposition. Le test attend 403 et un paiement toujours en attente.</dd></div>
+          <div><dt>Résultat observé</dt><dd>Le paiement renvoie 404. Le contrôle du propriétaire reste à vérifier.</dd></div>
+          <div><dt>Verdict</dt><dd><span class="status failed">Échoué</span></dd></div>
+        </dl>
+      </section>
+      <section class="cas">
+        <h3>CMD-12 · Commande externe</h3>
+        <dl>
+          <div><dt>Action et attendu</dt><dd>Un invité envoie une description et son email chez un artiste qui accepte les demandes externes. Le test vérifie la relecture du contact par l’artiste et l’absence de paiement interne.</dd></div>
+          <div><dt>Résultat observé</dt><dd>Le dépôt externe renvoie 404.</dd></div>
+          <div><dt>Verdict</dt><dd><span class="status failed">Échoué</span></dd></div>
+        </dl>
+      </section>
+      <section class="cas">
+        <h3>CMD-13 · Refus des commandes externes</h3>
+        <dl>
+          <div><dt>Action et attendu</dt><dd>Un invité envoie une demande valide chez un artiste qui dispose de deux places mais refuse les demandes externes.</dd></div>
+          <div><dt>Résultat observé</dt><dd>Le dépôt renvoie 404. Aucune commande enregistrée. Le refus métier reste à vérifier, ainsi que l’indisponibilité du dépôt sur l’interface.</dd></div>
+          <div><dt>Verdict</dt><dd><span class="status failed">Échoué</span></dd></div>
+        </dl>
+      </section>
+      <section class="cas">
+        <h3>CMD-14 et CMD-18 · Données obligatoires</h3>
+        <dl>
+          <div><dt>Action et attendu</dt><dd>Deux tests omettent successivement l’email et la description chez un artiste qui accepte les demandes. Chacun attend 422 sur le champ concerné.</dd></div>
+          <div><dt>Résultat observé</dt><dd>Les deux dépôts renvoient 404. Aucune commande enregistrée. La validation des champs reste à vérifier.</dd></div>
+          <div><dt>Verdict</dt><dd><span class="status failed">Échoué</span></dd></div>
+        </dl>
+      </section>
+      <section class="cas">
+        <h3>CMD-16 · Annulation avant paiement</h3>
+        <dl>
+          <div><dt>Action et attendu</dt><dd>Le client annule sa demande. Le statut attendu est ANNULEE et l’artiste doit recevoir un avis dans l’application et un email.</dd></div>
+          <div><dt>Résultat observé</dt><dd>L’annulation renvoie 404. La notification lors de la proposition tarifaire est validée séparément dans la section historique et proposition.</dd></div>
+          <div><dt>Verdict</dt><dd><span class="status failed">Échoué</span></dd></div>
+        </dl>
+      </section>
+      <section class="cas">
+        <h3>CMD-17 · Prestation complète</h3>
+        <dl>
+          <div><dt>Action et attendu</dt><dd>La fiche publique indique zéro place. Un client connecté tente quand même de déposer une demande.</dd></div>
+          <div><dt>Résultat observé</dt><dd>Le GET expose zéro place, le POST renvoie 422 et aucune commande n’est créée. Le libellé affiché à l’écran reste à vérifier.</dd></div>
+          <div><dt>Verdict</dt><dd><span class="status passed">Réussi</span></dd></div>
+        </dl>
+      </section>
+      <p><a href="../backend/tests/Commande/CycleCommandeTest.php">Tests du cycle de commande</a> ·
+        <a href="../backend/tests/Commande/DemandeExterneTest.php">Tests des demandes externes</a></p>
+    </article>
     <article aria-labelledby="prix-formulaire">
       <h2 id="prix-formulaire">Prix indicatif et commandes après modification de la prestation</h2>
       <p>Au premier passage, seul le test de dépublication réussissait. Le calcul du prix manquait et l’API rejetait les propriétés prixIndicatif et champsSupplementaires dans les requêtes testées.</p>
@@ -311,8 +437,7 @@
       </section>
       <a href="../backend/tests/Prestation/ModificationPrestationTest.php">Consulter les tests PHPUnit de cette section</a>
     </article>
-    <footer>Rapport statique · Révision de base <code>ae0cafe</code> avec les changements locaux sur le prix indicatif et le formulaire.
-      La notification de l’artiste prévue par le scénario complet CMD-01 reste à implémenter.</footer>
+    <footer>Recette backend sur la révision <code>db4a104</code> avec les tests Commande ajoutés localement.</footer>
   </main>
 </body>
 </html>
