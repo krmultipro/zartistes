@@ -4,10 +4,28 @@ declare(strict_types=1);
 
 namespace App\Commande\Entity;
 
+use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\GetCollection;
+use ApiPlatform\Metadata\Post;
+use ApiPlatform\Metadata\QueryParameter;
 use App\Authentification\Entity\Utilisateur;
+use App\Commande\Dto\CreerCommandeDto;
+use App\Commande\Dto\ProposerTarifDto;
 use App\Commande\Enum\StatutCom;
+use App\Commande\State\CommandeProvider;
+use App\Commande\State\CreerCommandeProcessor;
+use App\Commande\State\ProposerTarifProcessor;
 use App\Prestation\Entity\Prestation;
+use App\Commande\Dto\AnnulationDto;
+use App\Commande\Dto\ContreDemandeDto;
+use App\Commande\Dto\DemandeExterneDto;
+use App\Commande\Dto\LivraisonDto;
+use App\Commande\State\CycleCommandeProcessor;
+use App\Commande\State\DemandeExterneProcessor;
+use App\Transaction\Dto\SessionPaiement;
 use DateTimeImmutable;
+use Symfony\Component\Clock\Clock;
 use Doctrine\DBAL\Types\Types;
 use InvalidArgumentException;
 use App\Messagerie\Entity\Message;
@@ -15,7 +33,125 @@ use App\Oeuvre\Entity\Oeuvre;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Attribute\Groups;
 
+#[ApiResource(
+    operations: [
+        new GetCollection(
+            uriTemplate: '/commandes',
+            order: ['dateDemande' => 'DESC', 'id' => 'DESC'],
+            parameters: [
+                'vue' => new QueryParameter(
+                    schema: ['type' => 'string', 'enum' => ['achats', 'recues']],
+                    description: 'Achats du compte (par défaut) ou commandes reçues pour ses prestations.',
+                ),
+            ],
+            name: 'api_commandes_liste',
+        ),
+        new Get(
+            uriTemplate: '/commandes/{id}',
+            requirements: ['id' => '[1-9][0-9]{0,9}'],
+            normalizationContext: ['groups' => ['commande:lire', 'commande:detail']],
+            provider: CommandeProvider::class,
+            name: 'api_commande_detail',
+        ),
+        new Post(
+            uriTemplate: '/commandes',
+            input: CreerCommandeDto::class,
+            denormalizationContext: ['allow_extra_attributes' => false],
+            processor: CreerCommandeProcessor::class,
+            name: 'api_commande_creer',
+        ),
+        new Post(
+            uriTemplate: '/commandes/{id}/proposition',
+            requirements: ['id' => '[1-9][0-9]{0,9}'],
+            status: 200,
+            input: ProposerTarifDto::class,
+            read: false,
+            security: "is_granted('ROLE_ARTISTE')",
+            denormalizationContext: ['allow_extra_attributes' => false],
+            processor: ProposerTarifProcessor::class,
+            name: 'api_commande_proposition',
+        ),
+        new Post(
+            uriTemplate: '/commandes/externes',
+            status: 201,
+            input: DemandeExterneDto::class,
+            read: false,
+            security: "is_granted('PUBLIC_ACCESS')",
+            denormalizationContext: ['allow_extra_attributes' => false],
+            processor: DemandeExterneProcessor::class,
+            name: 'api_commande_externes',
+        ),
+        new Post(
+            uriTemplate: '/commandes/{id}/contre-demande',
+            requirements: ['id' => '[1-9][0-9]{0,9}'],
+            status: 200,
+            input: ContreDemandeDto::class,
+            read: false,
+            security: "is_granted('ROLE_USER')",
+            denormalizationContext: ['allow_extra_attributes' => false],
+            processor: CycleCommandeProcessor::class,
+            name: 'api_commande_contre_demande',
+        ),
+        new Post(
+            uriTemplate: '/commandes/{id}/demarrer',
+            requirements: ['id' => '[1-9][0-9]{0,9}'],
+            status: 200,
+            input: false,
+            read: false,
+            security: "is_granted('ROLE_ARTISTE')",
+            processor: CycleCommandeProcessor::class,
+            name: 'api_commande_demarrer',
+        ),
+        new Post(
+            uriTemplate: '/commandes/{id}/livrer',
+            requirements: ['id' => '[1-9][0-9]{0,9}'],
+            status: 200,
+            input: LivraisonDto::class,
+            read: false,
+            security: "is_granted('ROLE_ARTISTE')",
+            denormalizationContext: ['allow_extra_attributes' => false],
+            processor: CycleCommandeProcessor::class,
+            name: 'api_commande_livrer',
+        ),
+        new Post(
+            uriTemplate: '/commandes/{id}/valider',
+            requirements: ['id' => '[1-9][0-9]{0,9}'],
+            status: 200,
+            input: false,
+            read: false,
+            security: "is_granted('ROLE_USER')",
+            processor: CycleCommandeProcessor::class,
+            name: 'api_commande_valider',
+        ),
+        new Post(
+            uriTemplate: '/commandes/{id}/annuler',
+            requirements: ['id' => '[1-9][0-9]{0,9}'],
+            status: 200,
+            input: AnnulationDto::class,
+            read: false,
+            security: "is_granted('ROLE_USER')",
+            denormalizationContext: ['allow_extra_attributes' => false],
+            processor: CycleCommandeProcessor::class,
+            name: 'api_commande_annuler',
+        ),
+        new Post(
+            uriTemplate: '/commandes/{id}/paiement',
+            requirements: ['id' => '[1-9][0-9]{0,9}'],
+            status: 200,
+            input: false,
+            read: false,
+            security: "is_granted('ROLE_USER')",
+            output: SessionPaiement::class,
+            normalizationContext: [],
+            processor: CycleCommandeProcessor::class,
+            name: 'api_commande_paiement',
+        ),
+    ],
+    normalizationContext: ['groups' => ['commande:lire']],
+    security: "is_granted('ROLE_USER')",
+)]
 #[ORM\Entity]
 class Commande
 {
@@ -26,6 +162,9 @@ class Commande
 
     #[ORM\Column]
     private DateTimeImmutable $dateDemande;
+
+    #[ORM\Column(nullable: true)]
+    private ?DateTimeImmutable $expireLe = null;
 
     #[ORM\Column(nullable: true)]
     private ?DateTimeImmutable $dateLimite = null;
@@ -81,8 +220,13 @@ class Commande
         private array $reference = [],
         #[ORM\Column(type: Types::JSONB)]
         private array $reponsesForm = [],
+        #[ORM\Column(type: Types::DECIMAL, precision: 16, scale: 2, nullable: true)]
+        private ?string $prixIndicatif = null,
     ) {
-        if (!$estExterne && ($client === null || trim($descriptionDemande ?? '') === '')) {
+        if (trim($descriptionDemande ?? '') === '') {
+            throw new InvalidArgumentException('Une demande requiert une description.');
+        }
+        if (!$estExterne && $client === null) {
             throw new InvalidArgumentException('Une demande interne requiert un client et une description.');
         }
         if ($estExterne && $client === null && !filter_var($emailClientExterne, FILTER_VALIDATE_EMAIL)) {
@@ -94,10 +238,12 @@ class Commande
 
         $this->oeuvreFinale = new ArrayCollection();
         $this->messages = new ArrayCollection();
-        $this->dateDemande = new DateTimeImmutable();
+        $this->dateDemande = Clock::get()->now();
+        $this->expireLe = $estExterne ? null : $this->dateDemande->modify('+7 days');
         $this->statut = $estExterne ? null : StatutCom::DEMANDE;
     }
 
+    #[Groups(['commande:lire'])]
     public function getId(): ?int
     {
         return $this->id;
@@ -113,9 +259,16 @@ class Commande
         return $this->client;
     }
 
+    #[Groups(['commande:lire'])]
     public function getDescriptionDemande(): ?string
     {
         return $this->descriptionDemande;
+    }
+
+    #[Groups(['commande:lire'])]
+    public function getEstExterne(): bool
+    {
+        return $this->estExterne();
     }
 
     public function estExterne(): bool
@@ -123,51 +276,86 @@ class Commande
         return $this->estExterne;
     }
 
+    #[Groups(['commande:detail'])]
     public function getEmailClientExterne(): ?string
     {
         return $this->emailClientExterne;
     }
 
+    #[Groups(['commande:lire'])]
     public function getReference(): array
     {
         return $this->reference;
     }
 
+    #[Groups(['commande:lire'])]
     public function getReponsesForm(): array
     {
         return $this->reponsesForm;
     }
 
+    #[Groups(['commande:lire'])]
     public function getDateDemande(): DateTimeImmutable
     {
         return $this->dateDemande;
     }
 
+    #[Groups(['commande:lire'])]
     public function getDateLimite(): ?DateTimeImmutable
     {
         return $this->dateLimite;
     }
 
+    #[Groups(['commande:lire'])]
     public function getStatut(): ?StatutCom
     {
+        return $this->statutAu(Clock::get()->now());
+    }
+
+    public function statutAu(DateTimeImmutable $date): ?StatutCom
+    {
+        if (in_array($this->statut, [StatutCom::DEMANDE, StatutCom::PROPOSITION], true)
+            && $this->expireLe !== null && $date >= $this->expireLe) {
+            return StatutCom::EXPIREE;
+        }
+        // Un webhook peut être livré après l’expiration pour un paiement confirmé à temps.
+        if ($this->statut === StatutCom::EXPIREE && $date < $this->expireLe) {
+            return $this->prixPropose === null ? StatutCom::DEMANDE : StatutCom::PROPOSITION;
+        }
         return $this->statut;
     }
 
+    public function enregistrerExpiration(): void
+    {
+        $this->exigerStatut(StatutCom::EXPIREE);
+        $this->statut = StatutCom::EXPIREE;
+    }
+
+    #[Groups(['commande:lire'])]
+    public function getPrixIndicatif(): ?string
+    {
+        return $this->prixIndicatif;
+    }
+
+    #[Groups(['commande:lire'])]
     public function getPrixPropose(): ?string
     {
         return $this->prixPropose;
     }
 
+    #[Groups(['commande:lire'])]
     public function getMessageProposition(): ?string
     {
         return $this->messageProposition;
     }
 
+    #[Groups(['commande:detail'])]
     public function getDateLivraison(): ?DateTimeImmutable
     {
         return $this->dateLivraison;
     }
 
+    #[Groups(['commande:detail'])]
     public function getDateValidation(): ?DateTimeImmutable
     {
         return $this->dateValidation;
@@ -218,5 +406,84 @@ class Commande
     public function fixerDateLimite(DateTimeImmutable $dateLimite): void
     {
         $this->dateLimite = $dateLimite;
+    }
+
+    public function proposerTarif(string $prix, string $message, DateTimeImmutable $dateLimite): void
+    {
+        if ($this->getStatut() !== StatutCom::DEMANDE || $this->estExterne) {
+            throw new \DomainException('Seule une demande interne en attente de proposition peut recevoir un tarif.');
+        }
+
+        $this->prixPropose = $prix;
+        $this->messageProposition = $message;
+        $this->dateLimite = $dateLimite;
+        $this->statut = StatutCom::PROPOSITION;
+        $this->expireLe = Clock::get()->now()->modify('+7 days');
+    }
+
+    public function contreDemander(): void
+    {
+        $this->exigerStatut(StatutCom::PROPOSITION);
+        $this->statut = StatutCom::DEMANDE;
+        $this->prixPropose = null;
+        $this->dateLimite = null;
+        $this->messageProposition = null;
+        $this->expireLe = Clock::get()->now()->modify('+7 days');
+    }
+
+    public function confirmerPaiement(DateTimeImmutable $datePaiement): void
+    {
+        if ($this->statutAu($datePaiement) !== StatutCom::PROPOSITION) {
+            throw new \DomainException('La proposition ne peut plus être payée.');
+        }
+        $this->statut = StatutCom::EN_FIL_ATTENTE;
+    }
+
+    public function demarrer(): void
+    {
+        $this->exigerStatut(StatutCom::EN_FIL_ATTENTE);
+        $this->statut = StatutCom::EN_COURS;
+    }
+
+    public function livrer(): void
+    {
+        $this->exigerStatut(StatutCom::EN_COURS);
+        if ($this->dateLivraison !== null) {
+            throw new \DomainException('Cette commande a déjà été livrée.');
+        }
+        $this->dateLivraison = Clock::get()->now();
+    }
+
+    #[Groups(['commande:detail'])]
+    public function getLivrables(): array
+    {
+        return array_map(static fn (Oeuvre $oeuvre): string => $oeuvre->getLienFichier(), $this->getOeuvreFinale());
+    }
+
+    public function valider(): void
+    {
+        $this->exigerStatut(StatutCom::EN_COURS);
+        if ($this->dateLivraison === null) {
+            throw new \DomainException('La commande doit être livrée avant sa validation.');
+        }
+        $this->dateValidation = Clock::get()->now();
+        $this->statut = StatutCom::TERMINEE;
+    }
+
+    public function annulerAvantPaiement(Utilisateur $auteur, string $motif): void
+    {
+        if (!in_array($this->getStatut(), [StatutCom::DEMANDE, StatutCom::PROPOSITION], true)) {
+            throw new \DomainException('Seule une demande ou une proposition en attente peut être annulée ici.');
+        }
+        $this->statut = StatutCom::ANNULEE;
+        $this->annuleePar = $auteur;
+        $this->motifAnnulation = $motif;
+    }
+
+    public function exigerStatut(StatutCom $statut): void
+    {
+        if ($this->getStatut() !== $statut) {
+            throw new \DomainException('Le statut actuel ne permet pas cette action.');
+        }
     }
 }

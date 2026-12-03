@@ -90,7 +90,7 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
      * @var list<string> The user roles
      */
     #[ORM\Column]
-    #[Groups(['utilisateur:prive', 'utilisateur:modifier'])]
+    #[Groups(['utilisateur:prive'])]
     private array $roles = [];
 
     /**

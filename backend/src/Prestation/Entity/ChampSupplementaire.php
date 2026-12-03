@@ -94,14 +94,21 @@ class ChampSupplementaire
     }
 
     /** @param list<array{code: string, libelle: string}> $options */
-    public function configurer(string $categorie, ?string $description, TypeChampSupplementaire $type, bool $estObligatoire, array $options): void
-    {
+    public function configurer(
+        string $categorie,
+        ?string $description,
+        TypeChampSupplementaire $type,
+        bool $estObligatoire,
+        array $options,
+        ?string $prixSupplementaire = null,
+    ): void {
         $this->verifierOptions($type, $options);
         $this->categorie = $categorie;
         $this->description = $description;
         $this->type = $type;
         $this->estObligatoire = $estObligatoire;
         $this->options = $options;
+        $this->prixSupplementaire = $prixSupplementaire ?? $this->prixSupplementaire;
     }
 
     private function verifierOptions(TypeChampSupplementaire $type, array $options): void

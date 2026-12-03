@@ -8,6 +8,7 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
 use App\Prestation\Dto\ModifierPrestationDto;
 use App\Prestation\Entity\Prestation;
+use App\Prestation\Service\FormulairePrestation;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -16,8 +17,11 @@ use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 /** @implements ProcessorInterface<ModifierPrestationDto, Prestation> */
 final readonly class ModifierPrestationProcessor implements ProcessorInterface
 {
-    public function __construct(private EntityManagerInterface $em, private ModifierPrestationProvider $provider)
-    {
+    public function __construct(
+        private EntityManagerInterface $em,
+        private ModifierPrestationProvider $provider,
+        private FormulairePrestation $formulaire,
+    ) {
     }
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): Prestation
@@ -25,7 +29,7 @@ final readonly class ModifierPrestationProcessor implements ProcessorInterface
         \assert($data instanceof ModifierPrestationDto);
         $champs = $data->champsFournis();
 
-        return $this->em->getConnection()->transactional(function () use ($champs, $uriVariables): Prestation {
+        return $this->em->wrapInTransaction(function () use ($champs, $uriVariables): Prestation {
             // Relire sous verrou pour valider l'état final même si deux PATCH arrivent ensemble.
             $prestation = $this->provider->chercher($uriVariables['id'] ?? null, verrouiller: true)
                 ?? throw new NotFoundHttpException('Prestation introuvable.');
@@ -41,14 +45,21 @@ final readonly class ModifierPrestationProcessor implements ProcessorInterface
                 throw new UnprocessableEntityHttpException('Une prestation active requiert une description et des conditions.');
             }
 
-            $update = $this->em->createQueryBuilder()->update(Prestation::class, 'p')
-                ->where('p.id = :id')->setParameter('id', $prestation->getId());
-            foreach ($champs as $champ => $valeur) {
-                $update->set('p.'.$champ, ':'.$champ)
-                    ->setParameter($champ, $valeur, $champ === 'liensImage' ? Types::JSONB : null);
+            $definitions = $champs['champsSupplementaires'] ?? null;
+            unset($champs['champsSupplementaires']);
+            if ($champs !== []) {
+                $update = $this->em->createQueryBuilder()->update(Prestation::class, 'p')
+                    ->where('p.id = :id')->setParameter('id', $prestation->getId());
+                foreach ($champs as $champ => $valeur) {
+                    $update->set('p.'.$champ, ':'.$champ)
+                        ->setParameter($champ, $valeur, $champ === 'liensImage' ? Types::JSONB : null);
+                }
+                $update->getQuery()->execute();
+                $this->em->refresh($prestation);
             }
-            $update->getQuery()->execute();
-            $this->em->refresh($prestation);
+            if ($definitions !== null) {
+                $this->formulaire->remplacer($prestation, $definitions);
+            }
 
             return $prestation;
         });

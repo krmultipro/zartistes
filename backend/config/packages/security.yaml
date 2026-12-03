@@ -61,6 +61,7 @@ security:
         - { path: '^/api/utilisateurs/\d+(/profil-artiste)?(\.[a-z]+)?$', roles: PUBLIC_ACCESS, methods: [GET] }
         # RM01 / CDC §4 : fiche d'une prestation consultable sans compte (module Prestation).
         - { path: '^/api/prestations/\d+(\.[a-z]+)?$', roles: PUBLIC_ACCESS, methods: [GET] }
+        - { path: '^/api/(commandes/externes|stripe/webhook)$', methods: [POST], roles: PUBLIC_ACCESS }
         - { path: ^/api, roles: IS_AUTHENTICATED_FULLY }
 
 when@test:

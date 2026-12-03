@@ -1,0 +1,19 @@
+framework:
+    messenger:
+        failure_transport: emails_echec
+        transports:
+            emails:
+                dsn: 'doctrine://default'
+                options: { queue_name: emails, auto_setup: false, use_notify: false }
+            emails_echec:
+                dsn: 'doctrine://default'
+                options: { queue_name: emails_echec, auto_setup: false, use_notify: false }
+        routing:
+            Symfony\Component\Mailer\Messenger\SendEmailMessage: emails
+
+when@test:
+    framework:
+        messenger:
+            transports:
+                emails:
+                    options: { queue_name: emails_recette }

@@ -34,6 +34,12 @@ final class ModifierPrestationDto
     #[Assert\Range(min: 0, max: 2147483647)]
     public ?int $placesDisponible;
 
+    /** @var list<ChampPrestationDto> */
+    #[Assert\Type('list')]
+    #[Assert\All([new Assert\NotNull(), new Assert\Type(ChampPrestationDto::class)])]
+    #[Assert\Valid]
+    public array $champsSupplementaires;
+
     public function champsFournis(): array
     {
         return array_intersect_key(get_object_vars($this), get_class_vars(self::class));
