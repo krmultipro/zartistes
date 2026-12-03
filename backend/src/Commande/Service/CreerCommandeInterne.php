@@ -7,6 +7,7 @@ namespace App\Commande\Service;
 use App\Authentification\Entity\Utilisateur;
 use App\Commande\Entity\Commande;
 use App\Prestation\Entity\Prestation;
+use App\Prestation\Service\PrixIndicatif;
 use App\Prestation\Service\ValiderReponsesPrestation;
 use App\Transaction\Service\CreerPaiementEnAttente;
 use Doctrine\DBAL\LockMode;
@@ -41,13 +42,14 @@ final class CreerCommandeInterne
             if ($client->getId() === $prestation->getArtiste()->getId()) {
                 throw new \InvalidArgumentException('Un artiste ne peut pas commander sa propre prestation.');
             }
-            $this->validerReponses->valider($prestation, $reponses);
+            $supplements = $this->validerReponses->valider($prestation, $reponses);
             $commande = new Commande(
                 prestation: $prestation,
                 client: $client,
                 descriptionDemande: $description,
                 reference: $references,
                 reponsesForm: $reponses,
+                prixIndicatif: PrixIndicatif::calculer($prestation->getPrixBase(), $supplements),
             );
             $this->em->persist($commande);
             $this->creerPaiement->creer($commande);

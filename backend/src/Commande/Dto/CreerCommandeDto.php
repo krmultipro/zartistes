@@ -21,6 +21,9 @@ final readonly class CreerCommandeDto
         public array $reference = [],
 
         public array $reponsesForm = [],
+
+        // Un montant affiché par le client peut être transmis mais seul le calcul serveur est enregistré.
+        public mixed $prixIndicatif = null,
     ) {
     }
 }

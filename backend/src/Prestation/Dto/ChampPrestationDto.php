@@ -30,6 +30,9 @@ final readonly class ChampPrestationDto
         #[Assert\NotBlank]
         #[Assert\Regex('/^\d{1,8}(?:\.\d{1,2})?$/D', message: 'Indiquez un supplément positif ou nul avec au maximum deux décimales.')]
         public string $prixSupplementaire = '0.00',
+
+        #[Assert\Positive]
+        public ?int $id = null,
     ) {
     }
 }

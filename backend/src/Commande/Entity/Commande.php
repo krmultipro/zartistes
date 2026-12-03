@@ -133,6 +133,8 @@ class Commande
         private array $reference = [],
         #[ORM\Column(type: Types::JSONB)]
         private array $reponsesForm = [],
+        #[ORM\Column(type: Types::DECIMAL, precision: 16, scale: 2, nullable: true)]
+        private ?string $prixIndicatif = null,
     ) {
         if (!$estExterne && ($client === null || trim($descriptionDemande ?? '') === '')) {
             throw new InvalidArgumentException('Une demande interne requiert un client et une description.');
@@ -210,6 +212,12 @@ class Commande
     public function getStatut(): ?StatutCom
     {
         return $this->statut;
+    }
+
+    #[Groups(['commande:lire'])]
+    public function getPrixIndicatif(): ?string
+    {
+        return $this->prixIndicatif;
     }
 
     #[Groups(['commande:lire'])]

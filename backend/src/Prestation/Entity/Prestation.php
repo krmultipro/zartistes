@@ -71,7 +71,7 @@ class Prestation
     private Collection $oeuvreExpo;
 
     /** @var Collection<int, ChampSupplementaire> */
-    #[ORM\OneToMany(mappedBy: 'prestation', targetEntity: ChampSupplementaire::class, cascade: ['persist'])]
+    #[ORM\OneToMany(mappedBy: 'prestation', targetEntity: ChampSupplementaire::class, cascade: ['persist'], orphanRemoval: true)]
     private Collection $champsSupplementaires;
 
     public function __construct(
@@ -178,6 +178,11 @@ class Prestation
         if (!$this->champsSupplementaires->contains($champ)) {
             $this->champsSupplementaires->add($champ);
         }
+    }
+
+    public function retirerChampSupplementaire(ChampSupplementaire $champ): void
+    {
+        $this->champsSupplementaires->removeElement($champ);
     }
 
     #[Groups(['prestation:lire'])]

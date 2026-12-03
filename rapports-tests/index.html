@@ -49,14 +49,56 @@
       <h1>Recette Prestation et Commande</h1>
       <p class="meta">Exécution du <time datetime="2026-12-03">3 décembre 2026</time> sur
         <code>zartist_test</code> · PHPUnit 11.5.58</p>
-      <p><strong>11 tests Prestation et 10 tests Commande réussis.</strong></p>
-      <pre aria-label="Résultat de la suite PHPUnit"><code>OK (21 tests, 221 assertions)</code></pre>
+      <p><strong>16 tests Prestation et 10 tests Commande réussis.</strong></p>
+      <pre aria-label="Résultat de la suite PHPUnit"><code>OK (26 tests, 279 assertions)</code></pre>
       <ul class="legend" aria-label="Légende des résultats">
         <li class="status passed">Réussi</li>
         <li class="status blocked">Bloqué</li>
         <li class="status failed">Échoué</li>
       </ul>
     </header>
+    <article aria-labelledby="prix-formulaire">
+      <h2 id="prix-formulaire">Prix indicatif et commandes après modification de la prestation</h2>
+      <p>Au premier passage, seul le test de dépublication réussissait. Le calcul du prix manquait et l’API rejetait les propriétés prixIndicatif et champsSupplementaires dans les requêtes testées.</p>
+      <section class="cas">
+        <h3>SRV-09 · Calculer le prix indicatif</h3>
+        <dl>
+          <div><dt>Données et action</dt><dd>Partir de 100 € et ajouter deux suppléments de 20 € et 50 €, puis retenir uniquement celui de 20 €.</dd></div>
+          <div><dt>Résultat attendu</dt><dd>Obtenir respectivement 170 € et 120 €. Avec la base seule, obtenir 100 €.</dd></div>
+          <div><dt>Résultat observé</dt><dd>Le calcul renvoie 170,00 €, 120,00 € et 100,00 €. Le test vérifie aussi les centimes, la base à zéro et la base non renseignée.</dd></div>
+          <div><dt>Verdict</dt><dd><span class="status passed">Réussi</span></dd></div>
+        </dl>
+      </section>
+      <section class="cas">
+        <h3>SRV-10 · Ignorer le montant envoyé par le client</h3>
+        <dl>
+          <div><dt>Données et action</dt><dd>Sélectionner PNG et PDF dans le même champ à 20 €, ajouter une dédicace à 50 € et envoyer un prix indicatif de 0,01 €.</dd></div>
+          <div><dt>Résultat attendu</dt><dd>Compter chaque champ renseigné une fois et enregistrer le total calculé par le serveur.</dd></div>
+          <div><dt>Résultat observé</dt><dd>La création (201) et la relecture (200) renvoient 170,00 €. Une seconde demande avec un format et une dédicace laissée vide revient à 120,00 €.</dd></div>
+          <div><dt>Verdict</dt><dd><span class="status passed">Réussi</span></dd></div>
+        </dl>
+      </section>
+      <section class="cas">
+        <h3>SRV-12 · Dépublier après réception d’une demande</h3>
+        <dl>
+          <div><dt>Données et action</dt><dd>Créer une commande avec une dédicace, dépublier la fiche et envoyer une seconde demande. Relire la première commande avec le compte client.</dd></div>
+          <div><dt>Résultat attendu</dt><dd>Refuser la nouvelle demande et conserver la commande déjà passée.</dd></div>
+          <div><dt>Résultat observé</dt><dd>Le second POST renvoie 404. Une seule commande existe pour la prestation. Son GET renvoie 200 et le même contenu qu’avant la dépublication.</dd></div>
+          <div><dt>Verdict</dt><dd><span class="status passed">Réussi</span></dd></div>
+        </dl>
+      </section>
+      <section class="cas">
+        <h3>SRV-13 · Modifier le formulaire après une commande</h3>
+        <dl>
+          <div><dt>Données et action</dt><dd>Commander le format PNG et une dédicace. Sur la fiche, remplacer PNG/PDF par SVG à 8,25 €, retirer la dédicace et ajouter un champ « Note ».</dd></div>
+          <div><dt>Résultat attendu</dt><dd>Appliquer le nouveau formulaire aux futures demandes et conserver les réponses et le prix de la première.</dd></div>
+          <div><dt>Résultat observé</dt><dd>Le PATCH renvoie 200. La première commande conserve PNG, la dédicace et 170,00 €. Une nouvelle demande SVG vaut 108,25 € et PNG est désormais refusé (422). Un autre test vérifie qu’un identifiant de champ appartenant à une autre fiche entraîne un refus (422) et que le prix de base et le nombre de champs restent inchangés.</dd></div>
+          <div><dt>Verdict</dt><dd><span class="status passed">Réussi</span></dd></div>
+        </dl>
+      </section>
+      <p><a href="../backend/tests/Prestation/PrixIndicatifTest.php">Consulter le test unitaire du prix</a> ·
+        <a href="../backend/tests/Prestation/CommandeSurPrestationTest.php">Consulter les quatre tests API</a></p>
+    </article>
     <article aria-labelledby="suivi">
       <h2 id="suivi">Historique et proposition tarifaire</h2>
       <p>Premier passage, avant le code : 6 tests en échec. La liste répondait 405 et les routes de proposition et de notification répondaient 404. Les résultats ci-dessous correspondent au passage après implémentation.</p>
@@ -269,7 +311,7 @@
       </section>
       <a href="../backend/tests/Prestation/ModificationPrestationTest.php">Consulter les tests PHPUnit de cette section</a>
     </article>
-    <footer>Rapport statique · Révision de base <code>24accd6</code> avec les changements locaux de suivi de commande.
+    <footer>Rapport statique · Révision de base <code>ae0cafe</code> avec les changements locaux sur le prix indicatif et le formulaire.
       La notification de l’artiste prévue par le scénario complet CMD-01 reste à implémenter.</footer>
   </main>
 </body>
