@@ -49,9 +49,8 @@
       <h1>Recette Prestation et Commande</h1>
       <p class="meta">Exécution du <time datetime="2026-12-03">3 décembre 2026</time> sur
         <code>zartist_test</code> · PHPUnit 11.5.58</p>
-      <p><strong>11 tests Prestation réussis · 2 tests Commande échoués.</strong>
-        Les deux demandes ont reçu HTTP 404 sur <code>POST /api/commandes</code>.</p>
-      <pre aria-label="Résultat de la suite PHPUnit"><code>13 tests · 101 assertions · 2 échecs · 0 erreur</code></pre>
+      <p><strong>11 tests Prestation et 4 tests Commande réussis.</strong></p>
+      <pre aria-label="Résultat de la suite PHPUnit"><code>OK (15 tests, 131 assertions)</code></pre>
       <ul class="legend" aria-label="Légende des résultats">
         <li class="status passed">Réussi</li>
         <li class="status blocked">Bloqué</li>
@@ -65,8 +64,8 @@
         <dl>
           <div><dt>Données et action</dt><dd>Un artiste publie une prestation avec deux places. Un autre compte, connecté en tant que client, envoie son identifiant de prestation et la description « Un portrait de mon chien sur fond bleu. ».</dd></div>
           <div><dt>Résultat attendu</dt><dd>HTTP 201 avec un identifiant de commande. Après relecture par le même client, le GET renvoie HTTP 200, le même identifiant, le statut DEMANDE et la description d’origine.</dd></div>
-          <div><dt>Résultat observé</dt><dd>La prestation est créée et le client connecté. Symfony renvoie HTTP 404 au POST car la route de création est absente. La relecture reste à vérifier.</dd></div>
-          <div><dt>Verdict</dt><dd><span class="status failed">Échoué</span></dd></div>
+          <div><dt>Résultat observé</dt><dd>POST 201, puis GET 200 après relecture. L’identifiant et la description correspondent. Le statut est DEMANDE, la date de demande est renseignée et un seul paiement EN_ATTENTE est associé à cette commande en base.</dd></div>
+          <div><dt>Verdict</dt><dd><span class="status passed">Réussi</span></dd></div>
         </dl>
       </section>
       <section class="cas">
@@ -74,12 +73,29 @@
         <dl>
           <div><dt>Données et action</dt><dd>Sur une nouvelle prestation active du même jeu d’essai, le client envoie une demande avec une description vide.</dd></div>
           <div><dt>Résultat attendu</dt><dd>HTTP 422 avec une erreur sur <code>descriptionDemande</code>. Aucune commande enregistrée pour la prestation.</dd></div>
-          <div><dt>Résultat observé</dt><dd>Le contrôle en base compte zéro commande pour cette prestation. Le POST renvoie HTTP 404. La validation métier de la description n’a pas été atteinte.</dd></div>
-          <div><dt>Verdict</dt><dd><span class="status failed">Échoué</span></dd></div>
+          <div><dt>Résultat observé</dt><dd>HTTP 422. La réponse désigne le champ descriptionDemande et le contrôle en base compte zéro commande pour cette prestation.</dd></div>
+          <div><dt>Verdict</dt><dd><span class="status passed">Réussi</span></dd></div>
         </dl>
       </section>
-      <p>CMD-15 · Règle confirmée par le projet le 3 décembre 2026 : un artiste ne peut pas commander sa propre prestation. Ce scénario reste à automatiser.</p>
-      <a href="../backend/tests/Commande/CreationCommandeTest.php">Consulter les deux tests PHPUnit de commande</a>
+      <section class="cas">
+        <h3>Lecture privée d’une commande</h3>
+        <dl>
+          <div><dt>Données et action</dt><dd>L’artiste destinataire, un autre client et un visiteur ouvrent successivement la même commande.</dd></div>
+          <div><dt>Résultat attendu</dt><dd>Seul l’artiste parmi ces trois lecteurs peut consulter la demande.</dd></div>
+          <div><dt>Résultat observé</dt><dd>L’artiste reçoit HTTP 200 et retrouve la description. Le client tiers reçoit 404 et le visiteur reçoit 401.</dd></div>
+          <div><dt>Verdict</dt><dd><span class="status passed">Réussi</span></dd></div>
+        </dl>
+      </section>
+      <section class="cas">
+        <h3>CMD-15 · Auto-commande</h3>
+        <dl>
+          <div><dt>Données et action</dt><dd>Un artiste connecté envoie une demande valide sur sa propre prestation active et disponible.</dd></div>
+          <div><dt>Résultat attendu</dt><dd>Le serveur refuse la création, conformément à la décision du projet du 3 décembre 2026.</dd></div>
+          <div><dt>Résultat observé</dt><dd>HTTP 422. Aucune commande enregistrée pour cette prestation.</dd></div>
+          <div><dt>Verdict</dt><dd><span class="status passed">Réussi</span></dd></div>
+        </dl>
+      </section>
+      <a href="../backend/tests/Commande/CreationCommandeTest.php">Consulter les tests PHPUnit de commande</a>
     </article>
     <article aria-labelledby="creation">
       <h2 id="creation">Création et lecture publique</h2>
@@ -193,8 +209,8 @@
       </section>
       <a href="../backend/tests/Prestation/ModificationPrestationTest.php">Consulter les tests PHPUnit de cette section</a>
     </article>
-    <footer>Rapport statique · Révision de base <code>692a597</code>, avec les deux tests Commande ajoutés localement.
-      La date de demande et la notification de l’artiste prévues dans le scénario complet CMD-01 restent à couvrir.</footer>
+    <footer>Rapport statique · Révision de base <code>6a4f13b</code> avec les routes Commande locales.
+      La notification de l’artiste prévue par le scénario complet CMD-01 reste à implémenter.</footer>
   </main>
 </body>
 </html>

@@ -6,20 +6,23 @@ namespace App\Tests\Commande;
 
 use App\Commande\Entity\Commande;
 use App\Tests\Prestation\PrestationApiTestCase;
+use App\Transaction\Entity\Paiement;
+use App\Transaction\Enum\StatutPaie;
 use Symfony\Component\HttpFoundation\Response;
 
 final class CreationCommandeTest extends PrestationApiTestCase
 {
     private int $prestationId;
     private array $entetesClient;
+    private string $jetonArtiste;
 
     protected function setUp(): void
     {
         parent::setUp();
-        $artiste = $this->connecterCompte('ROLE_ARTISTE');
+        $this->jetonArtiste = $this->connecterCompte('ROLE_ARTISTE');
         $fiche = $this->ficheValide();
         $fiche['placesDisponible'] = 2;
-        $this->envoyerCreation($artiste, $fiche);
+        $this->envoyerCreation($this->jetonArtiste, $fiche);
         self::assertResponseStatusCodeSame(Response::HTTP_CREATED);
         $this->prestationId = $this->lireJson()['id'];
         $this->entetesClient = ['HTTP_AUTHORIZATION' => 'Bearer '.$this->connecterCompte('ROLE_USER')];
@@ -50,6 +53,10 @@ final class CreationCommandeTest extends PrestationApiTestCase
         self::assertSame($creation['id'], $commande['id']);
         self::assertSame('DEMANDE', $commande['statut']);
         self::assertSame($description, $commande['descriptionDemande']);
+        self::assertNotEmpty($commande['dateDemande']);
+        $paiements = $this->em->getRepository(Paiement::class)->findBy(['commande' => $creation['id']]);
+        self::assertCount(1, $paiements);
+        self::assertSame(StatutPaie::EN_ATTENTE, $paiements[0]->getStatut());
     }
 
     public function testSrv11UneDescriptionVideEstRefuseeSansCreerDeCommande(): void
@@ -59,5 +66,32 @@ final class CreationCommandeTest extends PrestationApiTestCase
         self::assertSame(0, $this->em->getRepository(Commande::class)->count(['prestation' => $this->prestationId]));
         self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
         self::assertContains('descriptionDemande', array_column($this->lireJson()['violations'], 'propertyPath'));
+    }
+
+    public function testLaCommandeEstVisibleParSonArtisteEtPriveePourLesAutres(): void
+    {
+        $this->envoyerDemande('Un portrait au crayon.');
+        self::assertResponseStatusCodeSame(Response::HTTP_CREATED);
+        $url = '/api/commandes/'.$this->lireJson()['id'];
+        $this->navigateur->jsonRequest('GET', $url, [], ['HTTP_AUTHORIZATION' => 'Bearer '.$this->jetonArtiste]);
+        self::assertResponseStatusCodeSame(Response::HTTP_OK);
+        self::assertSame('Un portrait au crayon.', $this->lireJson()['descriptionDemande']);
+
+        $tiers = $this->connecterCompte('ROLE_USER');
+        $this->navigateur->jsonRequest('GET', $url, [], ['HTTP_AUTHORIZATION' => 'Bearer '.$tiers]);
+        self::assertResponseStatusCodeSame(Response::HTTP_NOT_FOUND);
+        $this->consulterSansCompte($url);
+        self::assertResponseStatusCodeSame(Response::HTTP_UNAUTHORIZED);
+    }
+
+    public function testCmd15UnArtisteNePeutPasCommanderSaProprePrestation(): void
+    {
+        $this->navigateur->jsonRequest('POST', '/api/commandes', [
+            'prestationId' => $this->prestationId,
+            'descriptionDemande' => 'Un portrait pour moi.',
+        ], ['HTTP_AUTHORIZATION' => 'Bearer '.$this->jetonArtiste]);
+
+        self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
+        self::assertSame(0, $this->em->getRepository(Commande::class)->count(['prestation' => $this->prestationId]));
     }
 }

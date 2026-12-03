@@ -4,8 +4,14 @@ declare(strict_types=1);
 
 namespace App\Commande\Entity;
 
+use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\Post;
 use App\Authentification\Entity\Utilisateur;
+use App\Commande\Dto\CreerCommandeDto;
 use App\Commande\Enum\StatutCom;
+use App\Commande\State\CommandeProvider;
+use App\Commande\State\CreerCommandeProcessor;
 use App\Prestation\Entity\Prestation;
 use DateTimeImmutable;
 use Doctrine\DBAL\Types\Types;
@@ -15,7 +21,27 @@ use App\Oeuvre\Entity\Oeuvre;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Attribute\Groups;
 
+#[ApiResource(
+    operations: [
+        new Get(
+            uriTemplate: '/commandes/{id}',
+            requirements: ['id' => '[1-9][0-9]{0,9}'],
+            provider: CommandeProvider::class,
+            name: 'api_commande_detail',
+        ),
+        new Post(
+            uriTemplate: '/commandes',
+            input: CreerCommandeDto::class,
+            denormalizationContext: ['allow_extra_attributes' => false],
+            processor: CreerCommandeProcessor::class,
+            name: 'api_commande_creer',
+        ),
+    ],
+    normalizationContext: ['groups' => ['commande:lire']],
+    security: "is_granted('ROLE_USER')",
+)]
 #[ORM\Entity]
 class Commande
 {
@@ -98,6 +124,7 @@ class Commande
         $this->statut = $estExterne ? null : StatutCom::DEMANDE;
     }
 
+    #[Groups(['commande:lire'])]
     public function getId(): ?int
     {
         return $this->id;
@@ -113,6 +140,7 @@ class Commande
         return $this->client;
     }
 
+    #[Groups(['commande:lire'])]
     public function getDescriptionDemande(): ?string
     {
         return $this->descriptionDemande;
@@ -128,16 +156,19 @@ class Commande
         return $this->emailClientExterne;
     }
 
+    #[Groups(['commande:lire'])]
     public function getReference(): array
     {
         return $this->reference;
     }
 
+    #[Groups(['commande:lire'])]
     public function getReponsesForm(): array
     {
         return $this->reponsesForm;
     }
 
+    #[Groups(['commande:lire'])]
     public function getDateDemande(): DateTimeImmutable
     {
         return $this->dateDemande;
@@ -148,6 +179,7 @@ class Commande
         return $this->dateLimite;
     }
 
+    #[Groups(['commande:lire'])]
     public function getStatut(): ?StatutCom
     {
         return $this->statut;
