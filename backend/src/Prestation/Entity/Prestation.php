@@ -6,8 +6,11 @@ namespace App\Prestation\Entity;
 
 use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\Post;
 use App\Authentification\Entity\Utilisateur;
 use App\Oeuvre\Entity\Oeuvre;
+use App\Prestation\Dto\CreerPrestationDto;
+use App\Prestation\State\CreerPrestationProcessor;
 use App\Prestation\State\PrestationProvider;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -23,6 +26,15 @@ use Symfony\Component\Serializer\Attribute\Groups;
             normalizationContext: ['groups' => ['prestation:lire'], 'skip_null_values' => false],
             provider: PrestationProvider::class,
             name: 'api_prestation_detail',
+        ),
+        new Post(
+            uriTemplate: '/prestations',
+            normalizationContext: ['groups' => ['prestation:lire'], 'skip_null_values' => false],
+            denormalizationContext: ['allow_extra_attributes' => false],
+            security: "is_granted('ROLE_ARTISTE')",
+            input: CreerPrestationDto::class,
+            processor: CreerPrestationProcessor::class,
+            name: 'api_prestation_creer',
         ),
     ],
 )]
@@ -43,7 +55,7 @@ class Prestation
     private Collection $oeuvreExpo;
 
     /** @var Collection<int, ChampSupplementaire> */
-    #[ORM\OneToMany(mappedBy: 'prestation', targetEntity: ChampSupplementaire::class)]
+    #[ORM\OneToMany(mappedBy: 'prestation', targetEntity: ChampSupplementaire::class, cascade: ['persist'])]
     private Collection $champsSupplementaires;
 
     public function __construct(
