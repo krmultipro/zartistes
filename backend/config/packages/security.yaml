@@ -25,18 +25,27 @@ security:
             pattern: ^/api/connexion$
             stateless: true
             provider: app_user_provider
+            # Refuse la connexion des comptes suspendus ou bannis (ModStatus).
+            user_checker: App\Authentification\Security\UtilisateurChecker
             json_login:
                 check_path: api_connexion
                 username_path: email
                 password_path: motDePasse
                 success_handler: lexik_jwt_authentication.handler.authentication_success
                 failure_handler: lexik_jwt_authentication.handler.authentication_failure
+            # CDC §6.3 — protection contre la force brute : 5 essais ratés par minute,
+            # comptés par couple (email + adresse IP). Au-delà : 401 « Trop de tentatives ».
+            login_throttling:
+                max_attempts: 5
+                interval: '1 minute'
 
         # Toutes les autres routes /api : React envoie "Authorization: Bearer <token>".
         api:
             pattern: ^/api
             stateless: true
             provider: app_user_provider
+            # Un jeton encore valide ne suffit pas : un compte sanctionné après sa connexion est bloqué aussi.
+            user_checker: App\Authentification\Security\UtilisateurChecker
             jwt: ~
 
     # Seule la première règle qui correspond est appliquée.
