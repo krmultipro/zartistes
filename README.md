@@ -47,6 +47,24 @@ Le navigateur utilise une autre base locale, `zartist`. La commande suivante y c
 docker compose exec php php bin/console doctrine:migrations:migrate --env=dev --no-interaction
 ```
 
+## 4. Charger ou relancer la fixture Portrait
+
+Depuis le dossier `zartist/`, avec Docker démarré et les migrations appliquées, lance cette commande pour ajouter la prestation **Portrait** à la base locale utilisée par Swagger, `zartist`.
+
+```powershell
+docker compose exec php php bin/console doctrine:fixtures:load --group=PrestationFixtures --append --env=dev
+```
+
+Garde `--append` pour conserver les données existantes. Tu peux relancer la commande : si le portrait de l’artiste de démo existe déjà, la fixture le garde.
+
+Pour retrouver son identifiant sur ton PC, lance cette commande dans le même terminal.
+
+```powershell
+docker compose exec database psql -U zartist -d zartist -c "SELECT s.id FROM service s JOIN utilisateur u ON u.id = s.artiste_id WHERE u.email = 'artiste.portrait@example.test' AND s.titre = 'Portrait'"
+```
+
+Dans [Swagger UI](http://localhost:8000/api/docs), ouvre `GET /api/prestations/{id}`, clique sur **Try it out**, saisis cet identifiant puis clique sur **Execute**. La réponse attendue est `200`, avec un portrait à 20 € et la question « Quel style ? » (Manga ou Réaliste).
+
 ## Les fois suivantes
 
 - **Démarrer** — Ouvre Docker Desktop, puis lance `docker compose up -d --wait` dans le dossier du projet.
