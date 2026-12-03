@@ -21,7 +21,7 @@ final class PrixIndicatif
         return sprintf('%d.%02d', intdiv($total, 100), $total % 100);
     }
 
-    private static function centimes(string $montant): int
+    public static function centimes(string $montant): int
     {
         [$euros, $fraction] = array_pad(explode('.', $montant, 2), 2, '');
 

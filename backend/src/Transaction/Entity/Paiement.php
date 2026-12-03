@@ -44,6 +44,47 @@ class Paiement
     #[ORM\Column(nullable: true)]
     private ?DateTimeImmutable $dateTransfer = null;
 
+    #[ORM\Column(nullable: true, unique: true)]
+    private ?string $sessionCheckout = null;
+
+    #[ORM\Column(options: ['default' => 0])]
+    private int $numeroTentative = 0;
+
+    public function getSessionCheckout(): ?string
+    {
+        return $this->sessionCheckout;
+    }
+
+    public function ouvrirSession(string $id): void
+    {
+        $this->sessionCheckout = $id;
+    }
+
+    public function renouvelerTentative(): void
+    {
+        $this->sessionCheckout = null;
+        ++$this->numeroTentative;
+    }
+
+    public function cleTentative(): string
+    {
+        return sprintf('zartist-paiement-%d-%d', $this->id, $this->numeroTentative);
+    }
+
+    public function confirmer(string $intent, string $montant, DateTimeImmutable $date): void
+    {
+        $this->stripeIntentId = $intent;
+        $this->montantPaye = $montant;
+        $this->datePaiement = $date;
+        $this->statut = StatutPaie::NON_TRANSFERE;
+    }
+
+    public function enregistrerRemboursementTotal(): void
+    {
+        $this->montantRembourse = $this->montantPaye;
+        $this->statutRemboursement = StatutRemb::EFFECTUE;
+    }
+
     public function __construct(
         #[ORM\ManyToOne]
         #[ORM\JoinColumn(nullable: false)]

@@ -10,6 +10,7 @@ use App\Prestation\Entity\Prestation;
 use App\Prestation\Service\PrixIndicatif;
 use App\Prestation\Service\ValiderReponsesPrestation;
 use App\Transaction\Service\CreerPaiementEnAttente;
+use App\Notification\Service\NotifierCommande;
 use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 
@@ -18,6 +19,7 @@ final class CreerCommandeInterne
     public function __construct(
         private EntityManagerInterface $em,
         private ValiderReponsesPrestation $validerReponses,
+        private NotifierCommande $notifier,
         private CreerPaiementEnAttente $creerPaiement,
     ) {
     }
@@ -53,6 +55,8 @@ final class CreerCommandeInterne
             );
             $this->em->persist($commande);
             $this->creerPaiement->creer($commande);
+            $this->em->flush();
+            $this->notifier->envoyer($commande, $prestation->getArtiste(), 'Vous avez reçu une nouvelle demande.');
 
             return $commande;
         });

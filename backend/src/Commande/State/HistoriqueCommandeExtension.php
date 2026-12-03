@@ -30,7 +30,7 @@ final readonly class HistoriqueCommandeExtension implements QueryCollectionExten
         }
 
         $commande = $queryBuilder->getRootAliases()[0];
-        $queryBuilder->andWhere($commande.'.estExterne = false')->setParameter('compte', $compte);
+        $queryBuilder->setParameter('compte', $compte);
         if ($operation?->getParameters()?->get('vue')->getValue('achats') === 'recues') {
             $queryBuilder->join($commande.'.prestation', 'offre')->andWhere('offre.artiste = :compte');
         } else {

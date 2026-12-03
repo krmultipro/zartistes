@@ -9,7 +9,7 @@ use ApiPlatform\State\ProcessorInterface;
 use App\Authentification\Entity\Utilisateur;
 use App\Commande\Dto\ProposerTarifDto;
 use App\Commande\Entity\Commande;
-use App\Notification\Service\NotifierProposition;
+use App\Notification\Service\NotifierCommande;
 use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Query;
@@ -24,7 +24,7 @@ final readonly class ProposerTarifProcessor implements ProcessorInterface
     public function __construct(
         private EntityManagerInterface $em,
         private Security $security,
-        private NotifierProposition $notifier,
+        private NotifierCommande $notifier,
     ) {
     }
 
@@ -52,7 +52,7 @@ final readonly class ProposerTarifProcessor implements ProcessorInterface
             } catch (\DomainException $exception) {
                 throw new ConflictHttpException($exception->getMessage(), $exception);
             }
-            $this->notifier->envoyer($commande);
+            $this->notifier->proposition($commande);
 
             return $commande;
         });

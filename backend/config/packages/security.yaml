@@ -58,6 +58,7 @@ security:
         - { path: '^/api(/docs|/contexts|/\.well-known)?(/|\.|$)', roles: PUBLIC_ACCESS, methods: [GET] }
         # RM01 : profils publics consultables sans compte.
         - { path: '^/api/utilisateurs/\d+(\.[a-z]+)?$', roles: PUBLIC_ACCESS, methods: [GET] }
+        - { path: '^/api/(commandes/externes|stripe/webhook)$', methods: [POST], roles: PUBLIC_ACCESS }
         - { path: ^/api, roles: IS_AUTHENTICATED_FULLY }
 
 when@test:

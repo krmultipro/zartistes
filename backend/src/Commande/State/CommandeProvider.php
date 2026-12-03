@@ -33,7 +33,7 @@ final readonly class CommandeProvider implements ProviderInterface
 
         return $this->em->createQuery(
             'SELECT c FROM App\Commande\Entity\Commande c JOIN c.prestation p
-             WHERE c.id = :id AND c.estExterne = false AND (c.client = :utilisateur OR p.artiste = :utilisateur)'
+             WHERE c.id = :id AND (c.client = :utilisateur OR p.artiste = :utilisateur)'
         )->setParameter('id', $id)
             ->setParameter('utilisateur', $utilisateur)
             ->getOneOrNullResult();
