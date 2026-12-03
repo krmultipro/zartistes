@@ -7,8 +7,11 @@ namespace App\Commande\Service;
 use App\Authentification\Entity\Utilisateur;
 use App\Commande\Entity\Commande;
 use App\Prestation\Entity\Prestation;
+use App\Prestation\Service\PrixIndicatif;
 use App\Prestation\Service\ValiderReponsesPrestation;
 use App\Transaction\Service\CreerPaiementEnAttente;
+use App\Notification\Service\NotifierCommande;
+use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 
 final class CreerCommandeInterne
@@ -16,6 +19,7 @@ final class CreerCommandeInterne
     public function __construct(
         private EntityManagerInterface $em,
         private ValiderReponsesPrestation $validerReponses,
+        private NotifierCommande $notifier,
         private CreerPaiementEnAttente $creerPaiement,
     ) {
     }
@@ -31,21 +35,30 @@ final class CreerCommandeInterne
         array $references = [],
         array $reponses = [],
     ): Commande {
-        $this->validerReponses->valider($prestation, $reponses);
-
-        $commande = new Commande(
-            prestation: $prestation,
-            client: $client,
-            descriptionDemande: $description,
-            reference: $references,
-            reponsesForm: $reponses,
-        );
-
-        $this->em->wrapInTransaction(function () use ($commande): void {
+        return $this->em->wrapInTransaction(function () use ($prestation, $client, $description, $references, $reponses): Commande {
+            // Vérifier la disponibilité même si l’artiste vient de modifier la fiche.
+            $this->em->refresh($prestation, LockMode::PESSIMISTIC_READ);
+            if (!$prestation->estActif() || $prestation->getPlacesDisponible() === 0) {
+                throw new \InvalidArgumentException('Cette prestation ne prend plus de demandes.');
+            }
+            if ($client->getId() === $prestation->getArtiste()->getId()) {
+                throw new \InvalidArgumentException('Un artiste ne peut pas commander sa propre prestation.');
+            }
+            $supplements = $this->validerReponses->valider($prestation, $reponses);
+            $commande = new Commande(
+                prestation: $prestation,
+                client: $client,
+                descriptionDemande: $description,
+                reference: $references,
+                reponsesForm: $reponses,
+                prixIndicatif: PrixIndicatif::calculer($prestation->getPrixBase(), $supplements),
+            );
             $this->em->persist($commande);
             $this->creerPaiement->creer($commande);
-        });
+            $this->em->flush();
+            $this->notifier->envoyer($commande, $prestation->getArtiste(), 'Vous avez reçu une nouvelle demande.');
 
-        return $commande;
+            return $commande;
+        });
     }
 }

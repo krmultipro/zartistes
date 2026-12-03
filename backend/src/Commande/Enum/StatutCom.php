@@ -10,6 +10,7 @@ enum StatutCom: string
     case PROPOSITION = 'PROPOSITION';
     case EN_FIL_ATTENTE = 'EN_FIL_ATTENTE';
     case EN_COURS = 'EN_COURS';
+    case EXPIREE = 'EXPIREE';
     case ANNULEE = 'ANNULEE';
     case TERMINEE = 'TERMINEE';
 }
