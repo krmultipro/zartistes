@@ -6,17 +6,17 @@ namespace App\Prestation\State;
 
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
-use App\Prestation\Entity\Service;
+use App\Prestation\Entity\Prestation;
 use Doctrine\ORM\EntityManagerInterface;
 
-/** @implements ProviderInterface<Service> */
+/** @implements ProviderInterface<Prestation> */
 final class PrestationProvider implements ProviderInterface
 {
     public function __construct(private readonly EntityManagerInterface $em)
     {
     }
 
-    public function provide(Operation $operation, array $uriVariables = [], array $context = []): ?Service
+    public function provide(Operation $operation, array $uriVariables = [], array $context = []): ?Prestation
     {
         $id = (int) $uriVariables['id'];
         // La colonne PostgreSQL est un INTEGER signé sur 32 bits.
@@ -24,7 +24,7 @@ final class PrestationProvider implements ProviderInterface
             return null;
         }
 
-        return $this->em->getRepository(Service::class)->findOneBy([
+        return $this->em->getRepository(Prestation::class)->findOneBy([
             'id' => $id,
             'estActif' => true,
         ]);

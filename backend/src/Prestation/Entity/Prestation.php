@@ -16,7 +16,6 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Attribute\Groups;
 
 #[ApiResource(
-    shortName: 'Prestation',
     operations: [
         new Get(
             uriTemplate: '/prestations/{id}',
@@ -28,7 +27,8 @@ use Symfony\Component\Serializer\Attribute\Groups;
     ],
 )]
 #[ORM\Entity]
-class Service
+#[ORM\Table(name: 'service')]
+class Prestation
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
@@ -38,10 +38,12 @@ class Service
     /** @var Collection<int, Oeuvre> */
     #[ORM\ManyToMany(targetEntity: Oeuvre::class)]
     #[ORM\JoinTable(name: 'service_oeuvre_expo')]
+    #[ORM\JoinColumn(name: 'service_id', onDelete: 'CASCADE')]
+    #[ORM\InverseJoinColumn(name: 'oeuvre_id', onDelete: 'CASCADE')]
     private Collection $oeuvreExpo;
 
     /** @var Collection<int, ChampSupplementaire> */
-    #[ORM\OneToMany(mappedBy: 'service', targetEntity: ChampSupplementaire::class)]
+    #[ORM\OneToMany(mappedBy: 'prestation', targetEntity: ChampSupplementaire::class)]
     private Collection $champsSupplementaires;
 
     public function __construct(
@@ -142,7 +144,7 @@ class Service
 
     public function ajouterChampSupplementaire(ChampSupplementaire $champ): void
     {
-        if ($champ->getService() !== $this) {
+        if ($champ->getPrestation() !== $this) {
             throw new \InvalidArgumentException('Cette relation appartient à un autre objet.');
         }
         if (!$this->champsSupplementaires->contains($champ)) {

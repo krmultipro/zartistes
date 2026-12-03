@@ -22,8 +22,8 @@ class ChampSupplementaire
     /** @param list<array{code: string, libelle: string}> $options */
     public function __construct(
         #[ORM\ManyToOne(inversedBy: 'champsSupplementaires')]
-        #[ORM\JoinColumn(nullable: false)]
-        private Service $service,
+        #[ORM\JoinColumn(name: 'service_id', nullable: false)]
+        private Prestation $prestation,
         #[ORM\Column]
         private string $categorie,
         #[ORM\Column(enumType: TypeChampSupplementaire::class)]
@@ -38,7 +38,7 @@ class ChampSupplementaire
         private string $prixSupplementaire = '0.00',
     ) {
         $this->verifierOptions($type, $options);
-        $service->ajouterChampSupplementaire($this);
+        $prestation->ajouterChampSupplementaire($this);
     }
 
     #[Groups(['prestation:lire'])]
@@ -47,9 +47,9 @@ class ChampSupplementaire
         return $this->id;
     }
 
-    public function getService(): Service
+    public function getPrestation(): Prestation
     {
-        return $this->service;
+        return $this->prestation;
     }
 
     #[Groups(['prestation:lire'])]
