@@ -18,7 +18,7 @@ final class InscriptionConnexionTest extends ZartistApiTestCase
         $identifiant = 'nouveau-'.bin2hex(random_bytes(4));
         $reponse = $this->requete('POST', '/api/inscription', [
             'email' => $identifiant.'@example.test',
-            'motDePasse' => 'motdepasse123',
+            'motDePasse' => self::MOT_DE_PASSE,
             'identifiant' => $identifiant,
             'pseudo' => 'Nouveau',
         ]);
@@ -30,8 +30,8 @@ final class InscriptionConnexionTest extends ZartistApiTestCase
         self::assertArrayNotHasKey('motDePasse', $reponse);
 
         $compte = $this->em->getRepository(Utilisateur::class)->findOneBy(['identifiant' => $identifiant]);
-        self::assertNotSame('motdepasse123', $compte->getPassword());
-        self::assertTrue(password_verify('motdepasse123', (string) $compte->getPassword()));
+        self::assertNotSame(self::MOT_DE_PASSE, $compte->getPassword());
+        self::assertTrue(password_verify(self::MOT_DE_PASSE, (string) $compte->getPassword()));
     }
 
     public function testOnNePeutPasChoisirSonRoleALInscription(): void
@@ -40,7 +40,7 @@ final class InscriptionConnexionTest extends ZartistApiTestCase
         $identifiant = 'pirate-'.bin2hex(random_bytes(4));
         $reponse = $this->requete('POST', '/api/inscription', [
             'email' => $identifiant.'@example.test',
-            'motDePasse' => 'motdepasse123',
+            'motDePasse' => self::MOT_DE_PASSE,
             'identifiant' => $identifiant,
             'roles' => ['ROLE_ADMIN'],
         ]);
@@ -61,12 +61,27 @@ final class InscriptionConnexionTest extends ZartistApiTestCase
         self::assertEqualsCanonicalizing(['email', 'motDePasse', 'identifiant'], $this->champsEnErreur($reponse));
     }
 
+    public function testUnMotDePasseAssezLongMaisFaibleEstRefuse(): void
+    {
+        $identifiant = 'faible-'.bin2hex(random_bytes(4));
+        // 13 caractères (la longueur minimale est respectée) mais seulement minuscules et chiffres.
+        $reponse = $this->requete('POST', '/api/inscription', [
+            'email' => $identifiant.'@example.test',
+            'motDePasse' => 'motdepasse123',
+            'identifiant' => $identifiant,
+        ]);
+
+        self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
+        self::assertSame(['motDePasse'], $this->champsEnErreur($reponse));
+        self::assertStringContainsString('trop faible', $reponse['violations'][0]['message']);
+    }
+
     public function testUnEmailOuUnIdentifiantDejaUtiliseEstRefuse(): void
     {
         $existant = $this->creerCompte();
         $reponse = $this->requete('POST', '/api/inscription', [
             'email' => $existant->getEmail(),
-            'motDePasse' => 'motdepasse123',
+            'motDePasse' => self::MOT_DE_PASSE,
             'identifiant' => $existant->getIdentifiant(),
         ]);
 

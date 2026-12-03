@@ -8,10 +8,14 @@ use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\Patch;
 use ApiPlatform\Metadata\Post;
+use App\Authentification\Dto\ChangementMotDePasseDto;
 use App\Authentification\Dto\InscriptionDto;
+use App\Authentification\Dto\SuppressionCompteDto;
 use App\Authentification\Repository\UtilisateurRepository;
+use App\Authentification\State\ChangerMotDePasseProcessor;
 use App\Authentification\State\InscriptionProcessor;
 use App\Authentification\State\MoiProvider;
+use App\Authentification\State\SupprimerCompteProcessor;
 use App\Moderation\Entity\Signalement;
 use App\Oeuvre\Entity\Oeuvre;
 use DateTimeImmutable;
@@ -69,6 +73,27 @@ use Symfony\Component\Validator\Constraints as Assert;
             provider: MoiProvider::class,
             name: 'api_moi_modifier',
         ),
+        // Changement de mot de passe : l'ancien est exigé (ChangementMotDePasseDto).
+        // Coupe les autres sessions et répond 200 avec un nouveau jeton {"token": "..."}.
+        new Post(
+            uriTemplate: '/moi/mot-de-passe',
+            status: 200,
+            security: "is_granted('IS_AUTHENTICATED_FULLY')",
+            input: ChangementMotDePasseDto::class,
+            output: false,
+            processor: ChangerMotDePasseProcessor::class,
+            name: 'api_moi_mot_de_passe',
+        ),
+        // Suppression du compte (RGPD) : confirmée par le mot de passe, le compte est anonymisé. Répond 204.
+        new Post(
+            uriTemplate: '/moi/suppression',
+            status: 204,
+            security: "is_granted('IS_AUTHENTICATED_FULLY')",
+            input: SuppressionCompteDto::class,
+            output: false,
+            processor: SupprimerCompteProcessor::class,
+            name: 'api_moi_suppression',
+        ),
     ],
 )]
 #[ORM\Entity(repositoryClass: UtilisateurRepository::class)]
@@ -90,7 +115,7 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
      * @var list<string> The user roles
      */
     #[ORM\Column]
-    #[Groups(['utilisateur:prive', 'utilisateur:modifier'])]
+    #[Groups(['utilisateur:prive'])]
     private array $roles = [];
 
     /**
@@ -112,6 +137,12 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
     #[Groups(['utilisateur:lire', 'utilisateur:modifier'])]
     #[Assert\Length(max: 150)]
     private ?string $statut = null;
+
+    // Date du dernier changement de mot de passe (ou de la suppression du compte). Recopiée dans chaque
+    // jeton JWT à sa création : si elle change, les jetons créés avant ne sont plus acceptés
+    // (voir SessionsMotDePasseListener). Jamais exposée par l'API.
+    #[ORM\Column(nullable: true)]
+    private ?DateTimeImmutable $motDePasseModifieLe = null;
 
     /** @var Collection<int, Oeuvre> */
     #[ORM\ManyToMany(targetEntity: Oeuvre::class, inversedBy: 'utilisateursFavoris')]
@@ -354,6 +385,45 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
         $this->statut = self::videVersNull($statut);
 
         return $this;
+    }
+
+    /**
+     * Changement de mot de passe DÉCIDÉ PAR L'UTILISATEUR : enregistre le nouveau hash et la date,
+     * ce qui rend inutilisables les jetons créés avant (toutes les autres sessions sont coupées).
+     * À ne pas confondre avec setPassword(), utilisé par upgradePassword() quand Symfony re-hache
+     * le MÊME mot de passe avec un algorithme plus récent : là, aucune session ne doit être coupée.
+     */
+    public function modifierMotDePasse(string $nouveauHash): void
+    {
+        $this->password = $nouveauHash;
+        $this->motDePasseModifieLe = new DateTimeImmutable();
+    }
+
+    public function getMotDePasseModifieLe(): ?DateTimeImmutable
+    {
+        return $this->motDePasseModifieLe;
+    }
+
+    /**
+     * Suppression du compte (RGPD) : efface toutes les données personnelles de la ligne.
+     * Appelée uniquement par le service SuppressionCompte, qui fournit des valeurs uniques et un
+     * mot de passe que personne ne connaît. La ligne est conservée pour les commandes, messages…
+     */
+    public function anonymiser(string $email, string $identifiant, string $motDePasseInutilisable): void
+    {
+        $this->email = $email;
+        $this->identifiant = $identifiant;
+        $this->modifierMotDePasse($motDePasseInutilisable);
+        $this->roles = [];
+        $this->pseudo = 'Compte supprimé';
+        $this->description = null;
+        $this->photoProfil = null;
+        $this->banniere = null;
+        $this->reseaux = [];
+        $this->statut = null;
+        $this->emailEstVerifie = false;
+        $this->codeVerification = null;
+        $this->codeExpiration = null;
     }
 
     private static function videVersNull(?string $valeur): ?string
