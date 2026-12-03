@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Recette Prestation · Zartist</title>
+  <style>
+    :root {
+      font-family: "Inter", system-ui, sans-serif;
+      color: #172f36;
+      background: #f4f6f5;
+      line-height: 1.55;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { max-width: 53rem; margin: auto; padding: 3rem 1.25rem; }
+    header { border-top: 4px solid #264650; padding-top: 1rem; }
+    .project { font-weight: 700; color: #47656c; }
+    h1 { font-size: clamp(2rem, 5vw, 3rem); margin: .4rem 0; line-height: 1.1; }
+    h2 { font-size: 1.4rem; line-height: 1.3; margin: .65rem 0; }
+    .meta, dt { color: #4a6066; }
+    article { background: white; border: 1px solid #cfdad8; border-radius: .6rem; padding: clamp(1rem, 4vw, 2rem); margin-top: 2rem; }
+    .status-line { display: flex; gap: .75rem; align-items: center; flex-wrap: wrap; }
+    .legend { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; padding: 0; list-style: none; }
+    .status { display: inline-flex; gap: .45rem; align-items: center; }
+    .status::before { content: ""; width: .8rem; height: .8rem; border-radius: 50%; background: var(--dot); }
+    .passed { --dot: #188044; }
+    .blocked { --dot: #cd6508; }
+    .failed { --dot: #c73532; }
+    .status-line .status { font-weight: 700; }
+    code { font-family: "IBM Plex Mono", monospace; overflow-wrap: anywhere; }
+    dl { margin: 1.5rem 0; }
+    dl div { display: grid; grid-template-columns: 9rem 1fr; gap: 1rem; padding: .65rem 0; border-top: 1px solid #e0e6e5; }
+    dt { font-weight: 600; }
+    dd { margin: 0; }
+    pre { background: #19333b; color: #e1faec; padding: 1rem; border-radius: .35rem; white-space: pre-wrap; }
+    a { color: #155e66; text-underline-offset: .2em; }
+    footer { margin-top: 1.25rem; font-size: .9rem; color: #4a6066; }
+    @media (max-width: 34rem) {
+      dl div { grid-template-columns: 1fr; gap: .15rem; }
+      main { padding-top: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="project">Zartist / MSP2</div>
+      <h1>Recette Prestation</h1>
+      <p class="meta">Exécution du <time datetime="2026-12-03">3 décembre 2026</time> sur
+        <code>zartist_test</code> · PHPUnit 11.5.58</p>
+      <ul class="legend" aria-label="Légende des résultats">
+        <li class="status passed">Réussi</li>
+        <li class="status blocked">Bloqué</li>
+        <li class="status failed">Échoué</li>
+      </ul>
+    </header>
+    <article aria-labelledby="scenario">
+      <div class="status-line"><strong>SRV-03</strong><span class="status passed">Réussi</span></div>
+      <h2 id="scenario">Seul un artiste peut créer une prestation</h2>
+      <p>Un client connecté envoie une fiche valide à <code>POST /api/prestations</code>.</p>
+      <dl>
+        <div><dt>Résultat attendu</dt><dd>L’API refuse la création avec le statut <code>403 Forbidden</code>.</dd></div>
+        <div><dt>Résultat observé</dt><dd>L’API a répondu <strong>403</strong>. Aucune prestation portant le titre envoyé n’a été enregistrée.</dd></div>
+      </dl>
+      <pre aria-label="Résultat PHPUnit"><code>OK (1 test, 4 assertions)</code></pre>
+      <a href="../backend/tests/Prestation/CreationPrestationTest.php">Consulter le test PHPUnit</a>
+    </article>
+    <footer>Rapport statique · Révision de base <code>39b97b2</code>, avec les changements de test locaux.</footer>
+  </main>
+</body>
+</html>
