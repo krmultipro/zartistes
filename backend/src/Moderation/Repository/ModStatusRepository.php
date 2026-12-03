@@ -30,6 +30,27 @@ class ModStatusRepository extends ServiceEntityRepository
     }
 
     /**
+     * Sanction en cours d'un type donné (ex. 'SUSPENSION_DEMANDES'), ou null.
+     * Si plusieurs : la définitive d'abord, sinon celle qui finit le plus tard.
+     */
+    public function trouverSanctionActive(Utilisateur $utilisateur, string $type): ?ModStatus
+    {
+        return $this->createQueryBuilder('s')
+            ->addSelect('CASE WHEN s.finSanction IS NULL THEN 0 ELSE 1 END AS HIDDEN avecFin')
+            ->andWhere('s.utilisateur = :utilisateur')
+            ->andWhere('UPPER(s.type) = :type')
+            ->andWhere('s.finSanction IS NULL OR s.finSanction > :maintenant')
+            ->setParameter('utilisateur', $utilisateur)
+            ->setParameter('type', strtoupper($type))
+            ->setParameter('maintenant', new DateTimeImmutable())
+            ->addOrderBy('avecFin', 'ASC')
+            ->addOrderBy('s.finSanction', 'DESC')
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getOneOrNullResult();
+    }
+
+    /**
      * Sanction en cours qui interdit la connexion, ou null.
      * En cours = pas de date de fin (définitive) ou date de fin dans le futur.
      * S'il y en a plusieurs, renvoie la plus contraignante : définitive d'abord, sinon celle qui finit le plus tard.
