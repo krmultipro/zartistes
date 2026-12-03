@@ -9,6 +9,7 @@ use App\Prestation\Repository\ChampSupplementaireRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use InvalidArgumentException;
+use Symfony\Component\Serializer\Attribute\Groups;
 
 #[ORM\Entity(repositoryClass: ChampSupplementaireRepository::class)]
 class ChampSupplementaire
@@ -40,6 +41,7 @@ class ChampSupplementaire
         $service->ajouterChampSupplementaire($this);
     }
 
+    #[Groups(['prestation:lire'])]
     public function getId(): ?int
     {
         return $this->id;
@@ -50,11 +52,13 @@ class ChampSupplementaire
         return $this->service;
     }
 
+    #[Groups(['prestation:lire'])]
     public function getCategorie(): string
     {
         return $this->categorie;
     }
 
+    #[Groups(['prestation:lire'])]
     public function getType(): TypeChampSupplementaire
     {
         return $this->type;
@@ -65,16 +69,25 @@ class ChampSupplementaire
         return $this->estObligatoire;
     }
 
+    #[Groups(['prestation:lire'])]
+    public function getEstObligatoire(): bool
+    {
+        return $this->estObligatoire();
+    }
+
+    #[Groups(['prestation:lire'])]
     public function getDescription(): ?string
     {
         return $this->description;
     }
 
+    #[Groups(['prestation:lire'])]
     public function getOptions(): array
     {
         return $this->options;
     }
 
+    #[Groups(['prestation:lire'])]
     public function getPrixSupplementaire(): string
     {
         return $this->prixSupplementaire;

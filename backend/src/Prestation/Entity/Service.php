@@ -4,13 +4,29 @@ declare(strict_types=1);
 
 namespace App\Prestation\Entity;
 
+use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Get;
 use App\Authentification\Entity\Utilisateur;
 use App\Oeuvre\Entity\Oeuvre;
+use App\Prestation\State\PrestationProvider;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Attribute\Groups;
 
+#[ApiResource(
+    shortName: 'Prestation',
+    operations: [
+        new Get(
+            uriTemplate: '/prestations/{id}',
+            requirements: ['id' => '[1-9][0-9]{0,9}'],
+            normalizationContext: ['groups' => ['prestation:lire'], 'skip_null_values' => false],
+            provider: PrestationProvider::class,
+            name: 'api_prestation_detail',
+        ),
+    ],
+)]
 #[ORM\Entity]
 class Service
 {
@@ -56,42 +72,50 @@ class Service
         $this->champsSupplementaires = new ArrayCollection();
     }
 
+    #[Groups(['prestation:lire'])]
     public function getId(): ?int
     {
         return $this->id;
     }
 
+    #[Groups(['prestation:lire'])]
     public function getDescription(): ?string
     {
         return $this->description;
     }
 
+    #[Groups(['prestation:lire'])]
     public function getDomaine(): ?string
     {
         return $this->domaine;
     }
 
+    #[Groups(['prestation:lire'])]
     public function getConditions(): ?string
     {
         return $this->conditions;
     }
 
+    #[Groups(['prestation:lire'])]
     public function getPrixBase(): ?string
     {
         return $this->prixBase;
     }
 
+    #[Groups(['prestation:lire'])]
     public function getLiensImage(): array
     {
         return $this->liensImage;
     }
 
+    #[Groups(['prestation:lire'])]
     public function getPlacesDisponible(): ?int
     {
         return $this->placesDisponible;
     }
 
     /** @return list<Oeuvre> */
+    #[Groups(['prestation:lire'])]
     public function getOeuvreExpo(): array
     {
         return $this->oeuvreExpo->getValues();
@@ -110,6 +134,7 @@ class Service
     }
 
     /** @return list<ChampSupplementaire> */
+    #[Groups(['prestation:lire'])]
     public function getChampsSupplementaires(): array
     {
         return $this->champsSupplementaires->getValues();
@@ -125,11 +150,13 @@ class Service
         }
     }
 
+    #[Groups(['prestation:lire'])]
     public function getArtiste(): Utilisateur
     {
         return $this->artiste;
     }
 
+    #[Groups(['prestation:lire'])]
     public function getTitre(): string
     {
         return $this->titre;

@@ -23,6 +23,12 @@ docker compose up -d --wait --no-build
 
 Ouvre [localhost:8000](http://localhost:8000). Tu devrais voir la page d’accueil de Symfony.
 
+### Ouvrir la documentation API Platform
+
+Une fois Docker démarré, ouvre [Swagger UI](http://localhost:8000/api/docs) dans ton navigateur. Tu y trouveras les routes de l’API Zartist.
+
+Pour consulter une prestation, ouvre `GET /api/prestations/{id}`, clique sur **Try it out**, saisis l’identifiant d’une prestation active dans ta base locale `zartist`, puis clique sur **Execute**. La réponse JSON apparaît sous **Response body**. Un identifiant absent ou une prestation inactive donne une réponse `404`.
+
 ## 3. Préparer ta base de test
 
 Ces commandes créent la base `zartist_test` sur ton PC, ajoutent les tables et vérifient le résultat.
