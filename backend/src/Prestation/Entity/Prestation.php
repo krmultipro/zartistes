@@ -6,11 +6,15 @@ namespace App\Prestation\Entity;
 
 use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\Patch;
 use ApiPlatform\Metadata\Post;
 use App\Authentification\Entity\Utilisateur;
 use App\Oeuvre\Entity\Oeuvre;
 use App\Prestation\Dto\CreerPrestationDto;
+use App\Prestation\Dto\ModifierPrestationDto;
 use App\Prestation\State\CreerPrestationProcessor;
+use App\Prestation\State\ModifierPrestationProcessor;
+use App\Prestation\State\ModifierPrestationProvider;
 use App\Prestation\State\PrestationProvider;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -35,6 +39,18 @@ use Symfony\Component\Serializer\Attribute\Groups;
             input: CreerPrestationDto::class,
             processor: CreerPrestationProcessor::class,
             name: 'api_prestation_creer',
+        ),
+        new Patch(
+            uriTemplate: '/prestations/{id}',
+            requirements: ['id' => '[1-9][0-9]{0,9}'],
+            inputFormats: ['json' => ['application/merge-patch+json']],
+            normalizationContext: ['groups' => ['prestation:lire'], 'skip_null_values' => false],
+            denormalizationContext: ['allow_extra_attributes' => false],
+            security: "is_granted('ROLE_ARTISTE')",
+            input: ModifierPrestationDto::class,
+            provider: ModifierPrestationProvider::class,
+            processor: ModifierPrestationProcessor::class,
+            name: 'api_prestation_modifier',
         ),
     ],
 )]
