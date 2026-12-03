@@ -6,7 +6,7 @@ namespace App\Commande\Service;
 
 use App\Authentification\Entity\Utilisateur;
 use App\Commande\Entity\Commande;
-use App\Prestation\Entity\Service;
+use App\Prestation\Entity\Prestation;
 use App\Prestation\Service\ValiderReponsesPrestation;
 use App\Transaction\Service\CreerPaiementEnAttente;
 use Doctrine\ORM\EntityManagerInterface;
@@ -25,16 +25,16 @@ final class CreerCommandeInterne
      * @param array<int, string|list<string>> $reponses
      */
     public function creer(
-        Service $service,
+        Prestation $prestation,
         Utilisateur $client,
         string $description,
         array $references = [],
         array $reponses = [],
     ): Commande {
-        $this->validerReponses->valider($service, $reponses);
+        $this->validerReponses->valider($prestation, $reponses);
 
         $commande = new Commande(
-            service: $service,
+            prestation: $prestation,
             client: $client,
             descriptionDemande: $description,
             reference: $references,

@@ -1,0 +1,14 @@
+# Données de l'artiste et des œuvres incluses sur une fiche prestation.
+App\Authentification\Entity\Utilisateur:
+    attributes:
+        id: { groups: ['prestation:lire'] }
+        pseudo: { groups: ['prestation:lire'] }
+        photoProfil: { groups: ['prestation:lire'] }
+
+App\Oeuvre\Entity\Oeuvre:
+    attributes:
+        id: { groups: ['prestation:lire'] }
+        titre: { groups: ['prestation:lire'] }
+        description: { groups: ['prestation:lire'] }
+        lienFichier: { groups: ['prestation:lire'] }
+        typeFichier: { groups: ['prestation:lire'] }

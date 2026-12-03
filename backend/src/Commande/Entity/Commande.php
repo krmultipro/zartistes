@@ -6,7 +6,7 @@ namespace App\Commande\Entity;
 
 use App\Authentification\Entity\Utilisateur;
 use App\Commande\Enum\StatutCom;
-use App\Prestation\Entity\Service;
+use App\Prestation\Entity\Prestation;
 use DateTimeImmutable;
 use Doctrine\DBAL\Types\Types;
 use InvalidArgumentException;
@@ -66,8 +66,8 @@ class Commande
      */
     public function __construct(
         #[ORM\ManyToOne]
-        #[ORM\JoinColumn(nullable: false)]
-        private Service $service,
+        #[ORM\JoinColumn(name: 'service_id', nullable: false)]
+        private Prestation $prestation,
         #[ORM\ManyToOne]
         #[ORM\JoinColumn(nullable: true)]
         private ?Utilisateur $client,
@@ -103,9 +103,9 @@ class Commande
         return $this->id;
     }
 
-    public function getService(): Service
+    public function getPrestation(): Prestation
     {
-        return $this->service;
+        return $this->prestation;
     }
 
     public function getClient(): ?Utilisateur

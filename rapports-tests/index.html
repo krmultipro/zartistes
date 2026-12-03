@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Recette Prestation · Zartist</title>
+  <style>
+    :root {
+      font-family: "Inter", system-ui, sans-serif;
+      color: #172f36;
+      background: #f4f6f5;
+      line-height: 1.55;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { max-width: 53rem; margin: auto; padding: 3rem 1.25rem; }
+    header { border-top: 4px solid #264650; padding-top: 1rem; }
+    .project { font-weight: 700; color: #47656c; }
+    h1 { font-size: clamp(2rem, 5vw, 3rem); margin: .4rem 0; line-height: 1.1; }
+    h2 { font-size: 1.4rem; line-height: 1.3; margin: .65rem 0; }
+    .meta, dt { color: #4a6066; }
+    article { background: white; border: 1px solid #cfdad8; border-radius: .6rem; padding: clamp(1rem, 4vw, 2rem); margin-top: 2rem; }
+    h3 { font-size: 1.05rem; margin: 0; }
+    .cas + .cas { border-top: 2px solid #cfdad8; padding-top: 1.25rem; }
+    .legend { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; padding: 0; list-style: none; }
+    .status { display: inline-flex; gap: .45rem; align-items: center; }
+    .status::before { content: ""; width: .8rem; height: .8rem; border-radius: 50%; background: var(--dot); }
+    .passed { --dot: #188044; }
+    .blocked { --dot: #cd6508; }
+    .failed { --dot: #c73532; }
+    code { font-family: "IBM Plex Mono", monospace; overflow-wrap: anywhere; }
+    dl { margin: 1.5rem 0; }
+    dl div { display: grid; grid-template-columns: 9rem 1fr; gap: 1rem; padding: .65rem 0; border-top: 1px solid #e0e6e5; }
+    dt { font-weight: 600; }
+    dd { margin: 0; }
+    pre { background: #19333b; color: #e1faec; padding: 1rem; border-radius: .35rem; white-space: pre-wrap; }
+    a { color: #155e66; text-underline-offset: .2em; }
+    footer { margin-top: 1.25rem; font-size: .9rem; color: #4a6066; }
+    @media (max-width: 34rem) {
+      dl div { grid-template-columns: 1fr; gap: .15rem; }
+      main { padding-top: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="project">Zartist / MSP2</div>
+      <h1>Recette Prestation</h1>
+      <p class="meta">Exécution du <time datetime="2026-12-03">3 décembre 2026</time> sur
+        <code>zartist_test</code> · PHPUnit 11.5.58</p>
+      <pre aria-label="Résultat de la suite PHPUnit"><code>OK (11 tests, 88 assertions)</code></pre>
+      <ul class="legend" aria-label="Légende des résultats">
+        <li class="status passed">Réussi</li>
+        <li class="status blocked">Bloqué</li>
+        <li class="status failed">Échoué</li>
+      </ul>
+    </header>
+    <article aria-labelledby="creation">
+      <h2 id="creation">Création et lecture publique</h2>
+      <section class="cas">
+        <h3>SRV-01 et SRV-04 · API · Publier une fiche avec son formulaire</h3>
+        <dl>
+          <div><dt>Données et action</dt><dd>Un artiste crée un portrait à 100 € avec trois champs « Droits ». Un visiteur consulte ensuite la fiche par son identifiant.</dd></div>
+          <div><dt>Résultat attendu</dt><dd>La fiche créée est accessible publiquement. Son formulaire restitue les choix, leur caractère obligatoire ou facultatif et leurs suppléments.</dd></div>
+          <div><dt>Résultat observé</dt><dd>POST 201, puis GET public 200. Le titre, la description, les conditions et le prix correspondent à la fiche envoyée. Usage personnel (+0 €) est obligatoire. Impression (+20 €) et Diffusion commerciale (+50 €) sont facultatifs. Les trois codes et libellés correspondent.</dd></div>
+          <div><dt>Verdict</dt><dd><span class="status passed">Réussi</span></dd></div>
+        </dl>
+      </section>
+      <section class="cas">
+        <h3>SRV-02 · Créer une fiche active sans description</h3>
+        <dl>
+          <div><dt>Données et action</dt><dd>L’artiste envoie une fiche active avec un titre et des conditions. Il omet la description.</dd></div>
+          <div><dt>Résultat attendu</dt><dd>La création est refusée, la description est signalée comme manquante et aucune fiche n’est enregistrée.</dd></div>
+          <div><dt>Résultat observé</dt><dd>HTTP 422. La réponse désigne le champ description. La base contient 0 prestation portant le titre envoyé.</dd></div>
+          <div><dt>Verdict</dt><dd><span class="status passed">Réussi</span></dd></div>
+        </dl>
+      </section>
+      <section class="cas">
+        <h3>SRV-02 · Créer une fiche active sans conditions</h3>
+        <dl>
+          <div><dt>Données et action</dt><dd>L’artiste envoie une fiche active avec un titre et une description. Il omet les conditions.</dd></div>
+          <div><dt>Résultat attendu</dt><dd>La création est refusée, les conditions sont signalées comme manquantes et aucune fiche n’est enregistrée.</dd></div>
+          <div><dt>Résultat observé</dt><dd>HTTP 422. La réponse désigne le champ conditions. La base contient 0 prestation portant le titre envoyé.</dd></div>
+          <div><dt>Verdict</dt><dd><span class="status passed">Réussi</span></dd></div>
+        </dl>
+      </section>
+      <section class="cas">
+        <h3>SRV-03 · Créer une prestation avec un compte client</h3>
+        <dl>
+          <div><dt>Données et action</dt><dd>Un client connecté envoie une fiche valide à POST /api/prestations.</dd></div>
+          <div><dt>Résultat attendu</dt><dd>La création est réservée aux artistes. Un client doit recevoir un refus 403 et aucune fiche ne doit être créée.</dd></div>
+          <div><dt>Résultat observé</dt><dd>HTTP 403. La base contient 0 prestation portant le titre envoyé.</dd></div>
+          <div><dt>Verdict</dt><dd><span class="status passed">Réussi</span></dd></div>
+        </dl>
+      </section>
+      <p>Pour SRV-01 et SRV-04, l’affichage sur le profil et dans le formulaire client reste à vérifier côté interface.</p>
+      <a href="../backend/tests/Prestation/CreationPrestationTest.php">Consulter les tests PHPUnit de cette section</a>
+    </article>
+    <article aria-labelledby="reponses">
+      <h2 id="reponses">Validation des réponses au formulaire</h2>
+      <section class="cas">
+        <h3>SRV-05 · Omettre une réponse obligatoire</h3>
+        <dl>
+          <div><dt>Données et action</dt><dd>La question « Droits » est obligatoire. Le client ne transmet aucune réponse.</dd></div>
+          <div><dt>Résultat attendu</dt><dd>La validation refuse le formulaire et indique la question à compléter.</dd></div>
+          <div><dt>Résultat observé</dt><dd>La validation a levé une exception dont le message mentionne « Droits ».</dd></div>
+          <div><dt>Verdict</dt><dd><span class="status passed">Réussi</span></dd></div>
+        </dl>
+      </section>
+      <section class="cas">
+        <h3>SRV-06 · Sélectionner un droit autorisé</h3>
+        <dl>
+          <div><dt>Données et action</dt><dd>Pour la question obligatoire « Droits », le client sélectionne « Usage personnel ».</dd></div>
+          <div><dt>Résultat attendu</dt><dd>La réponse à choix unique est acceptée.</dd></div>
+          <div><dt>Résultat observé</dt><dd>La validation a accepté la valeur personnel sans lever d’exception.</dd></div>
+          <div><dt>Verdict</dt><dd><span class="status passed">Réussi</span></dd></div>
+        </dl>
+      </section>
+      <section class="cas">
+        <h3>SRV-07 · Omettre une réponse facultative</h3>
+        <dl>
+          <div><dt>Données et action</dt><dd>La question « Droits » est facultative. Le client ne transmet aucune réponse.</dd></div>
+          <div><dt>Résultat attendu</dt><dd>La validation accepte le formulaire incomplet pour cette question.</dd></div>
+          <div><dt>Résultat observé</dt><dd>La validation s’est terminée sans exception avec une liste de réponses vide.</dd></div>
+          <div><dt>Verdict</dt><dd><span class="status passed">Réussi</span></dd></div>
+        </dl>
+      </section>
+      <section class="cas">
+        <h3>SRV-08 · Envoyer deux réponses à un choix unique</h3>
+        <dl>
+          <div><dt>Données et action</dt><dd>Le client transmet ensemble les choix personnel et commercial pour la question « Droits ».</dd></div>
+          <div><dt>Résultat attendu</dt><dd>La validation refuse la sélection multiple et désigne la question concernée.</dd></div>
+          <div><dt>Résultat observé</dt><dd>La validation a levé une exception dont le message mentionne « Droits ».</dd></div>
+          <div><dt>Verdict</dt><dd><span class="status passed">Réussi</span></dd></div>
+        </dl>
+      </section>
+      <a href="../backend/tests/Prestation/ReponsesFormulaireTest.php">Consulter les tests PHPUnit de cette section</a>
+    </article>
+    <article aria-labelledby="modification">
+      <h2 id="modification">Modification et visibilité de la prestation</h2>
+      <section class="cas">
+        <h3>PATCH · Propriétaire · Modifier uniquement le prix</h3>
+        <dl>
+          <div><dt>Données et action</dt><dd>Le propriétaire d’une fiche à 100 € envoie un PATCH avec un prix de 125 €. Un visiteur relit la fiche.</dd></div>
+          <div><dt>Résultat attendu</dt><dd>Le nouveau prix est enregistré. Le titre, la description et les conditions conservent leurs valeurs.</dd></div>
+          <div><dt>Résultat observé</dt><dd>PATCH 200, puis GET 200. Le prix relu est de 125 €. Le titre, la description et les conditions correspondent aux valeurs initiales.</dd></div>
+          <div><dt>Verdict</dt><dd><span class="status passed">Réussi</span></dd></div>
+        </dl>
+      </section>
+      <section class="cas">
+        <h3>PATCH · Autre artiste · Tenter de modifier la fiche d’un autre artiste</h3>
+        <dl>
+          <div><dt>Données et action</dt><dd>Un second artiste connecté essaie de ramener à 1 € le prix d’une fiche à 100 €.</dd></div>
+          <div><dt>Résultat attendu</dt><dd>Le PATCH renvoie 404 et le prix initial reste en vigueur.</dd></div>
+          <div><dt>Résultat observé</dt><dd>PATCH 404. Le GET public a ensuite renvoyé 200 avec un prix de 100 €.</dd></div>
+          <div><dt>Verdict</dt><dd><span class="status passed">Réussi</span></dd></div>
+        </dl>
+      </section>
+      <section class="cas">
+        <h3>PATCH · Publication · Dépublier puis republier la même fiche</h3>
+        <dl>
+          <div><dt>Données et action</dt><dd>Le propriétaire envoie estActif à false, puis à true. Un visiteur consulte la même URL après chaque changement.</dd></div>
+          <div><dt>Résultat attendu</dt><dd>La fiche disparaît de la consultation publique après dépublication et redevient accessible après republication.</dd></div>
+          <div><dt>Résultat observé</dt><dd>Les deux PATCH ont renvoyé 200. Le GET public a renvoyé 404 après dépublication, puis 200 avec le titre initial après republication.</dd></div>
+          <div><dt>Verdict</dt><dd><span class="status passed">Réussi</span></dd></div>
+        </dl>
+      </section>
+      <a href="../backend/tests/Prestation/ModificationPrestationTest.php">Consulter les tests PHPUnit de cette section</a>
+    </article>
+    <footer>Rapport statique · Révision de base <code>9238fda</code>, avec les changements locaux.
+      Les prix calculés, les demandes et les commandes en cours (SRV-09 à SRV-13) restent à vérifier.</footer>
+  </main>
+</body>
+</html>
