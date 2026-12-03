@@ -47,7 +47,10 @@ final class UtilisateurFixtures extends Fixture
         $artiste
             ->setDescription('Illustratrice réunionnaise, compte de démonstration.')
             ->setStatut('Disponible pour commandes');
-        $manager->persist(new ProfilArtiste($artiste, 'dessin', accepteCommandeExterne: true));
+        $manager->persist(
+            (new ProfilArtiste($artiste, 'dessin', accepteCommandeExterne: true))
+                ->setDisponibilite('Commandes ouvertes'),
+        );
         $this->addReference(self::ARTISTE, $artiste);
 
         $client = $this->creer($manager, $hache, 'client@zartist.re', 'client', 'Client Test');

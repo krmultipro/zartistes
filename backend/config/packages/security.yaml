@@ -54,10 +54,13 @@ security:
     access_control:
         - { path: ^/api/connexion$, roles: PUBLIC_ACCESS }
         - { path: ^/api/inscription$, roles: PUBLIC_ACCESS }
-        # Documentation API Platform (Swagger UI sur /api/docs).
-        - { path: '^/api(/docs|/contexts|/\.well-known)?(/|\.|$)', roles: PUBLIC_ACCESS, methods: [GET] }
-        # RM01 : profils publics consultables sans compte.
-        - { path: '^/api/utilisateurs/\d+(\.[a-z]+)?$', roles: PUBLIC_ACCESS, methods: [GET] }
+        # Documentation API Platform : /api, /api.jsonld, /api/docs…, /api/contexts/…, /api/.well-known/…
+        # (l'ancienne expression rendait publics TOUS les GET sous /api : groupe facultatif + "/" final).
+        - { path: '^/api((\.[a-z]+)?$|/(docs|contexts|\.well-known)(/|\.|$))', roles: PUBLIC_ACCESS, methods: [GET] }
+        # RM01 : profil public et profil artiste public consultables sans compte.
+        - { path: '^/api/utilisateurs/\d+(/profil-artiste)?(\.[a-z]+)?$', roles: PUBLIC_ACCESS, methods: [GET] }
+        # RM01 / CDC §4 : fiche d'une prestation consultable sans compte (module Prestation).
+        - { path: '^/api/prestations/\d+(\.[a-z]+)?$', roles: PUBLIC_ACCESS, methods: [GET] }
         - { path: '^/api/(commandes/externes|stripe/webhook)$', methods: [POST], roles: PUBLIC_ACCESS }
         - { path: ^/api, roles: IS_AUTHENTICATED_FULLY }
 

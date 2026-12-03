@@ -334,6 +334,16 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
     }
 
+    /**
+     * Exposé dans le profil public sous le nom « artiste » : indique à React s'il doit charger
+     * GET /api/utilisateurs/{id}/profil-artiste. Ne révèle pas les autres rôles (admin…).
+     */
+    #[Groups(['utilisateur:lire'])]
+    public function isArtiste(): bool
+    {
+        return \in_array('ROLE_ARTISTE', $this->roles, true);
+    }
+
     public function getStatut(): ?string
     {
         return $this->statut;
