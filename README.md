@@ -39,13 +39,27 @@ docker compose exec php php bin/console doctrine:migrations:migrate --env=test -
 docker compose exec php php bin/console doctrine:schema:validate --env=test
 ```
 
-Si la dernière commande affiche deux fois **[OK]**, ta base de test est prête. Les 16 tables du projet sont créées. Les comptes et les commandes seront ajoutés pendant tes tests.
+Si la dernière commande affiche deux fois **[OK]**, ta base de test est prête. Les comptes et les commandes seront ajoutés pendant tes tests.
 
 Le navigateur utilise une autre base locale, `zartist`. La commande suivante y crée les mêmes tables.
 
 ```powershell
 docker compose exec php php bin/console doctrine:migrations:migrate --env=dev --no-interaction
 ```
+
+### Consulter les propositions et leurs notifications
+
+Un client connecté consulte ses achats via `GET /api/commandes`. Un artiste consulte les demandes adressées à ses prestations via `GET /api/commandes?vue=recues`. Les listes sont paginées, de la plus récente à la plus ancienne.
+
+L’artiste envoie `POST /api/commandes/{id}/proposition` avec `prixPropose` (par exemple `"150.00"`), `messageProposition` et `dateLimite` (format `AAAA-MM-JJ`). Le client peut ensuite relire la proposition et retrouver l’avis dans `GET /api/notifications`.
+
+Après application des migrations de développement, démarrer le traitement des emails de démonstration :
+
+```powershell
+docker compose --profile emails up -d worker-emails
+```
+
+Le worker lit la file PostgreSQL et Mailpit capture le courrier sur [localhost:8025](http://localhost:8025). Pour un véritable relais, configurer `MAILER_DSN` et `MAILER_FROM` dans `backend/.env.local` et redémarrer le worker. Les messages en échec après les nouvelles tentatives sont consultables avec `docker compose exec php php bin/console messenger:failed:show`.
 
 ## 4. Charger ou relancer la fixture Portrait
 

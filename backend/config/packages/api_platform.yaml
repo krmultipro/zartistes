@@ -11,6 +11,7 @@ api_platform:
             - '%kernel.project_dir%/src/Commande/Entity'
             - '%kernel.project_dir%/src/Messagerie/Entity'
             - '%kernel.project_dir%/src/Moderation/Entity'
+            - '%kernel.project_dir%/src/Notification/Entity'
             - '%kernel.project_dir%/src/Oeuvre/Entity'
             - '%kernel.project_dir%/src/Prestation/Entity'
             - '%kernel.project_dir%/src/Profil/Entity'

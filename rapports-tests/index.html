@@ -49,14 +49,74 @@
       <h1>Recette Prestation et Commande</h1>
       <p class="meta">Exécution du <time datetime="2026-12-03">3 décembre 2026</time> sur
         <code>zartist_test</code> · PHPUnit 11.5.58</p>
-      <p><strong>11 tests Prestation et 4 tests Commande réussis.</strong></p>
-      <pre aria-label="Résultat de la suite PHPUnit"><code>OK (15 tests, 131 assertions)</code></pre>
+      <p><strong>11 tests Prestation et 10 tests Commande réussis.</strong></p>
+      <pre aria-label="Résultat de la suite PHPUnit"><code>OK (21 tests, 221 assertions)</code></pre>
       <ul class="legend" aria-label="Légende des résultats">
         <li class="status passed">Réussi</li>
         <li class="status blocked">Bloqué</li>
         <li class="status failed">Échoué</li>
       </ul>
     </header>
+    <article aria-labelledby="suivi">
+      <h2 id="suivi">Historique et proposition tarifaire</h2>
+      <p>Premier passage, avant le code : 6 tests en échec. La liste répondait 405 et les routes de proposition et de notification répondaient 404. Les résultats ci-dessous correspondent au passage après implémentation.</p>
+      <section class="cas">
+        <h3>CMD-19 · Historique du client</h3>
+        <dl>
+          <div><dt>Données et action</dt><dd>Un client passe deux commandes. Un autre client commande aussi chez le même artiste.</dd></div>
+          <div><dt>Résultat attendu</dt><dd>Le premier client retrouve ses deux commandes, leur statut et la plus récente en premier.</dd></div>
+          <div><dt>Résultat observé</dt><dd>GET 200. Les deux identifiants attendus et les statuts DEMANDE sont présents dans le bon ordre.</dd></div>
+          <div><dt>Verdict</dt><dd><span class="status passed">Réussi</span></dd></div>
+        </dl>
+      </section>
+      <section class="cas">
+        <h3>CMD-19 · Commandes reçues par un artiste</h3>
+        <dl>
+          <div><dt>Données et action</dt><dd>Un artiste reçoit une demande et commande lui-même chez un autre artiste. Une troisième commande appartient à deux autres participants.</dd></div>
+          <div><dt>Résultat attendu</dt><dd>La vue des commandes reçues affiche la demande adressée à l’artiste. La vue des achats affiche sa commande personnelle.</dd></div>
+          <div><dt>Résultat observé</dt><dd>Les deux GET renvoient 200. Chaque vue contient uniquement son identifiant attendu.</dd></div>
+          <div><dt>Verdict</dt><dd><span class="status passed">Réussi</span></dd></div>
+        </dl>
+      </section>
+      <section class="cas">
+        <h3>CMD-19 · Visiteur</h3>
+        <dl>
+          <div><dt>Données et action</dt><dd>Un visiteur ouvre la liste sans session.</dd></div>
+          <div><dt>Résultat attendu</dt><dd>La connexion est exigée.</dd></div>
+          <div><dt>Résultat observé</dt><dd>GET 401.</dd></div>
+          <div><dt>Verdict</dt><dd><span class="status passed">Réussi</span></dd></div>
+        </dl>
+      </section>
+      <section class="cas">
+        <h3>CMD-02 et CMD-16 · Proposer et notifier</h3>
+        <dl>
+          <div><dt>Données et action</dt><dd>L’artiste propose 150,00 €, un message et une échéance. Le client relit la commande. L’artiste répète ensuite le POST.</dd></div>
+          <div><dt>Résultat attendu</dt><dd>La commande passe en PROPOSITION. Le client reçoit un avis dans l’application et un email. Le second envoi est refusé.</dd></div>
+          <div><dt>Résultat observé</dt><dd>POST 200 et GET 200. Les trois valeurs sont relues. Le second POST renvoie 409. La boîte du client contient un avis, celle de l’artiste est vide. Un seul email en file est traité par le transport de recette avec le bon destinataire, le prix et la référence de commande.</dd></div>
+          <div><dt>Verdict</dt><dd><span class="status passed">Réussi</span></dd></div>
+        </dl>
+      </section>
+      <section class="cas">
+        <h3>CMD-02 · Autre artiste</h3>
+        <dl>
+          <div><dt>Données et action</dt><dd>Un artiste tiers envoie une proposition complète sur une commande adressée à un autre artiste.</dd></div>
+          <div><dt>Résultat attendu</dt><dd>L’écriture est refusée et la demande conserve son état et ses notifications.</dd></div>
+          <div><dt>Résultat observé</dt><dd>HTTP 404. Après relecture, statut DEMANDE, prix vide, zéro notification et zéro email en file.</dd></div>
+          <div><dt>Verdict</dt><dd><span class="status passed">Réussi</span></dd></div>
+        </dl>
+      </section>
+      <section class="cas">
+        <h3>CMD-02 · Proposition incomplète</h3>
+        <dl>
+          <div><dt>Données et action</dt><dd>L’artiste soumet trois variantes, en omettant successivement le prix, le message et la date limite.</dd></div>
+          <div><dt>Résultat attendu</dt><dd>Chaque champ obligatoire manquant est désigné et la demande reste en attente.</dd></div>
+          <div><dt>Résultat observé</dt><dd>HTTP 422 pour chaque variante. Le champ manquant est identifié. Le statut reste DEMANDE, le prix reste vide et aucun avis ni email n’est créé.</dd></div>
+          <div><dt>Verdict</dt><dd><span class="status passed">Réussi</span></dd></div>
+        </dl>
+      </section>
+      <p>Un contrôle SMTP distinct a confirmé la réception d’un message de démonstration dans Mailpit local.</p>
+      <a href="../backend/tests/Commande/SuiviCommandeTest.php">Consulter les six tests PHPUnit de suivi de commande</a>
+    </article>
     <article aria-labelledby="commande">
       <h2 id="commande">Commande · Création et relecture par le client</h2>
       <section class="cas">
@@ -209,7 +269,7 @@
       </section>
       <a href="../backend/tests/Prestation/ModificationPrestationTest.php">Consulter les tests PHPUnit de cette section</a>
     </article>
-    <footer>Rapport statique · Révision de base <code>6a4f13b</code> avec les routes Commande locales.
+    <footer>Rapport statique · Révision de base <code>24accd6</code> avec les changements locaux de suivi de commande.
       La notification de l’artiste prévue par le scénario complet CMD-01 reste à implémenter.</footer>
   </main>
 </body>

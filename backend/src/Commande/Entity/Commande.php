@@ -6,12 +6,16 @@ namespace App\Commande\Entity;
 
 use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Post;
+use ApiPlatform\Metadata\QueryParameter;
 use App\Authentification\Entity\Utilisateur;
 use App\Commande\Dto\CreerCommandeDto;
+use App\Commande\Dto\ProposerTarifDto;
 use App\Commande\Enum\StatutCom;
 use App\Commande\State\CommandeProvider;
 use App\Commande\State\CreerCommandeProcessor;
+use App\Commande\State\ProposerTarifProcessor;
 use App\Prestation\Entity\Prestation;
 use DateTimeImmutable;
 use Doctrine\DBAL\Types\Types;
@@ -25,6 +29,17 @@ use Symfony\Component\Serializer\Attribute\Groups;
 
 #[ApiResource(
     operations: [
+        new GetCollection(
+            uriTemplate: '/commandes',
+            order: ['dateDemande' => 'DESC', 'id' => 'DESC'],
+            parameters: [
+                'vue' => new QueryParameter(
+                    schema: ['type' => 'string', 'enum' => ['achats', 'recues']],
+                    description: 'Achats du compte (par défaut) ou commandes reçues pour ses prestations.',
+                ),
+            ],
+            name: 'api_commandes_liste',
+        ),
         new Get(
             uriTemplate: '/commandes/{id}',
             requirements: ['id' => '[1-9][0-9]{0,9}'],
@@ -37,6 +52,17 @@ use Symfony\Component\Serializer\Attribute\Groups;
             denormalizationContext: ['allow_extra_attributes' => false],
             processor: CreerCommandeProcessor::class,
             name: 'api_commande_creer',
+        ),
+        new Post(
+            uriTemplate: '/commandes/{id}/proposition',
+            requirements: ['id' => '[1-9][0-9]{0,9}'],
+            status: 200,
+            input: ProposerTarifDto::class,
+            read: false,
+            security: "is_granted('ROLE_ARTISTE')",
+            denormalizationContext: ['allow_extra_attributes' => false],
+            processor: ProposerTarifProcessor::class,
+            name: 'api_commande_proposition',
         ),
     ],
     normalizationContext: ['groups' => ['commande:lire']],
@@ -174,6 +200,7 @@ class Commande
         return $this->dateDemande;
     }
 
+    #[Groups(['commande:lire'])]
     public function getDateLimite(): ?DateTimeImmutable
     {
         return $this->dateLimite;
@@ -185,11 +212,13 @@ class Commande
         return $this->statut;
     }
 
+    #[Groups(['commande:lire'])]
     public function getPrixPropose(): ?string
     {
         return $this->prixPropose;
     }
 
+    #[Groups(['commande:lire'])]
     public function getMessageProposition(): ?string
     {
         return $this->messageProposition;
@@ -250,5 +279,17 @@ class Commande
     public function fixerDateLimite(DateTimeImmutable $dateLimite): void
     {
         $this->dateLimite = $dateLimite;
+    }
+
+    public function proposerTarif(string $prix, string $message, DateTimeImmutable $dateLimite): void
+    {
+        if ($this->statut !== StatutCom::DEMANDE || $this->estExterne) {
+            throw new \DomainException('Seule une demande interne en attente de proposition peut recevoir un tarif.');
+        }
+
+        $this->prixPropose = $prix;
+        $this->messageProposition = $message;
+        $this->dateLimite = $dateLimite;
+        $this->statut = StatutCom::PROPOSITION;
     }
 }
