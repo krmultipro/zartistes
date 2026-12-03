@@ -33,7 +33,7 @@ final readonly class CreerPrestationDto
         public ?string $prixBase = null,
 
         #[Assert\Type('list')]
-        #[Assert\All([new Assert\NotBlank(), new Assert\Url(protocols: ['http', 'https'])])]
+        #[Assert\All([new Assert\NotBlank(), new Assert\Url(protocols: ['http', 'https'], requireTld: false)])]
         public array $liensImage = [],
 
         #[Assert\Range(min: 0, max: 2147483647)]
