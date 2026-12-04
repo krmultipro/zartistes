@@ -72,8 +72,9 @@
     <header>
       <div class="project">Zartist / MSP2</div>
       <h1>Rapport des tests Zartist</h1>
-      <p><strong>Bilan cumulé des deux exécutions</strong></p>
-      <pre aria-label="Bilan cumulé des deux exécutions"><code>87 tests réussis · 788 assertions · 0 échec · 0 erreur · 0 test ignoré</code></pre>
+      <p><strong>Suite complète du <time datetime="2026-12-04">4 décembre 2026</time></strong> · PHPUnit 11.5.58</p>
+      <pre aria-label="Résultat de la suite complète"><code>88 tests réussis · 790 assertions · 0 échec · 0 erreur · 0 test ignoré</code></pre>
+      <p>Cette exécution inclut le nouveau test unitaire CMD-08. Les résultats par module ci-dessous proviennent des passages précédents.</p>
       <p class="meta">Prestation et commande · Exécution du <time datetime="2026-12-03">3 décembre 2026</time> sur
         <code>zartist_test</code> · PHPUnit 11.5.58</p>
       <p><strong>46 tests réussis, 553 assertions.</strong> 16 tests de prestation et 30 tests de commande.</p>
@@ -183,6 +184,13 @@
               <td>L’artiste tente de démarrer une simple demande.</td>
               <td>Le test attend un conflit et la conservation des statuts de commande et de paiement.</td>
               <td>L’artiste ne peut pas commencer la réalisation avant le paiement. La commande reste en DEMANDE et le paiement en attente.</td>
+              <td><span class="status passed">Réussi</span></td>
+            </tr>
+            <tr id="cmd-08-unitaire" data-composants="commande paiement">
+              <th scope="row"><span class="repere">CMD-08</span> <span class="titre-cas">Refus de démarrer une demande impayée</span><small class="type-test">Unitaire</small></th>
+              <td>Le test crée une commande en mémoire et appelle directement <code>demarrer()</code>.</td>
+              <td>La commande doit refuser le démarrage et conserver le statut <code>DEMANDE</code>.</td>
+              <td>La méthode lève une <code>DomainException</code>. Le statut reste <code>DEMANDE</code>. Les deux assertions passent.</td>
               <td><span class="status passed">Réussi</span></td>
             </tr>
             <tr data-composants="commande">
@@ -1005,8 +1013,8 @@
     </article>
     <article aria-labelledby="tests-unitaires-securite">
       <h2 id="tests-unitaires-securite">Tests unitaires et de sécurité</h2>
-      <p class="meta">Tableau commun K/E · Compétence 8 · <time datetime="2026-12-04">4 décembre 2026</time> · Révision <code>80e6e00</code></p>
-      <p><strong>7 tests réussis, 43 assertions.</strong> Ces 7 tests figurent déjà dans le bilan cumulé. Les chemins des fichiers PHPUnit partent de la racine du dépôt <code>zartist</code>.</p>
+      <p class="meta">Tableau commun K/E · Compétence 8 · <time datetime="2026-12-04">4 décembre 2026</time> · Révision <code>b1f99ad</code> avec le test CMD-08 ajouté localement.</p>
+      <p><strong>8 tests réussis, 45 assertions.</strong> Ces huit tests figurent dans la suite complète. Les chemins des fichiers PHPUnit partent de la racine du dépôt <code>zartist</code>.</p>
       <div class="tableau-tests" role="region" aria-labelledby="tests-unitaires-securite" tabindex="0">
         <table id="tableau-securite" aria-labelledby="tests-unitaires-securite">
           <thead>
@@ -1036,9 +1044,9 @@
             </tr>
             <tr data-composants="commande">
               <th scope="row">Commande</th>
-              <td><span class="cas-a-associer">Règle métier à associer à un test unitaire.</span></td>
+              <td><span class="cas-synthese"><a href="#cmd-08-unitaire">Une demande impayée conserve son statut si l’artiste tente de la démarrer.</a><code class="chemin-test">backend/tests/Commande/DemarrageCommandeTest.php</code><small class="type-test">Unitaire</small></span></td>
               <td><span class="cas-synthese"><a href="#lecture-privee-commande">L’artiste peut lire la commande qui lui est adressée. Un autre client ne peut pas la consulter. Le visiteur doit se connecter.</a><code class="chemin-test">backend/tests/Commande/CreationCommandeTest.php</code><small class="type-test">Fonctionnel · Sécurité</small></span></td>
-              <td><span class="status passed">1 réussi</span></td>
+              <td><span class="status passed">2 réussis</span></td>
             </tr>
           </tbody>
         </table>
@@ -1151,7 +1159,6 @@
         }
         article.hidden = !article.querySelector('tbody tr:not([hidden])');
       }
-      document.querySelector('.cas-a-associer').hidden = Boolean(type || mots.length);
       for (const lien of document.querySelectorAll('a[href^="#"]')) {
         const cible = document.getElementById(lien.hash.slice(1));
         lien.hidden = Boolean(cible?.closest('article')?.hidden);
