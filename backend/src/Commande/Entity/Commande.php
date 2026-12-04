@@ -9,6 +9,7 @@ use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\Metadata\QueryParameter;
+use ApiPlatform\OpenApi\Model\Operation;
 use App\Authentification\Entity\Utilisateur;
 use App\Commande\Dto\CreerCommandeDto;
 use App\Commande\Dto\ProposerTarifDto;
@@ -39,6 +40,10 @@ use Symfony\Component\Serializer\Attribute\Groups;
     operations: [
         new GetCollection(
             uriTemplate: '/commandes',
+            openapi: new Operation(
+                summary: 'Consulter mon historique de commandes',
+                description: 'Affiche mes achats par défaut. Avec `vue=recues`, affiche les commandes passées sur mes prestations.',
+            ),
             order: ['dateDemande' => 'DESC', 'id' => 'DESC'],
             parameters: [
                 'vue' => new QueryParameter(
@@ -50,6 +55,10 @@ use Symfony\Component\Serializer\Attribute\Groups;
         ),
         new Get(
             uriTemplate: '/commandes/{id}',
+            openapi: new Operation(
+                summary: 'Suivre une commande',
+                description: 'Le client qui a commandé et l’artiste concerné peuvent consulter la demande, son statut et les détails de son suivi.',
+            ),
             requirements: ['id' => '[1-9][0-9]{0,9}'],
             normalizationContext: ['groups' => ['commande:lire', 'commande:detail']],
             provider: CommandeProvider::class,
@@ -57,6 +66,10 @@ use Symfony\Component\Serializer\Attribute\Groups;
         ),
         new Post(
             uriTemplate: '/commandes',
+            openapi: new Operation(
+                summary: 'Commander une prestation',
+                description: 'Le client connecté choisit une prestation, décrit sa demande et répond aux questions de l’artiste.',
+            ),
             input: CreerCommandeDto::class,
             denormalizationContext: ['allow_extra_attributes' => false],
             processor: CreerCommandeProcessor::class,
@@ -64,6 +77,10 @@ use Symfony\Component\Serializer\Attribute\Groups;
         ),
         new Post(
             uriTemplate: '/commandes/{id}/proposition',
+            openapi: new Operation(
+                summary: 'Proposer un tarif au client',
+                description: 'L’artiste répond à une demande en indiquant son prix, un message et une date limite de réalisation.',
+            ),
             requirements: ['id' => '[1-9][0-9]{0,9}'],
             status: 200,
             input: ProposerTarifDto::class,
@@ -75,6 +92,10 @@ use Symfony\Component\Serializer\Attribute\Groups;
         ),
         new Post(
             uriTemplate: '/commandes/externes',
+            openapi: new Operation(
+                summary: 'Contacter un artiste sans compte',
+                description: 'Le visiteur transmet sa demande et son email si l’artiste accepte les demandes externes et que la prestation dispose encore de places.',
+            ),
             status: 201,
             input: DemandeExterneDto::class,
             read: false,
@@ -85,6 +106,10 @@ use Symfony\Component\Serializer\Attribute\Groups;
         ),
         new Post(
             uriTemplate: '/commandes/{id}/contre-demande',
+            openapi: new Operation(
+                summary: 'Demander une révision de la proposition',
+                description: 'Le client explique ce qu’il souhaite modifier. La commande revient au statut `DEMANDE` pour permettre une nouvelle proposition.',
+            ),
             requirements: ['id' => '[1-9][0-9]{0,9}'],
             status: 200,
             input: ContreDemandeDto::class,
@@ -96,6 +121,10 @@ use Symfony\Component\Serializer\Attribute\Groups;
         ),
         new Post(
             uriTemplate: '/commandes/{id}/demarrer',
+            openapi: new Operation(
+                summary: 'Commencer la réalisation',
+                description: 'L’artiste prend en charge une commande payée et en file d’attente. Elle passe au statut `EN_COURS`.',
+            ),
             requirements: ['id' => '[1-9][0-9]{0,9}'],
             status: 200,
             input: false,
@@ -106,6 +135,10 @@ use Symfony\Component\Serializer\Attribute\Groups;
         ),
         new Post(
             uriTemplate: '/commandes/{id}/livrer',
+            openapi: new Operation(
+                summary: 'Remettre les livrables au client',
+                description: 'L’artiste transmet les liens vers les fichiers réalisés. Le client peut ensuite valider la livraison.',
+            ),
             requirements: ['id' => '[1-9][0-9]{0,9}'],
             status: 200,
             input: LivraisonDto::class,
@@ -117,6 +150,10 @@ use Symfony\Component\Serializer\Attribute\Groups;
         ),
         new Post(
             uriTemplate: '/commandes/{id}/valider',
+            openapi: new Operation(
+                summary: 'Valider la livraison',
+                description: 'Le client confirme la réception des livrables. La commande passe au statut `TERMINEE`.',
+            ),
             requirements: ['id' => '[1-9][0-9]{0,9}'],
             status: 200,
             input: false,
@@ -127,6 +164,10 @@ use Symfony\Component\Serializer\Attribute\Groups;
         ),
         new Post(
             uriTemplate: '/commandes/{id}/annuler',
+            openapi: new Operation(
+                summary: 'Annuler avant paiement',
+                description: 'Le client ou l’artiste annule une demande ou une proposition en indiquant le motif.',
+            ),
             requirements: ['id' => '[1-9][0-9]{0,9}'],
             status: 200,
             input: AnnulationDto::class,
@@ -138,6 +179,10 @@ use Symfony\Component\Serializer\Attribute\Groups;
         ),
         new Post(
             uriTemplate: '/commandes/{id}/paiement',
+            openapi: new Operation(
+                summary: 'Ouvrir la page de paiement',
+                description: 'Le client reçoit le lien Stripe Checkout pour régler la proposition. Le paiement est confirmé après notification de Stripe.',
+            ),
             requirements: ['id' => '[1-9][0-9]{0,9}'],
             status: 200,
             input: false,
