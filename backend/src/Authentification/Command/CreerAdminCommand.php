@@ -109,7 +109,7 @@ final class CreerAdminCommand extends Command
 
         $admin = new Utilisateur(
             email: $donnees->email,
-            password: $this->hacheurs->getPasswordHasher(Utilisateur::class)->hash($donnees->motDePasse),
+            motDePasse: $this->hacheurs->getPasswordHasher(Utilisateur::class)->hash($donnees->motDePasse),
             pseudo: $donnees->pseudo,
             identifiant: $donnees->identifiant,
             roles: ['ROLE_ADMIN'],

@@ -35,7 +35,7 @@ final class InscriptionProcessor implements ProcessorInterface
 
         $utilisateur = new Utilisateur(
             email: $data->email,
-            password: $hache,
+            motDePasse: $hache,
             pseudo: $data->pseudo,
             identifiant: $data->identifiant,
         );

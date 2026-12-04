@@ -135,7 +135,7 @@ final class AccesSimultanesTest extends ZartistApiTestCase
         // validée. La validation de l'API (UniqueEntity = SELECT) ne la voit donc pas encore.
         $this->autreRequete->beginTransaction();
         $this->autreRequete->executeStatement(
-            "INSERT INTO utilisateur (identifiant, email, password, reseaux, email_est_verifie, roles) VALUES (?, ?, 'x', '[]', false, '[]')",
+            "INSERT INTO utilisateur (identifiant, email, mot_de_passe, reseaux, email_est_verifie, roles) VALUES (?, ?, 'x', '[]', false, '[]')",
             ['concurrent-'.bin2hex(random_bytes(4)), $email],
         );
 

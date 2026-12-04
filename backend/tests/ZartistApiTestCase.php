@@ -57,7 +57,7 @@ abstract class ZartistApiTestCase extends WebTestCase
         $identifiant = 'test-'.bin2hex(random_bytes(6));
         $compte = new Utilisateur(
             email: $identifiant.'@example.test',
-            password: password_hash(self::MOT_DE_PASSE, PASSWORD_DEFAULT),
+            motDePasse: password_hash(self::MOT_DE_PASSE, PASSWORD_DEFAULT),
             pseudo: 'Compte de test',
             identifiant: $identifiant,
             roles: $roles,

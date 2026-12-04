@@ -21,7 +21,7 @@ class Oeuvre
     private ?int $id = null;
 
     /** @var Collection<int, Utilisateur> */
-    #[ORM\ManyToMany(targetEntity: Utilisateur::class, mappedBy: 'favori', fetch: 'EXTRA_LAZY')]
+    #[ORM\ManyToMany(targetEntity: Utilisateur::class, mappedBy: 'favoris', fetch: 'EXTRA_LAZY')]
     private Collection $utilisateursFavoris;
 
     public function __construct(

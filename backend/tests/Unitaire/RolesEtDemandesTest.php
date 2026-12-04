@@ -19,7 +19,7 @@ final class RolesEtDemandesTest extends TestCase
     {
         return new Utilisateur(
             email: 'unitaire@example.test',
-            password: password_hash('x', PASSWORD_DEFAULT),
+            motDePasse: password_hash('x', PASSWORD_DEFAULT),
             identifiant: 'unitaire',
             roles: $roles,
         );
@@ -38,7 +38,7 @@ final class RolesEtDemandesTest extends TestCase
     {
         $this->expectException(\InvalidArgumentException::class);
 
-        new Utilisateur(email: 'clair@example.test', password: 'motdepasse123', identifiant: 'clair');
+        new Utilisateur(email: 'clair@example.test', motDePasse: 'motdepasse123', identifiant: 'clair');
     }
 
     public function testAjouterUnRoleNeStockeNiRoleUserNiDoublon(): void
@@ -62,7 +62,7 @@ final class RolesEtDemandesTest extends TestCase
         $demande->refuser('Portfolio insuffisant.');
 
         self::assertSame(StatutAcces::REFUSEE, $demande->getStatut());
-        self::assertSame('Portfolio insuffisant.', $demande->getMotifRefus());
+        self::assertSame('Portfolio insuffisant.', $demande->getMessageAdmin());
         self::assertNotNull($demande->getDateTraitement());
 
         $this->expectException(\LogicException::class);

@@ -22,7 +22,6 @@ use DateTimeImmutable;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Attribute\Groups;
-use Symfony\Component\Serializer\Attribute\SerializedName;
 
 /*
  * API Platform — demandes d'accès au rôle artiste (CDC §4, RM04, RM10).
@@ -97,12 +96,10 @@ class DemandeAccesArtiste
     #[Groups(['demande:lire'])]
     private StatutAcces $statut = StatutAcces::EN_ATTENTE;
 
-    // Décision prise : la colonne motifRefus contient le message de l'admin, que la demande
-    // soit acceptée OU refusée. Exposée sous le nom « messageAdmin » dans l'API pour rester clair.
+    // Message de l'administrateur, que la demande soit acceptée (mot d'accueil) OU refusée (motif).
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     #[Groups(['demande:lire'])]
-    #[SerializedName('messageAdmin')]
-    private ?string $motifRefus = null;
+    private ?string $messageAdmin = null;
 
     #[ORM\Column(nullable: true)]
     #[Groups(['demande:lire'])]
@@ -171,9 +168,9 @@ class DemandeAccesArtiste
         return $this->statut;
     }
 
-    public function getMotifRefus(): ?string
+    public function getMessageAdmin(): ?string
     {
-        return $this->motifRefus;
+        return $this->messageAdmin;
     }
 
     public function getDateTraitement(): ?DateTimeImmutable
@@ -181,14 +178,13 @@ class DemandeAccesArtiste
         return $this->dateTraitement;
     }
 
-    // ---- Traitement par un administrateur (ajouté : aucune colonne modifiée) ----
+    // ---- Traitement par un administrateur ----
 
     public function estEnAttente(): bool
     {
         return $this->statut === StatutAcces::EN_ATTENTE;
     }
 
-    /** Le message de l'admin est stocké dans motifRefus (voir le commentaire sur la propriété). */
     public function accepter(string $messageAdmin): void
     {
         $this->traiter(StatutAcces::ACCEPTEE, $messageAdmin);
@@ -205,7 +201,7 @@ class DemandeAccesArtiste
             throw new \LogicException('Cette demande a déjà été traitée.');
         }
         $this->statut = $decision;
-        $this->motifRefus = $message;
+        $this->messageAdmin = $message;
         $this->dateTraitement = new DateTimeImmutable();
     }
 }

@@ -119,10 +119,10 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
     private array $roles = [];
 
     /**
-     * @var string The hashed password
+     * @var string Mot de passe haché (jamais le mot de passe en clair)
      */
     #[ORM\Column]
-    private ?string $password = null;
+    private ?string $motDePasse = null;
 
     // RM02 : identifiant unique, modifiable (mêmes règles qu'à l'inscription).
     #[ORM\Column(unique: true)]
@@ -147,14 +147,14 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
     /** @var Collection<int, Oeuvre> */
     #[ORM\ManyToMany(targetEntity: Oeuvre::class, inversedBy: 'utilisateursFavoris')]
     #[ORM\JoinTable(name: 'utilisateur_favori')]
-    private Collection $favori;
+    private Collection $favoris;
 
     /** @var Collection<int, Utilisateur> */
     #[ORM\ManyToMany(targetEntity: self::class)]
     #[ORM\JoinTable(name: 'utilisateur_abonnement')]
     #[ORM\JoinColumn(name: 'abonne_id', nullable: false)]
     #[ORM\InverseJoinColumn(name: 'utilisateur_suivi_id', nullable: false)]
-    private Collection $abonnement;
+    private Collection $abonnements;
 
     /** @var Collection<int, Signalement> */
     #[ORM\OneToMany(mappedBy: 'auteur', targetEntity: Signalement::class)]
@@ -162,7 +162,7 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
 
     public function __construct(
         string $email,
-        string $password,
+        string $motDePasse,
         // RM03 : pseudo facultatif, doublons autorisés.
         #[ORM\Column(nullable: true)]
         #[Groups(['utilisateur:lire', 'utilisateur:modifier'])]
@@ -202,15 +202,15 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
         #[ORM\Column(nullable: true)]
         private ?DateTimeImmutable $codeExpiration = null,
     ) {
-        if (password_get_info($password)['algo'] === null) {
+        if (password_get_info($motDePasse)['algo'] === null) {
             throw new \InvalidArgumentException('Un compte requiert un mot de passe haché.');
         }
         $this->email = $email;
-        $this->password = $password;
+        $this->motDePasse = $motDePasse;
         $this->roles = $roles;
         $this->identifiant = $identifiant ?? $email;
-        $this->favori = new ArrayCollection();
-        $this->abonnement = new ArrayCollection();
+        $this->favoris = new ArrayCollection();
+        $this->abonnements = new ArrayCollection();
         $this->signalements = new ArrayCollection();
     }
 
@@ -260,42 +260,42 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
     }
 
     /** @return list<Oeuvre> */
-    public function getFavori(): array
+    public function getFavoris(): array
     {
-        return $this->favori->getValues();
+        return $this->favoris->getValues();
     }
 
     public function ajouterFavori(Oeuvre $oeuvre): void
     {
-        if (!$this->favori->contains($oeuvre)) {
-            $this->favori->add($oeuvre);
+        if (!$this->favoris->contains($oeuvre)) {
+            $this->favoris->add($oeuvre);
             $oeuvre->ajouterAuxFavorisDe($this);
         }
     }
 
     public function retirerFavori(Oeuvre $oeuvre): void
     {
-        if ($this->favori->removeElement($oeuvre)) {
+        if ($this->favoris->removeElement($oeuvre)) {
             $oeuvre->retirerDesFavorisDe($this);
         }
     }
 
     /** @return list<Utilisateur> */
-    public function getAbonnement(): array
+    public function getAbonnements(): array
     {
-        return $this->abonnement->getValues();
+        return $this->abonnements->getValues();
     }
 
     public function suivre(Utilisateur $utilisateur): void
     {
-        if (!$this->abonnement->contains($utilisateur)) {
-            $this->abonnement->add($utilisateur);
+        if (!$this->abonnements->contains($utilisateur)) {
+            $this->abonnements->add($utilisateur);
         }
     }
 
     public function nePlusSuivre(Utilisateur $utilisateur): void
     {
-        $this->abonnement->removeElement($utilisateur);
+        $this->abonnements->removeElement($utilisateur);
     }
 
     /** @return list<Signalement> */
@@ -395,7 +395,7 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
      */
     public function modifierMotDePasse(string $nouveauHash): void
     {
-        $this->password = $nouveauHash;
+        $this->motDePasse = $nouveauHash;
         $this->motDePasseModifieLe = new DateTimeImmutable();
     }
 
@@ -484,12 +484,12 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
      */
     public function getPassword(): ?string
     {
-        return $this->password;
+        return $this->motDePasse;
     }
 
-    public function setPassword(string $password): static
+    public function setPassword(string $motDePasse): static
     {
-        $this->password = $password;
+        $this->motDePasse = $motDePasse;
 
         return $this;
     }
@@ -500,7 +500,7 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
     public function __serialize(): array
     {
         $data = (array) $this;
-        $data["\0".self::class."\0password"] = hash('crc32c', $this->password);
+        $data["\0".self::class."\0motDePasse"] = hash('crc32c', $this->motDePasse);
 
         return $data;
     }
