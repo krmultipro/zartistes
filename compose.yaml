@@ -6,7 +6,7 @@ services:
     pull_policy: never
     # Sur Linux, les fichiers créés dans backend/ appartiennent à ton compte.
     user: "${ZARTIST_UID:-1000}:${ZARTIST_GID:-1000}"
-    environment:
+    environment: &php-environment
       COMPOSER_HOME: /tmp/composer
       SYMFONY_DOCKER: "0"
       # « database » est le nom du service PostgreSQL sur le réseau Compose.
@@ -21,8 +21,51 @@ services:
       database:
         condition: service_healthy
 
+  mailpit:
+    image: axllent/mailpit:v1.21.8
+    profiles: [emails]
+    ports:
+      - "127.0.0.1:8025:8025"
+
+  worker-emails:
+    image: zartist-php-dev
+    pull_policy: never
+    profiles: [emails]
+    user: "${ZARTIST_UID:-1000}:${ZARTIST_GID:-1000}"
+    environment: *php-environment
+    volumes:
+      - ./backend:/app
+    command: ["php", "bin/console", "messenger:consume", "emails", "--sleep=2"]
+    restart: on-failure
+    depends_on:
+      database:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+
+  echeances:
+    image: zartist-php-dev
+    pull_policy: never
+    profiles: [emails]
+    user: "${ZARTIST_UID:-1000}:${ZARTIST_GID:-1000}"
+    environment: *php-environment
+    volumes:
+      - ./backend:/app
+    command:
+      [
+        "sh",
+        "-c",
+        "while php bin/console app:expirer-commandes --quiet; do sleep 60; done; exit 1",
+      ]
+    restart: on-failure
+    depends_on:
+      database:
+        condition: service_healthy
+
   database:
     image: postgres:16-alpine
+    ports:
+      - "127.0.0.1:5433:5432"
     environment:
       POSTGRES_DB: zartist
       POSTGRES_USER: zartist

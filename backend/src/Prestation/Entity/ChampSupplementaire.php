@@ -9,6 +9,7 @@ use App\Prestation\Repository\ChampSupplementaireRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use InvalidArgumentException;
+use Symfony\Component\Serializer\Attribute\Groups;
 
 #[ORM\Entity(repositoryClass: ChampSupplementaireRepository::class)]
 class ChampSupplementaire
@@ -21,8 +22,8 @@ class ChampSupplementaire
     /** @param list<array{code: string, libelle: string}> $options */
     public function __construct(
         #[ORM\ManyToOne(inversedBy: 'champsSupplementaires')]
-        #[ORM\JoinColumn(nullable: false)]
-        private Service $service,
+        #[ORM\JoinColumn(name: 'service_id', nullable: false)]
+        private Prestation $prestation,
         #[ORM\Column]
         private string $categorie,
         #[ORM\Column(enumType: TypeChampSupplementaire::class)]
@@ -37,24 +38,27 @@ class ChampSupplementaire
         private string $prixSupplementaire = '0.00',
     ) {
         $this->verifierOptions($type, $options);
-        $service->ajouterChampSupplementaire($this);
+        $prestation->ajouterChampSupplementaire($this);
     }
 
+    #[Groups(['prestation:lire'])]
     public function getId(): ?int
     {
         return $this->id;
     }
 
-    public function getService(): Service
+    public function getPrestation(): Prestation
     {
-        return $this->service;
+        return $this->prestation;
     }
 
+    #[Groups(['prestation:lire'])]
     public function getCategorie(): string
     {
         return $this->categorie;
     }
 
+    #[Groups(['prestation:lire'])]
     public function getType(): TypeChampSupplementaire
     {
         return $this->type;
@@ -65,30 +69,46 @@ class ChampSupplementaire
         return $this->estObligatoire;
     }
 
+    #[Groups(['prestation:lire'])]
+    public function getEstObligatoire(): bool
+    {
+        return $this->estObligatoire();
+    }
+
+    #[Groups(['prestation:lire'])]
     public function getDescription(): ?string
     {
         return $this->description;
     }
 
+    #[Groups(['prestation:lire'])]
     public function getOptions(): array
     {
         return $this->options;
     }
 
+    #[Groups(['prestation:lire'])]
     public function getPrixSupplementaire(): string
     {
         return $this->prixSupplementaire;
     }
 
     /** @param list<array{code: string, libelle: string}> $options */
-    public function configurer(string $categorie, ?string $description, TypeChampSupplementaire $type, bool $estObligatoire, array $options): void
-    {
+    public function configurer(
+        string $categorie,
+        ?string $description,
+        TypeChampSupplementaire $type,
+        bool $estObligatoire,
+        array $options,
+        ?string $prixSupplementaire = null,
+    ): void {
         $this->verifierOptions($type, $options);
         $this->categorie = $categorie;
         $this->description = $description;
         $this->type = $type;
         $this->estObligatoire = $estObligatoire;
         $this->options = $options;
+        $this->prixSupplementaire = $prixSupplementaire ?? $this->prixSupplementaire;
     }
 
     private function verifierOptions(TypeChampSupplementaire $type, array $options): void
