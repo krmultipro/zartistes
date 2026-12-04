@@ -1,0 +1,750 @@
+<title>Recette Authentification, Profil et Modération · Zartist</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+  /* Rapport de recette pour dossier CDA : une colonne de lecture, fiches de cas regroupées par module,
+     même identité que le rapport « Recette Prestation et Commande » (sarcelle profonde). */
+  :root {
+    --fond: #f4f6f5;
+    --carte: #ffffff;
+    --texte: #172f36;
+    --discret: #4a6066;
+    --trait: #cfdad8;
+    --trait-fin: #e0e6e5;
+    --accent: #155e66;
+    --code-fond: #19333b;
+    --code-texte: #e1faec;
+    --ok: #188044;
+    --puce-fond: #e3efed;
+    --police: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --fond: #0f1c20; --carte: #152a30; --texte: #dcebea; --discret: #9db3b4; --trait: #2a4249;
+      --trait-fin: #223840; --accent: #6cc4c9; --code-fond: #0a1519; --code-texte: #d4f5e3;
+      --ok: #4cc27f; --puce-fond: #1e3a40; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --fond: #0f1c20; --carte: #152a30; --texte: #dcebea; --discret: #9db3b4; --trait: #2a4249;
+    --trait-fin: #223840; --accent: #6cc4c9; --code-fond: #0a1519; --code-texte: #d4f5e3;
+    --ok: #4cc27f; --puce-fond: #1e3a40; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fond); color: var(--texte); font-family: var(--police); font-size: 15px; line-height: 1.55; }
+  main { max-width: 56rem; margin: auto; padding-block: 3rem; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  header { border-top: 4px solid var(--accent); padding-top: 1rem; display: grid; gap: .6rem; }
+  .projet { font-weight: 700; color: var(--discret); letter-spacing: .04em; text-transform: uppercase; font-size: .8rem; }
+  h1 { font-size: clamp(1.8rem, 5vw, 2.6rem); margin: 0; line-height: 1.1; text-wrap: balance; }
+  h2 { font-size: 1.35rem; line-height: 1.3; margin: 0; text-wrap: balance; }
+  h3 { font-size: 1.02rem; margin: 0; line-height: 1.35; }
+  p { margin: 0; max-width: 68ch; }
+  .meta { color: var(--discret); }
+  a { color: var(--accent); text-underline-offset: .2em; }
+  code { font-family: var(--mono); font-size: .9em; overflow-wrap: anywhere; }
+  pre { margin: 0; background: var(--code-fond); color: var(--code-texte); padding: .8rem 1rem; border-radius: .35rem; overflow-x: auto; font-size: .82rem; line-height: 1.5; }
+  pre code { overflow-wrap: normal; font-size: inherit; }
+  .bilan { font-family: var(--mono); background: var(--code-fond); color: var(--code-texte); padding: .8rem 1rem; border-radius: .35rem; font-variant-numeric: tabular-nums; }
+  article { background: var(--carte); border: 1px solid var(--trait); border-radius: .6rem; padding: clamp(1rem, 4vw, 2rem); margin-top: 2rem; display: grid; gap: 1.25rem; min-width: 0; }
+  .intro { display: grid; gap: .5rem; }
+  .cas { display: grid; gap: .6rem; min-width: 0; }
+  .cas + .cas { border-top: 2px solid var(--trait); padding-top: 1.25rem; }
+  .id { font-family: var(--mono); font-weight: 500; color: var(--accent); margin-right: .35rem; }
+  dl { margin: 0; }
+  dl > div { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: 1rem; padding: .55rem 0; border-top: 1px solid var(--trait-fin); }
+  dt { font-weight: 600; color: var(--discret); }
+  dd { margin: 0; min-width: 0; display: grid; gap: .45rem; }
+  .regle { display: inline-block; background: var(--puce-fond); border-radius: .3rem; padding: 0 .4rem; font-size: .85rem; font-weight: 600; }
+  .statut { display: inline-flex; gap: .45rem; align-items: center; font-weight: 600; }
+  .statut::before { content: ""; width: .75rem; height: .75rem; border-radius: 50%; background: var(--ok); }
+  .table-defile { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: .9rem; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: .5rem .6rem; border-bottom: 1px solid var(--trait-fin); vertical-align: top; }
+  th { color: var(--discret); font-weight: 600; border-bottom: 2px solid var(--trait); }
+  td.nb { text-align: right; }
+  ol, ul { margin: 0; padding-left: 1.2rem; display: grid; gap: .35rem; max-width: 70ch; }
+  footer { margin-top: 1.5rem; font-size: .88rem; color: var(--discret); display: grid; gap: .4rem; }
+  @media (max-width: 36rem) {
+    dl > div { grid-template-columns: 1fr; gap: .15rem; }
+    main { padding-block: 1.5rem; }
+  }
+</style>
+
+<main>
+  <header>
+    <div class="projet">Zartist / MSP2 · dossier CDA, bloc 2</div>
+    <h1>Recette Authentification, Profil et Modération</h1>
+    <p class="meta">Exécution du <time datetime="2026-12-04">4 décembre 2026</time> sur la base <code>zartist_test</code> (PostgreSQL 16) · PHPUnit 11.5.58 · Symfony 7.4 / API Platform</p>
+    <p><strong>41 tests réussis : 7 unitaires, 31 fonctionnels et de sécurité sur l'API, 3 d'accès simultanés.</strong></p>
+    <div class="bilan" aria-label="Résultat de la suite PHPUnit">41 tests · 235 assertions · 0 échec · 0 erreur · 0 test ignoré · durée 6 min 48 s</div>
+    <p class="meta">Commande pour rejouer la recette :</p>
+    <pre><code>docker compose exec php php bin/phpunit --testdox tests/Unitaire tests/Authentification tests/Profil tests/Moderation tests/Concurrence</code></pre>
+  </header>
+
+  <article aria-labelledby="strategie">
+    <h2 id="strategie">Stratégie de test</h2>
+    <p>Les tests sont rangés du plus simple au plus complet. Un échec à un niveau se diagnostique ainsi sans dépendre des niveaux suivants.</p>
+    <ol>
+      <li><strong>Tests unitaires</strong> (<code>tests/Unitaire</code>, classe <code>TestCase</code>) : une règle métier testée seule, sans base de données ni serveur. Ils s'exécutent en quelques millisecondes.</li>
+      <li><strong>Tests fonctionnels et de sécurité de l'API</strong> (<code>ZartistApiTestCase</code>) : de vraies requêtes HTTP envoyées à l'application, avec un vrai jeton JWT, sur la base de test. Chaque test s'exécute dans une transaction annulée à la fin : la base reste propre.</li>
+      <li><strong>Tests d'accès simultanés</strong> (<code>tests/Concurrence</code>) : une seconde connexion PostgreSQL joue la requête concurrente (verrou ou insertion non validée) pendant l'appel à l'API.</li>
+      <li><strong>Vérification par mutation</strong> : on introduit volontairement un bug dans le code surveillé par chaque test, puis on vérifie que ce test échoue. Cela prouve que les tests protègent réellement le code.</li>
+    </ol>
+    <div class="table-defile">
+      <table>
+        <thead><tr><th>Module</th><th>Fichier de test</th><th>Type</th><th class="nb">Tests</th><th>Résultat</th></tr></thead>
+        <tbody>
+          <tr><td>Règles métier</td><td><code>Unitaire/RolesEtDemandesTest.php</code></td><td>Unitaire</td><td class="nb">4</td><td><span class="statut">Réussi</span></td></tr>
+          <tr><td>Erreurs de base de données</td><td><code>Unitaire/ConflitBaseDeDonneesListenerTest.php</code></td><td>Unitaire</td><td class="nb">3</td><td><span class="statut">Réussi</span></td></tr>
+          <tr><td>Inscription et connexion</td><td><code>Authentification/InscriptionConnexionTest.php</code></td><td>Fonctionnel + sécurité</td><td class="nb">9</td><td><span class="statut">Réussi</span></td></tr>
+          <tr><td>Comptes sanctionnés</td><td><code>Authentification/SanctionTest.php</code></td><td>Sécurité</td><td class="nb">4</td><td><span class="statut">Réussi</span></td></tr>
+          <tr><td>Gestion du compte (RGPD)</td><td><code>Authentification/GestionCompteTest.php</code></td><td>Fonctionnel + sécurité</td><td class="nb">5</td><td><span class="statut">Réussi</span></td></tr>
+          <tr><td>Profils</td><td><code>Profil/ProfilTest.php</code></td><td>Fonctionnel + confidentialité</td><td class="nb">5</td><td><span class="statut">Réussi</span></td></tr>
+          <tr><td>Demandes d'accès artiste</td><td><code>Moderation/DemandeAccesArtisteTest.php</code></td><td>Fonctionnel + sécurité</td><td class="nb">8</td><td><span class="statut">Réussi</span></td></tr>
+          <tr><td>Accès simultanés</td><td><code>Concurrence/AccesSimultanesTest.php</code></td><td>Intégrité</td><td class="nb">3</td><td><span class="statut">Réussi</span></td></tr>
+          <tr><th scope="row" colspan="3">Total</th><td class="nb"><strong>41</strong></td><td><span class="statut">Réussi</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="meta">Les chemins sont relatifs à <code>backend/</code>. Chaque fiche ci-dessous donne la règle vérifiée, le test (fichier et ligne), le code testé et la mutation qui prouve que le test sait échouer.</p>
+  </article>
+
+  <!-- ============================ UNITAIRES ============================ -->
+  <article aria-labelledby="unitaires">
+    <div class="intro">
+      <h2 id="unitaires">1 · Tests unitaires</h2>
+      <p>Ces règles sont vérifiées directement sur les objets PHP, sans base de données ni requête HTTP.</p>
+    </div>
+
+    <section class="cas">
+      <h3><span class="id">UNIT-01</span>Un utilisateur a toujours le rôle ROLE_USER, sans doublon</h3>
+      <dl>
+        <div><dt>Règle</dt><dd><p><span class="regle">RM05</span> Tout compte a au minimum les droits client ; un artiste les a aussi.</p></dd></div>
+        <div><dt>Test</dt><dd><code>tests/Unitaire/RolesEtDemandesTest.php:28</code> · <code>testUnUtilisateurAToujoursLeRoleUserSansDoublon</code></dd></div>
+        <div><dt>Code testé</dt><dd><code>src/Authentification/Entity/Utilisateur.php:488</code>
+<pre><code>$roles = $this->roles;
+$roles[] = 'ROLE_USER';
+return array_unique($roles);</code></pre></dd></div>
+        <div><dt>Mutation</dt><dd>M25 : <code>getRoles()</code> n'ajoute plus ROLE_USER → test en échec.</dd></div>
+        <div><dt>Verdict</dt><dd><span class="statut">Réussi</span></dd></div>
+      </dl>
+    </section>
+
+    <section class="cas">
+      <h3><span class="id">UNIT-02</span>Un compte ne peut pas être créé avec un mot de passe en clair</h3>
+      <dl>
+        <div><dt>Règle</dt><dd><p><span class="regle">Sécurité</span> Les mots de passe ne sont jamais stockés en clair (OWASP A02, défaillances cryptographiques).</p></dd></div>
+        <div><dt>Test</dt><dd><code>tests/Unitaire/RolesEtDemandesTest.php:37</code> · <code>testUnCompteNePeutPasEtreCreeAvecUnMotDePasseEnClair</code></dd></div>
+        <div><dt>Code testé</dt><dd><code>src/Authentification/Entity/Utilisateur.php:230</code>
+<pre><code>if (password_get_info($motDePasse)['algo'] === null) {
+    throw new \InvalidArgumentException('Un compte requiert un mot de passe haché.');
+}</code></pre></dd></div>
+        <div><dt>Mutation</dt><dd>M26 : le constructeur accepte un mot de passe en clair → test en échec.</dd></div>
+        <div><dt>Verdict</dt><dd><span class="statut">Réussi</span></dd></div>
+      </dl>
+    </section>
+
+    <section class="cas">
+      <h3><span class="id">UNIT-03</span>Ajouter un rôle ne stocke ni ROLE_USER ni doublon</h3>
+      <dl>
+        <div><dt>Règle</dt><dd><p><span class="regle">Intégrité</span> La colonne <code>roles</code> ne contient que les rôles attribués (ROLE_USER est implicite).</p></dd></div>
+        <div><dt>Test</dt><dd><code>tests/Unitaire/RolesEtDemandesTest.php:44</code> · <code>testAjouterUnRoleNeStockeNiRoleUserNiDoublon</code></dd></div>
+        <div><dt>Code testé</dt><dd><code>src/Authentification/Service/GestionRoles.php:16</code>
+<pre><code>$rolesStockes = array_diff($utilisateur->getRoles(), ['ROLE_USER']);
+if (!\in_array($role, $rolesStockes, true)) {
+    $rolesStockes[] = $role;
+}</code></pre></dd></div>
+        <div><dt>Mutation</dt><dd>M27 : <code>GestionRoles</code> stocke ROLE_USER → test en échec.</dd></div>
+        <div><dt>Verdict</dt><dd><span class="statut">Réussi</span></dd></div>
+      </dl>
+    </section>
+
+    <section class="cas">
+      <h3><span class="id">UNIT-04</span>Une demande traitée enregistre la décision et ne peut plus changer</h3>
+      <dl>
+        <div><dt>Règle</dt><dd><p><span class="regle">CDC §4</span> Une décision de l'administrateur est définitive (statut, message, date).</p></dd></div>
+        <div><dt>Test</dt><dd><code>tests/Unitaire/RolesEtDemandesTest.php:57</code> · <code>testUneDemandeTraiteeEnregistreLaDecisionEtNePeutPlusChanger</code></dd></div>
+        <div><dt>Code testé</dt><dd><code>src/Moderation/Entity/DemandeAccesArtiste.php:198</code>
+<pre><code>if (!$this->estEnAttente()) {
+    throw new \LogicException('Cette demande a déjà été traitée.');
+}
+$this->statut = $decision;
+$this->messageAdmin = $message;
+$this->dateTraitement = new DateTimeImmutable();</code></pre></dd></div>
+        <div><dt>Mutation</dt><dd>M28 : une demande traitée peut être retraitée → test en échec.</dd></div>
+        <div><dt>Verdict</dt><dd><span class="statut">Réussi</span></dd></div>
+      </dl>
+    </section>
+
+    <section class="cas">
+      <h3><span class="id">UNIT-05</span>Un doublon en base devient une erreur 409 sans dévoiler le SQL</h3>
+      <dl>
+        <div><dt>Règle</dt><dd><p><span class="regle">Confidentialité</span> Aucune information technique (nom de table, d'index, requête) n'est renvoyée au client.</p></dd></div>
+        <div><dt>Test</dt><dd><code>tests/Unitaire/ConflitBaseDeDonneesListenerTest.php:41</code> · <code>testUnDoublonDevientUn409SansDevoilerLeSql</code></dd></div>
+        <div><dt>Code testé</dt><dd><code>src/Authentification/EventListener/ConflitBaseDeDonneesListener.php:38</code>
+<pre><code>if ($erreur instanceof UniqueConstraintViolationException) {
+    $event->setThrowable(new ConflictHttpException(
+        'Cette valeur vient d\'être enregistrée par une autre requête (…)', $erreur));</code></pre></dd></div>
+        <div><dt>Mutation</dt><dd>M32 : le doublon n'est plus converti en 409 → test en échec.</dd></div>
+        <div><dt>Verdict</dt><dd><span class="statut">Réussi</span></dd></div>
+      </dl>
+    </section>
+
+    <section class="cas">
+      <h3><span class="id">UNIT-06</span>Un verrou non obtenu devient une erreur 409</h3>
+      <dl>
+        <div><dt>Règle</dt><dd><p><span class="regle">Accès simultanés</span> Une attente de verrou trop longue (code PostgreSQL <code>55P03</code>) donne une réponse claire, pas une erreur 500.</p></dd></div>
+        <div><dt>Test</dt><dd><code>tests/Unitaire/ConflitBaseDeDonneesListenerTest.php:51</code> · <code>testUnVerrouNonObtenuDevientUn409</code></dd></div>
+        <div><dt>Code testé</dt><dd><code>src/Authentification/EventListener/ConflitBaseDeDonneesListener.php:47</code>
+<pre><code>if ($erreur instanceof DriverException && $erreur->getSQLState() === self::VERROU_NON_OBTENU) {</code></pre></dd></div>
+        <div><dt>Mutation</dt><dd>M31 (vérifiée par CONC-03, qui passe par ce même code).</dd></div>
+        <div><dt>Verdict</dt><dd><span class="statut">Réussi</span></dd></div>
+      </dl>
+    </section>
+
+    <section class="cas">
+      <h3><span class="id">UNIT-07</span>Les autres erreurs ne sont pas modifiées</h3>
+      <dl>
+        <div><dt>Règle</dt><dd><p><span class="regle">Fiabilité</span> Seuls les conflits d'accès deviennent 409 ; une vraie panne reste visible comme telle.</p></dd></div>
+        <div><dt>Test</dt><dd><code>tests/Unitaire/ConflitBaseDeDonneesListenerTest.php:59</code> · <code>testLesAutresErreursNeSontPasModifiees</code></dd></div>
+        <div><dt>Code testé</dt><dd><code>src/Authentification/EventListener/ConflitBaseDeDonneesListener.php</code> (les deux conditions ci-dessus uniquement)</dd></div>
+        <div><dt>Mutation</dt><dd>M33 : toutes les erreurs SQL deviennent 409 → test en échec.</dd></div>
+        <div><dt>Verdict</dt><dd><span class="statut">Réussi</span></dd></div>
+      </dl>
+    </section>
+  </article>
+
+  <!-- ============================ INSCRIPTION / CONNEXION ============================ -->
+  <article aria-labelledby="inscription">
+    <div class="intro">
+      <h2 id="inscription">2 · Inscription et connexion</h2>
+      <p>Routes <code>POST /api/inscription</code>, <code>POST /api/connexion</code> et <code>GET /api/moi</code>.</p>
+    </div>
+
+    <section class="cas">
+      <h3><span class="id">AUTH-01</span>Une inscription valide crée un compte avec un mot de passe haché</h3>
+      <dl>
+        <div><dt>Règle</dt><dd><p><span class="regle">Sécurité</span> Le mot de passe est haché en base et n'apparaît jamais dans une réponse, ni en clair ni haché.</p></dd></div>
+        <div><dt>Test</dt><dd><code>tests/Authentification/InscriptionConnexionTest.php:16</code> · <code>testUneInscriptionValideCreeUnCompteAvecUnMotDePasseHache</code></dd></div>
+        <div><dt>Attendu</dt><dd><p>201, rôle <code>ROLE_USER</code>, aucune clé <code>password</code> ou <code>motDePasse</code> dans la réponse, <code>password_verify()</code> vrai sur la valeur stockée.</p></dd></div>
+        <div><dt>Code testé</dt><dd><code>src/Authentification/State/InscriptionProcessor.php</code> (hachage avec <code>UserPasswordHasherInterface</code>) et groupes de sérialisation de <code>Utilisateur</code>.</dd></div>
+        <div><dt>Mutation</dt><dd>M01 : le hash du mot de passe est renvoyé par l'API → test en échec.</dd></div>
+        <div><dt>Verdict</dt><dd><span class="statut">Réussi</span></dd></div>
+      </dl>
+    </section>
+
+    <section class="cas">
+      <h3><span class="id">AUTH-02</span>On ne peut pas choisir son rôle à l'inscription</h3>
+      <dl>
+        <div><dt>Règle</dt><dd><p><span class="regle">Sécurité</span> Protection contre l'affectation massive (« mass assignment ») : seul un administrateur attribue un rôle.</p></dd></div>
+        <div><dt>Test</dt><dd><code>tests/Authentification/InscriptionConnexionTest.php:37</code> · <code>testOnNePeutPasChoisirSonRoleALInscription</code></dd></div>
+        <div><dt>Attendu</dt><dd><p>Un envoi de <code>"roles": ["ROLE_ADMIN"]</code> crée un compte avec <code>ROLE_USER</code> seulement.</p></dd></div>
+        <div><dt>Code testé</dt><dd><code>src/Authentification/Dto/InscriptionDto.php</code> : le DTO d'entrée ne contient pas de champ <code>roles</code>, la valeur envoyée est ignorée.</dd></div>
+        <div><dt>Mutation</dt><dd>M02 : l'inscription donne ROLE_ADMIN → test en échec.</dd></div>
+        <div><dt>Verdict</dt><dd><span class="statut">Réussi</span></dd></div>
+      </dl>
+    </section>
+
+    <section class="cas">
+      <h3><span class="id">AUTH-03</span>Des données invalides sont refusées champ par champ</h3>
+      <dl>
+        <div><dt>Règle</dt><dd><p><span class="regle">Validation des entrées</span> Format de l'email, longueur du mot de passe, caractères autorisés dans l'identifiant.</p></dd></div>
+        <div><dt>Test</dt><dd><code>tests/Authentification/InscriptionConnexionTest.php:52</code> · <code>testDesDonneesInvalidesSontRefuseesChampParChamp</code></dd></div>
+        <div><dt>Attendu</dt><dd><p>422, avec une erreur sur <code>email</code>, <code>motDePasse</code> et <code>identifiant</code>.</p></dd></div>
+        <div><dt>Code testé</dt><dd><code>src/Authentification/Dto/InscriptionDto.php:35</code>
+<pre><code>#[Assert\Regex(pattern: '/^[a-zA-Z0-9_.-]+$/', message: 'Lettres, chiffres, « _ », « . » et « - » uniquement.')]</code></pre></dd></div>
+        <div><dt>Mutation</dt><dd>M03 : plus de contrôle du format de l'email → test en échec.</dd></div>
+        <div><dt>Verdict</dt><dd><span class="statut">Réussi</span></dd></div>
+      </dl>
+    </section>
+
+    <section class="cas">
+      <h3><span class="id">AUTH-04</span>Un mot de passe assez long mais faible est refusé</h3>
+      <dl>
+        <div><dt>Règle</dt><dd><p><span class="regle">CNIL</span> Robustesse minimale « moyenne » (entropie estimée d'au moins 80 bits), pas seulement une longueur.</p></dd></div>
+        <div><dt>Test</dt><dd><code>tests/Authentification/InscriptionConnexionTest.php:64</code> · <code>testUnMotDePasseAssezLongMaisFaibleEstRefuse</code></dd></div>
+        <div><dt>Attendu</dt><dd><p><code>motdepasse123</code> (13 caractères) est refusé avec le message « trop faible ».</p></dd></div>
+        <div><dt>Code testé</dt><dd><code>src/Authentification/Dto/InscriptionDto.php:29</code>
+<pre><code>#[Assert\PasswordStrength(message: 'Mot de passe trop faible : allongez-le et mélangez …')]</code></pre></dd></div>
+        <div><dt>Mutation</dt><dd>M39 : plus de contrôle de robustesse → test en échec.</dd></div>
+        <div><dt>Verdict</dt><dd><span class="statut">Réussi</span></dd></div>
+      </dl>
+    </section>
+
+    <section class="cas">
+      <h3><span class="id">AUTH-05</span>Un email ou un identifiant déjà utilisé est refusé</h3>
+      <dl>
+        <div><dt>Règle</dt><dd><p><span class="regle">RM02</span> L'identifiant est unique (il sert dans l'URL du profil). L'email est unique (il sert à la connexion).</p></dd></div>
+        <div><dt>Test</dt><dd><code>tests/Authentification/InscriptionConnexionTest.php:79</code> · <code>testUnEmailOuUnIdentifiantDejaUtiliseEstRefuse</code></dd></div>
+        <div><dt>Code testé</dt><dd><code>src/Authentification/Dto/InscriptionDto.php:16</code>, doublé en base par les index <code>UNIQUE</code> sur <code>email</code> et <code>identifiant</code> (voir CONC-03).
+<pre><code>#[UniqueEntity(fields: ['email'], entityClass: Utilisateur::class, message: 'Cet email est déjà utilisé.')]
+#[UniqueEntity(fields: ['identifiant'], entityClass: Utilisateur::class, message: 'Cet identifiant est déjà pris.')]</code></pre></dd></div>
+        <div><dt>Mutation</dt><dd>M04 : plus de contrôle de doublon sur l'email → test en échec.</dd></div>
+        <div><dt>Verdict</dt><dd><span class="statut">Réussi</span></dd></div>
+      </dl>
+    </section>
+
+    <section class="cas">
+      <h3><span class="id">AUTH-06</span>La connexion renvoie un jeton qui donne accès au profil</h3>
+      <dl>
+        <div><dt>Règle</dt><dd><p><span class="regle">Authentification</span> Connexion par email et mot de passe, puis jeton JWT signé à envoyer à chaque requête.</p></dd></div>
+        <div><dt>Test</dt><dd><code>tests/Authentification/InscriptionConnexionTest.php:92</code> · <code>testLaConnexionRenvoieUnJetonQuiDonneAccesAuProfil</code></dd></div>
+        <div><dt>Code testé</dt><dd><code>config/packages/security.yaml</code> (pare-feu <code>json_login</code> + <code>jwt</code>) et <code>src/Authentification/State/MoiProvider.php</code>.</dd></div>
+        <div><dt>Mutation</dt><dd>M05 : <code>/api/moi</code> ne trouve plus l'utilisateur connecté → test en échec.</dd></div>
+        <div><dt>Verdict</dt><dd><span class="statut">Réussi</span></dd></div>
+      </dl>
+    </section>
+
+    <section class="cas">
+      <h3><span class="id">AUTH-07</span>Un mauvais mot de passe et un email inconnu donnent le même message</h3>
+      <dl>
+        <div><dt>Règle</dt><dd><p><span class="regle">Sécurité</span> Empêcher l'énumération de comptes : on ne peut pas savoir si un email est inscrit (OWASP A07).</p></dd></div>
+        <div><dt>Test</dt><dd><code>tests/Authentification/InscriptionConnexionTest.php:102</code> · <code>testUnMauvaisMotDePasseEtUnEmailInconnuDonnentLeMemeMessage</code></dd></div>
+        <div><dt>Code testé</dt><dd>Comportement par défaut du composant Security de Symfony (les erreurs de sécurité ne sont pas exposées), conservé dans <code>config/packages/security.yaml</code>.</dd></div>
+        <div><dt>Mutation</dt><dd>M06 : Symfony révèle qu'un email n'existe pas → test en échec.</dd></div>
+        <div><dt>Verdict</dt><dd><span class="statut">Réussi</span></dd></div>
+      </dl>
+    </section>
+
+    <section class="cas">
+      <h3><span class="id">AUTH-08</span>La connexion est bloquée après cinq échecs, même avec le bon mot de passe</h3>
+      <dl>
+        <div><dt>Règle</dt><dd><p><span class="regle">CDC §6.3</span> Protection contre les attaques par force brute.</p></dd></div>
+        <div><dt>Test</dt><dd><code>tests/Authentification/InscriptionConnexionTest.php:116</code> · <code>testLaConnexionEstBloqueeApresCinqEchecsMemeAvecLeBonMotDePasse</code></dd></div>
+        <div><dt>Code testé</dt><dd><code>config/packages/security.yaml:38</code>
+<pre><code>login_throttling:
+    max_attempts: 5
+    interval: '1 minute'</code></pre></dd></div>
+        <div><dt>Mutation</dt><dd>M07 : plus de limitation des tentatives → test en échec.</dd></div>
+        <div><dt>Verdict</dt><dd><span class="statut">Réussi</span></dd></div>
+      </dl>
+    </section>
+
+    <section class="cas">
+      <h3><span class="id">AUTH-09</span>Les routes privées refusent une requête sans jeton ou avec un jeton falsifié</h3>
+      <dl>
+        <div><dt>Règle</dt><dd><p><span class="regle">Sécurité</span> L'API refuse tout par défaut : seules les routes listées comme publiques sont accessibles sans compte.</p></dd></div>
+        <div><dt>Test</dt><dd><code>tests/Authentification/InscriptionConnexionTest.php:132</code> · <code>testLesRoutesPriveesRefusentLesRequetesSansJetonOuAvecUnJetonFalsifie</code></dd></div>
+        <div><dt>Attendu</dt><dd><p>401 sans jeton ; 401 avec un jeton dont un caractère de la signature a été modifié.</p></dd></div>
+        <div><dt>Code testé</dt><dd><code>config/packages/security.yaml:65</code> (dernière règle, qui s'applique à tout le reste)
+<pre><code>- { path: ^/api, roles: IS_AUTHENTICATED_FULLY }</code></pre></dd></div>
+        <div><dt>Mutation</dt><dd>M08 : <code>/api/moi</code> devient accessible sans jeton → test en échec. La vérification de la signature, elle, appartient à la bibliothèque LexikJWT et ne peut pas être cassée par une mutation du code du projet.</dd></div>
+        <div><dt>Verdict</dt><dd><span class="statut">Réussi</span></dd></div>
+      </dl>
+    </section>
+  </article>
+
+  <!-- ============================ SANCTIONS ============================ -->
+  <article aria-labelledby="sanctions">
+    <div class="intro">
+      <h2 id="sanctions">3 · Comptes sanctionnés</h2>
+      <p>Le contrôle a lieu à la connexion <strong>et</strong> à chaque requête : un jeton obtenu avant la sanction ne sert plus.</p>
+    </div>
+
+    <section class="cas">
+      <h3><span class="id">SANC-01</span>Un compte banni ne peut pas se connecter et voit le motif</h3>
+      <dl>
+        <div><dt>Règle</dt><dd><p><span class="regle">Modération</span> Un bannissement bloque l'accès ; l'utilisateur est informé du motif.</p></dd></div>
+        <div><dt>Test</dt><dd><code>tests/Authentification/SanctionTest.php:15</code> · <code>testUnCompteBanniNePeutPasSeConnecterEtVoitLeMotif</code></dd></div>
+        <div><dt>Code testé</dt><dd><code>src/Authentification/Security/UtilisateurChecker.php:36</code>
+<pre><code>$sanction = $this->sanctions->trouverSanctionBloquante($user);
+…
+throw new CustomUserMessageAccountStatusException($message.' Motif : '.$sanction->getMessageModeration());</code></pre></dd></div>
+        <div><dt>Mutation</dt><dd>M09 : plus de contrôle des sanctions à la connexion → test en échec.</dd></div>
+        <div><dt>Verdict</dt><dd><span class="statut">Réussi</span></dd></div>
+      </dl>
+    </section>
+
+    <section class="cas">
+      <h3><span class="id">SANC-02</span>Un jeton obtenu avant une suspension devient inutilisable</h3>
+      <dl>
+        <div><dt>Règle</dt><dd><p><span class="regle">Modération</span> La sanction prend effet immédiatement, sans attendre l'expiration du jeton.</p></dd></div>
+        <div><dt>Test</dt><dd><code>tests/Authentification/SanctionTest.php:28</code> · <code>testUnJetonObtenuAvantUneSuspensionDevientInutilisable</code></dd></div>
+        <div><dt>Code testé</dt><dd><code>src/Authentification/Security/UtilisateurChecker.php</code>, appelé par Symfony à chaque requête authentifiée par JWT.</dd></div>
+        <div><dt>Mutation</dt><dd>M10 : plus de contrôle des sanctions sur les jetons → test en échec.</dd></div>
+        <div><dt>Verdict</dt><dd><span class="statut">Réussi</span></dd></div>
+      </dl>
+    </section>
+
+    <section class="cas">
+      <h3><span class="id">SANC-03</span>La fin de suspension est affichée à l'heure de La Réunion</h3>
+      <dl>
+        <div><dt>Règle</dt><dd><p><span class="regle">Exactitude</span> Dates enregistrées en UTC, affichées en heure locale (UTC+4).</p></dd></div>
+        <div><dt>Test</dt><dd><code>tests/Authentification/SanctionTest.php:42</code> · <code>testLaFinDeSuspensionEstAfficheeALHeureDeLaReunion</code></dd></div>
+        <div><dt>Attendu</dt><dd><p>Fin enregistrée le 15/01/2030 à 06:00 UTC, message « suspendu jusqu'au 15/01/2030 à 10:00 ».</p></dd></div>
+        <div><dt>Code testé</dt><dd><code>src/Authentification/Security/UtilisateurChecker.php:24</code>
+<pre><code>public const FUSEAU_AFFICHAGE = 'Indian/Reunion';
+…
+return $date->setTimezone(new \DateTimeZone(self::FUSEAU_AFFICHAGE))->format('d/m/Y à H:i');</code></pre></dd></div>
+        <div><dt>Mutation</dt><dd>M44 : date affichée en UTC → test en échec.</dd></div>
+        <div><dt>Verdict</dt><dd><span class="statut">Réussi</span></dd></div>
+      </dl>
+    </section>
+
+    <section class="cas">
+      <h3><span class="id">SANC-04</span>Un avertissement ou une suspension terminée ne bloquent pas</h3>
+      <dl>
+        <div><dt>Règle</dt><dd><p><span class="regle">Modération</span> Seules les sanctions bloquantes et en cours empêchent la connexion.</p></dd></div>
+        <div><dt>Test</dt><dd><code>tests/Authentification/SanctionTest.php:54</code> · <code>testUnAvertissementOuUneSuspensionTermineeNeBloquentPas</code></dd></div>
+        <div><dt>Code testé</dt><dd>Recherche de la sanction bloquante active (<code>trouverSanctionBloquante</code>) utilisée par <code>UtilisateurChecker</code>.</dd></div>
+        <div><dt>Mutation</dt><dd>M11 : un simple avertissement bloque le compte → test en échec.</dd></div>
+        <div><dt>Verdict</dt><dd><span class="statut">Réussi</span></dd></div>
+      </dl>
+    </section>
+  </article>
+
+  <!-- ============================ GESTION DU COMPTE ============================ -->
+  <article aria-labelledby="compte">
+    <div class="intro">
+      <h2 id="compte">4 · Gestion du compte et RGPD</h2>
+      <p>Routes <code>POST /api/moi/mot-de-passe</code> et <code>POST /api/moi/suppression</code>.</p>
+    </div>
+
+    <section class="cas">
+      <h3><span class="id">CPT-01</span>Changer son mot de passe exige l'ancien et un nouveau robuste, et coupe les autres sessions</h3>
+      <dl>
+        <div><dt>Règle</dt><dd><p><span class="regle">Sécurité</span> Un vol de session ne permet pas de changer le mot de passe. Après le changement, tous les jetons existants (autres appareils) sont refusés.</p></dd></div>
+        <div><dt>Test</dt><dd><code>tests/Authentification/GestionCompteTest.php:19</code> · <code>testChangerSonMotDePasseExigeLAncienEtUnNouveauRobuste</code></dd></div>
+        <div><dt>Attendu</dt><dd><p>422 si l'ancien est faux, si le nouveau est faible ou s'il est identique à l'ancien. En cas de succès, les anciens jetons des deux appareils donnent 401 et le nouveau jeton renvoyé fonctionne.</p></dd></div>
+        <div><dt>Code testé</dt><dd><code>src/Authentification/Dto/ChangementMotDePasseDto.php:21</code> et <code>src/Authentification/EventListener/SessionsMotDePasseListener.php:57</code>
+<pre><code>#[UserPassword(message: 'Le mot de passe actuel est incorrect.')]
+…
+if (($donnees[self::VERSION] ?? 0) !== self::version($utilisateur)) {
+    $event->markAsInvalid();   // → 401
+}</code></pre></dd></div>
+        <div><dt>Mutation</dt><dd>M34 (ancien mot de passe non vérifié), M40 (date du changement non enregistrée), M41 (jetons périmés acceptés) → test en échec.</dd></div>
+        <div><dt>Verdict</dt><dd><span class="statut">Réussi</span></dd></div>
+      </dl>
+    </section>
+
+    <section class="cas">
+      <h3><span class="id">CPT-02</span>Sans jeton, on ne peut ni changer le mot de passe ni supprimer un compte</h3>
+      <dl>
+        <div><dt>Règle</dt><dd><p><span class="regle">Sécurité</span> Les opérations sensibles exigent une connexion complète.</p></dd></div>
+        <div><dt>Test</dt><dd><code>tests/Authentification/GestionCompteTest.php:66</code> · <code>testSansJetonOnNePeutNiChangerLeMotDePasseNiSupprimerUnCompte</code></dd></div>
+        <div><dt>Code testé</dt><dd><code>src/Authentification/Entity/Utilisateur.php:102</code> et <code>:116</code>
+<pre><code>security: "is_granted('IS_AUTHENTICATED_FULLY')",</code></pre></dd></div>
+        <div><dt>Mutation</dt><dd>M35 : les deux routes deviennent publiques → test en échec.</dd></div>
+        <div><dt>Verdict</dt><dd><span class="statut">Réussi</span></dd></div>
+      </dl>
+    </section>
+
+    <section class="cas">
+      <h3><span class="id">CPT-03</span>Les essais de mot de passe sont limités à cinq par 15 minutes</h3>
+      <dl>
+        <div><dt>Règle</dt><dd><p><span class="regle">Sécurité</span> Un jeton volé ne permet pas de deviner le mot de passe en essayant en boucle.</p></dd></div>
+        <div><dt>Test</dt><dd><code>tests/Authentification/GestionCompteTest.php:78</code> · <code>testLesEssaisDeMotDePasseSontLimitesACinqPar15Minutes</code></dd></div>
+        <div><dt>Attendu</dt><dd><p>Cinq 422, puis 429 « Trop de tentatives » avec l'en-tête <code>Retry-After</code>, même avec le bon mot de passe. Un autre compte n'est pas bloqué.</p></dd></div>
+        <div><dt>Code testé</dt><dd><code>config/packages/rate_limiter.yaml</code> et <code>src/Authentification/EventListener/LimiteEssaisMotDePasseListener.php:55</code>
+<pre><code>verification_mot_de_passe:
+    policy: fixed_window
+    limit: 5
+    interval: '15 minutes'</code></pre>
+<pre><code>$essai = $this->limiteur->create((string) $utilisateur->getId())->consume();</code></pre></dd></div>
+        <div><dt>Mutation</dt><dd>M42 (plus de limite) et M43 (un seul compteur pour tous les comptes) → test en échec.</dd></div>
+        <div><dt>Verdict</dt><dd><span class="statut">Réussi</span></dd></div>
+      </dl>
+    </section>
+
+    <section class="cas">
+      <h3><span class="id">CPT-04</span>La suppression du compte exige le mot de passe</h3>
+      <dl>
+        <div><dt>Règle</dt><dd><p><span class="regle">Sécurité</span> Une action irréversible est confirmée par le mot de passe.</p></dd></div>
+        <div><dt>Test</dt><dd><code>tests/Authentification/GestionCompteTest.php:103</code> · <code>testLaSuppressionExigeLeMotDePasse</code></dd></div>
+        <div><dt>Code testé</dt><dd><code>src/Authentification/Dto/SuppressionCompteDto.php</code> (contrainte <code>#[UserPassword]</code>).</dd></div>
+        <div><dt>Mutation</dt><dd>M36 : la suppression ne vérifie plus le mot de passe → test en échec.</dd></div>
+        <div><dt>Verdict</dt><dd><span class="statut">Réussi</span></dd></div>
+      </dl>
+    </section>
+
+    <section class="cas">
+      <h3><span class="id">CPT-05</span>La suppression anonymise le compte et coupe les sessions</h3>
+      <dl>
+        <div><dt>Règle</dt><dd><p><span class="regle">RGPD art. 17</span> Droit à l'effacement. On anonymise plutôt que de supprimer la ligne, pour garder l'historique des commandes cohérent.</p></dd></div>
+        <div><dt>Test</dt><dd><code>tests/Authentification/GestionCompteTest.php:115</code> · <code>testLaSuppressionAnonymiseLeCompteEtCoupeLesSessions</code></dd></div>
+        <div><dt>Attendu</dt><dd><p>204. Email, identifiant, pseudo, description et rôles effacés. Demandes d'accès (SIRET), abonnements dans les deux sens et favoris supprimés. Profil artiste fermé aux commandes. Ancien jeton refusé et email de nouveau libre.</p></dd></div>
+        <div><dt>Code testé</dt><dd><code>src/Authentification/Service/SuppressionCompte.php:41</code> (une seule transaction : tout ou rien)
+<pre><code>$connexion->beginTransaction();
+…
+$utilisateur->anonymiser(email: 'supprimé-'.$id.'@zartist.invalid', …);
+…
+'DELETE FROM utilisateur_abonnement WHERE abonne_id = :id OR utilisateur_suivi_id = :id'</code></pre></dd></div>
+        <div><dt>Mutation</dt><dd>M37 (email non effacé, sessions non coupées) et M38 (abonnements non effacés) → test en échec.</dd></div>
+        <div><dt>Verdict</dt><dd><span class="statut">Réussi</span></dd></div>
+      </dl>
+    </section>
+  </article>
+
+  <!-- ============================ PROFIL ============================ -->
+  <article aria-labelledby="profil">
+    <div class="intro">
+      <h2 id="profil">5 · Profils et confidentialité</h2>
+      <p>Routes <code>PATCH /api/moi</code>, <code>GET /api/utilisateurs/{id}</code> et <code>/api/moi/profil-artiste</code>.</p>
+    </div>
+
+    <section class="cas">
+      <h3><span class="id">PROF-01</span>Un utilisateur modifie son profil, les champs sensibles sont ignorés</h3>
+      <dl>
+        <div><dt>Règle</dt><dd><p><span class="regle">RGPD art. 16</span> Droit de rectification, limité aux champs prévus. Email, rôles et mot de passe ne changent pas par cette route.</p></dd></div>
+        <div><dt>Test</dt><dd><code>tests/Profil/ProfilTest.php:16</code> · <code>testUnUtilisateurModifieSonProfilEtLesChampsSensiblesSontIgnores</code></dd></div>
+        <div><dt>Code testé</dt><dd><code>src/Authentification/Entity/Utilisateur.php:85</code> : liste blanche des champs modifiables
+<pre><code>denormalizationContext: ['groups' => ['utilisateur:modifier']],</code></pre></dd></div>
+        <div><dt>Mutation</dt><dd>M12 : les rôles deviennent modifiables par <code>PATCH /api/moi</code> → test en échec.</dd></div>
+        <div><dt>Verdict</dt><dd><span class="statut">Réussi</span></dd></div>
+      </dl>
+    </section>
+
+    <section class="cas">
+      <h3><span class="id">PROF-02</span>Des valeurs invalides ne sont pas enregistrées</h3>
+      <dl>
+        <div><dt>Règle</dt><dd><p><span class="regle">Validation des entrées</span> Identifiant unique (RM02), liens d'image en <code>https://</code> uniquement.</p></dd></div>
+        <div><dt>Test</dt><dd><code>tests/Profil/ProfilTest.php:42</code> · <code>testDesValeursInvalidesNeSontPasEnregistrees</code></dd></div>
+        <div><dt>Attendu</dt><dd><p>422 sur <code>identifiant</code> et <code>photoProfil</code> ; la base n'est pas modifiée.</p></dd></div>
+        <div><dt>Code testé</dt><dd>Contraintes de validation des propriétés de <code>src/Authentification/Entity/Utilisateur.php</code>.</dd></div>
+        <div><dt>Mutation</dt><dd>M13 : la photo de profil accepte <code>http://</code> → test en échec.</dd></div>
+        <div><dt>Verdict</dt><dd><span class="statut">Réussi</span></dd></div>
+      </dl>
+    </section>
+
+    <section class="cas">
+      <h3><span class="id">PROF-03</span>Le profil public n'expose pas les données personnelles</h3>
+      <dl>
+        <div><dt>Règle</dt><dd><p><span class="regle">RM01</span> Profil consultable sans compte. <span class="regle">Confidentialité</span> Ni email, ni rôles, ni mot de passe, ni état de vérification.</p></dd></div>
+        <div><dt>Test</dt><dd><code>tests/Profil/ProfilTest.php:58</code> · <code>testLeProfilPublicNExposePasLesDonneesPersonnelles</code></dd></div>
+        <div><dt>Code testé</dt><dd><code>src/Authentification/Entity/Utilisateur.php:135</code> : les données personnelles sont dans un groupe réservé à l'utilisateur lui-même
+<pre><code>#[Groups(['utilisateur:prive'])]
+private ?string $email = null;</code></pre></dd></div>
+        <div><dt>Mutation</dt><dd>M14 : l'email apparaît dans le profil public → test en échec.</dd></div>
+        <div><dt>Verdict</dt><dd><span class="statut">Réussi</span></dd></div>
+      </dl>
+    </section>
+
+    <section class="cas">
+      <h3><span class="id">PROF-04</span>Un artiste modifie son profil artiste mais pas son domaine</h3>
+      <dl>
+        <div><dt>Règle</dt><dd><p><span class="regle">RM06</span> L'artiste choisit s'il accepte les commandes externes. Le domaine est attribué par l'administrateur. L'état du compte Stripe n'est pas public.</p></dd></div>
+        <div><dt>Test</dt><dd><code>tests/Profil/ProfilTest.php:72</code> · <code>testUnArtisteModifieSonProfilArtisteMaisPasSonDomaine</code></dd></div>
+        <div><dt>Code testé</dt><dd><code>src/Profil/Entity/ProfilArtiste.php:108</code> : seuls ces champs sont dans le groupe de modification
+<pre><code>#[Groups(['profil_artiste:public', 'profil_artiste:modifier'])]</code></pre></dd></div>
+        <div><dt>Mutation</dt><dd>M15 : l'artiste peut changer son domaine → test en échec.</dd></div>
+        <div><dt>Verdict</dt><dd><span class="statut">Réussi</span></dd></div>
+      </dl>
+    </section>
+
+    <section class="cas">
+      <h3><span class="id">PROF-05</span>Un client n'a pas accès au profil artiste</h3>
+      <dl>
+        <div><dt>Règle</dt><dd><p><span class="regle">Contrôle d'accès</span> Seul un artiste gère un profil artiste. Un client n'en a pas de public.</p></dd></div>
+        <div><dt>Test</dt><dd><code>tests/Profil/ProfilTest.php:97</code> · <code>testUnClientNAPasAccesAuProfilArtiste</code></dd></div>
+        <div><dt>Attendu</dt><dd><p>403 sur <code>PATCH /api/moi/profil-artiste</code> ; 404 sur le profil artiste public d'un client.</p></dd></div>
+        <div><dt>Code testé</dt><dd><code>src/Profil/Entity/ProfilArtiste.php:54</code> et <code>:68</code>
+<pre><code>security: "is_granted('ROLE_ARTISTE')",</code></pre></dd></div>
+        <div><dt>Mutation</dt><dd>M16 : un simple client peut modifier un profil artiste → test en échec.</dd></div>
+        <div><dt>Verdict</dt><dd><span class="statut">Réussi</span></dd></div>
+      </dl>
+    </section>
+  </article>
+
+  <!-- ============================ MODERATION ============================ -->
+  <article aria-labelledby="moderation">
+    <div class="intro">
+      <h2 id="moderation">6 · Demandes d'accès au rôle artiste</h2>
+      <p>Routes <code>POST /api/demandes-acces</code>, <code>GET /api/moi/demandes-acces</code>, <code>GET /api/demandes-acces</code> et <code>POST /api/demandes-acces/{id}/traitement</code>.</p>
+    </div>
+
+    <section class="cas">
+      <h3><span class="id">MOD-01</span>Un client ne peut avoir qu'une demande en attente</h3>
+      <dl>
+        <div><dt>Règle</dt><dd><p><span class="regle">CDC §4</span> Une seule demande en cours par utilisateur.</p></dd></div>
+        <div><dt>Test</dt><dd><code>tests/Moderation/DemandeAccesArtisteTest.php:37</code> · <code>testUnClientNePeutAvoirQuUneDemandeEnAttente</code></dd></div>
+        <div><dt>Code testé</dt><dd><code>src/Moderation/State/CreerDemandeAccesProcessor.php:66</code>
+<pre><code>if ($this->demandes->aUneDemandeEnAttente($utilisateur)) {
+    throw new ConflictHttpException('Vous avez déjà une demande en attente de traitement.');
+}</code></pre></dd></div>
+        <div><dt>Mutation</dt><dd>M17 : plus de contrôle de demande déjà en attente → test en échec.</dd></div>
+        <div><dt>Verdict</dt><dd><span class="statut">Réussi</span></dd></div>
+      </dl>
+    </section>
+
+    <section class="cas">
+      <h3><span class="id">MOD-02</span>Une demande sans SIRET ni justificatif est refusée</h3>
+      <dl>
+        <div><dt>Règle</dt><dd><p><span class="regle">CDC §4</span> Un portfolio, plus un SIRET ou un justificatif du lien avec La Réunion. Le SIRET est contrôlé (14 chiffres, clé de Luhn).</p></dd></div>
+        <div><dt>Test</dt><dd><code>tests/Moderation/DemandeAccesArtisteTest.php:47</code> · <code>testUneDemandeSansSiretNiJustificatifEstRefusee</code></dd></div>
+        <div><dt>Code testé</dt><dd><code>src/Moderation/Dto/DemandeAccesDto.php:16</code> et <code>:34</code>
+<pre><code>#[Assert\Expression(
+    'this.siret !== null or this.justificatif !== null',
+    message: 'Fournissez un SIRET ou un justificatif de votre lien avec La Réunion.',
+)]
+…
+#[Assert\Regex(pattern: '/^\d{14}$/', …)]
+#[Assert\Luhn(message: 'Ce numéro SIRET n\'est pas valide.')]</code></pre></dd></div>
+        <div><dt>Mutation</dt><dd>M18 : SIRET et justificatif deviennent tous deux facultatifs → test en échec.</dd></div>
+        <div><dt>Verdict</dt><dd><span class="statut">Réussi</span></dd></div>
+      </dl>
+    </section>
+
+    <section class="cas">
+      <h3><span class="id">MOD-03</span>Seul un administrateur voit et traite les demandes</h3>
+      <dl>
+        <div><dt>Règle</dt><dd><p><span class="regle">RM10</span> La modération est réservée à l'administrateur. <span class="regle">Confidentialité</span> Le détail d'une demande (SIRET, justificatif) n'est visible que par son auteur et l'administrateur.</p></dd></div>
+        <div><dt>Test</dt><dd><code>tests/Moderation/DemandeAccesArtisteTest.php:59</code> · <code>testSeulUnAdministrateurVoitEtTraiteLesDemandes</code></dd></div>
+        <div><dt>Attendu</dt><dd><p>403 pour un client sur la liste et sur le traitement (il ne peut pas s'accepter lui-même) ; 403 pour un autre utilisateur sur le détail ; 200 pour l'administrateur.</p></dd></div>
+        <div><dt>Code testé</dt><dd><code>src/Moderation/Entity/DemandeAccesArtiste.php:60</code> et <code>:67</code>
+<pre><code>security: "is_granted('ROLE_ADMIN')",
+…
+security: "is_granted('ROLE_ADMIN') or object.getUtilisateur() == user",</code></pre></dd></div>
+        <div><dt>Mutation</dt><dd>M19 : tout utilisateur connecté voit la liste des demandes → test en échec.</dd></div>
+        <div><dt>Verdict</dt><dd><span class="statut">Réussi</span></dd></div>
+      </dl>
+    </section>
+
+    <section class="cas">
+      <h3><span class="id">MOD-04</span>L'acceptation donne le rôle artiste et crée le profil avec le domaine</h3>
+      <dl>
+        <div><dt>Règle</dt><dd><p><span class="regle">RM04</span> Une demande acceptée fait de l'utilisateur un artiste, immédiatement (même avec un jeton obtenu avant).</p></dd></div>
+        <div><dt>Test</dt><dd><code>tests/Moderation/DemandeAccesArtisteTest.php:80</code> · <code>testLAcceptationDonneLeRoleArtisteEtCreeLeProfilAvecLeDomaine</code></dd></div>
+        <div><dt>Code testé</dt><dd><code>src/Moderation/State/TraiterDemandeAccesProcessor.php:62</code>
+<pre><code>$demande->accepter($data->message);
+$this->roles->ajouterRole($utilisateur, 'ROLE_ARTISTE');
+$this->profils->pourUtilisateur($utilisateur, (string) $data->domaine);</code></pre></dd></div>
+        <div><dt>Mutation</dt><dd>M20 : l'acceptation n'ajoute plus ROLE_ARTISTE → test en échec.</dd></div>
+        <div><dt>Verdict</dt><dd><span class="statut">Réussi</span></dd></div>
+      </dl>
+    </section>
+
+    <section class="cas">
+      <h3><span class="id">MOD-05</span>Une demande déjà traitée ne peut pas être retraitée</h3>
+      <dl>
+        <div><dt>Règle</dt><dd><p><span class="regle">Intégrité</span> Une décision est définitive (voir aussi UNIT-04 et CONC-01).</p></dd></div>
+        <div><dt>Test</dt><dd><code>tests/Moderation/DemandeAccesArtisteTest.php:101</code> · <code>testUneDemandeDejaTraiteeNePeutPasEtreRetraitee</code></dd></div>
+        <div><dt>Code testé</dt><dd><code>src/Moderation/State/TraiterDemandeAccesProcessor.php:58</code>
+<pre><code>if (!$demande->estEnAttente()) {
+    throw new ConflictHttpException('Cette demande a déjà été traitée.');
+}</code></pre></dd></div>
+        <div><dt>Mutation</dt><dd>M21 : plus de contrôle « déjà traitée » dans le processor → test en échec.</dd></div>
+        <div><dt>Verdict</dt><dd><span class="statut">Réussi</span></dd></div>
+      </dl>
+    </section>
+
+    <section class="cas">
+      <h3><span class="id">MOD-06</span>Après un refus, le motif est visible et une nouvelle demande est possible</h3>
+      <dl>
+        <div><dt>Règle</dt><dd><p><span class="regle">CDC §4</span> L'utilisateur est informé du motif et peut refaire une demande.</p></dd></div>
+        <div><dt>Test</dt><dd><code>tests/Moderation/DemandeAccesArtisteTest.php:117</code> · <code>testApresUnRefusLeMotifEstVisibleEtUneNouvelleDemandeEstPossible</code></dd></div>
+        <div><dt>Code testé</dt><dd><code>src/Moderation/State/MesDemandesAccesProvider.php</code> (« mes demandes » uniquement) et champ <code>messageAdmin</code> de <code>DemandeAccesArtiste</code>.</dd></div>
+        <div><dt>Mutation</dt><dd>M22 : le motif du refus n'est pas enregistré → test en échec.</dd></div>
+        <div><dt>Verdict</dt><dd><span class="statut">Réussi</span></dd></div>
+      </dl>
+    </section>
+
+    <section class="cas">
+      <h3><span class="id">MOD-07</span>Accepter sans domaine ou avec un domaine inconnu est refusé</h3>
+      <dl>
+        <div><dt>Règle</dt><dd><p><span class="regle">Validation des entrées</span> Le domaine est obligatoire à l'acceptation et choisi dans une liste fermée.</p></dd></div>
+        <div><dt>Test</dt><dd><code>tests/Moderation/DemandeAccesArtisteTest.php:132</code> · <code>testAccepterSansDomaineOuAvecUnDomaineInconnuEstRefuse</code></dd></div>
+        <div><dt>Code testé</dt><dd><code>src/Moderation/Dto/TraitementDemandeDto.php:35</code>
+<pre><code>#[Assert\When(
+    …
+        new Assert\NotBlank(message: 'Choisissez un domaine pour accepter la demande.'),
+        new Assert\Choice(choices: self::DOMAINES, …),</code></pre></dd></div>
+        <div><dt>Mutation</dt><dd>M23 : le domaine n'est plus contrôlé à l'acceptation → test en échec.</dd></div>
+        <div><dt>Verdict</dt><dd><span class="statut">Réussi</span></dd></div>
+      </dl>
+    </section>
+
+    <section class="cas">
+      <h3><span class="id">MOD-08</span>Des demandes suspendues bloquent une nouvelle demande</h3>
+      <dl>
+        <div><dt>Règle</dt><dd><p><span class="regle">CDC §4</span> Après des refus répétés, la modération peut suspendre temporairement les demandes.</p></dd></div>
+        <div><dt>Test</dt><dd><code>tests/Moderation/DemandeAccesArtisteTest.php:146</code> · <code>testDesDemandesSuspenduesBloquentUneNouvelleDemande</code></dd></div>
+        <div><dt>Attendu</dt><dd><p>403 avec « suspendues jusqu'au 15/01/2030 à 10:00 » (heure de La Réunion).</p></dd></div>
+        <div><dt>Code testé</dt><dd><code>src/Moderation/State/CreerDemandeAccesProcessor.php:71</code>
+<pre><code>$suspension = $this->sanctions->trouverSanctionActive($utilisateur, 'SUSPENSION_DEMANDES');
+if ($suspension !== null) {
+    throw new AccessDeniedHttpException(…);</code></pre></dd></div>
+        <div><dt>Mutation</dt><dd>M24 (suspension ignorée) et M45 (date affichée en UTC) → test en échec.</dd></div>
+        <div><dt>Verdict</dt><dd><span class="statut">Réussi</span></dd></div>
+      </dl>
+    </section>
+  </article>
+
+  <!-- ============================ CONCURRENCE ============================ -->
+  <article aria-labelledby="concurrence">
+    <div class="intro">
+      <h2 id="concurrence">7 · Accès simultanés</h2>
+      <p>Une seconde connexion PostgreSQL joue « l'autre requête » : elle pose un verrou ou insère une ligne sans valider. L'application abandonne une attente de verrou au bout de 300 ms (<code>SET lock_timeout</code>, réglage du test uniquement). Les données sont réellement validées puis supprimées à la fin du test.</p>
+    </div>
+
+    <section class="cas">
+      <h3><span class="id">CONC-01</span>Deux administrateurs ne peuvent pas traiter la même demande en même temps</h3>
+      <dl>
+        <div><dt>Règle</dt><dd><p><span class="regle">Conflits d'accès</span> Sans verrou, les deux lisent « en attente » et chacun enregistre sa décision : la seconde écrase la première.</p></dd></div>
+        <div><dt>Test</dt><dd><code>tests/Concurrence/AccesSimultanesTest.php:80</code> · <code>testDeuxAdministrateursNePeuventPasTraiterLaMemeDemandeEnMemeTemps</code></dd></div>
+        <div><dt>Attendu</dt><dd><p>Pendant que la ligne est verrouillée : 409 « en cours de modification ». Une fois le verrou libéré : traitement normal.</p></dd></div>
+        <div><dt>Code testé</dt><dd><code>src/Moderation/State/TraiterDemandeAccesProcessor.php:48</code> (verrou pessimiste = <code>SELECT … FOR UPDATE</code>)
+<pre><code>$connexion->beginTransaction();
+$demande = $this->em->find(DemandeAccesArtiste::class, $uriVariables['id'] ?? 0, LockMode::PESSIMISTIC_WRITE);</code></pre></dd></div>
+        <div><dt>Mutation</dt><dd>M29 : plus de verrou sur la demande traitée → test en échec.</dd></div>
+        <div><dt>Verdict</dt><dd><span class="statut">Réussi</span></dd></div>
+      </dl>
+    </section>
+
+    <section class="cas">
+      <h3><span class="id">CONC-02</span>Un double clic ne crée pas deux demandes en attente</h3>
+      <dl>
+        <div><dt>Règle</dt><dd><p><span class="regle">Conflits d'accès</span> La seconde requête attend la première, puis voit la demande qui vient d'être créée.</p></dd></div>
+        <div><dt>Test</dt><dd><code>tests/Concurrence/AccesSimultanesTest.php:109</code> · <code>testUnDoubleClicNeCreePasDeuxDemandesEnAttente</code></dd></div>
+        <div><dt>Code testé</dt><dd><code>src/Moderation/State/CreerDemandeAccesProcessor.php:58</code> (verrou sur la ligne de l'utilisateur, posé avant les vérifications)
+<pre><code>$utilisateur = $this->em->find(Utilisateur::class, $connecte->getId(), LockMode::PESSIMISTIC_WRITE);</code></pre></dd></div>
+        <div><dt>Mutation</dt><dd>M30 : plus de verrou sur l'utilisateur qui crée une demande → test en échec.</dd></div>
+        <div><dt>Verdict</dt><dd><span class="statut">Réussi</span></dd></div>
+      </dl>
+    </section>
+
+    <section class="cas">
+      <h3><span class="id">CONC-03</span>Deux inscriptions simultanées avec le même email ne provoquent pas d'erreur 500</h3>
+      <dl>
+        <div><dt>Règle</dt><dd><p><span class="regle">Intégrité</span> La validation <code>UniqueEntity</code> est un simple SELECT : deux requêtes simultanées passent toutes les deux. Seul l'index <code>UNIQUE</code> de la base est fiable, et son erreur doit devenir une réponse propre.</p></dd></div>
+        <div><dt>Test</dt><dd><code>tests/Concurrence/AccesSimultanesTest.php:129</code> · <code>testDeuxInscriptionsSimultaneesAvecLeMemeEmailNeProvoquentPasDErreur500</code></dd></div>
+        <div><dt>Attendu</dt><dd><p>409 sans mot « SQL » dans le message ; une fois l'autre inscription annulée, 201.</p></dd></div>
+        <div><dt>Code testé</dt><dd>Index <code>uniq_identifier_email</code> en base et <code>src/Authentification/EventListener/ConflitBaseDeDonneesListener.php</code> (UNIT-05 et UNIT-06).</dd></div>
+        <div><dt>Mutation</dt><dd>M31 : l'attente de verrou n'est plus convertie en 409 → test en échec.</dd></div>
+        <div><dt>Verdict</dt><dd><span class="statut">Réussi</span></dd></div>
+      </dl>
+    </section>
+  </article>
+
+  <!-- ============================ MUTATION ============================ -->
+  <article aria-labelledby="mutation">
+    <div class="intro">
+      <h2 id="mutation">8 · Preuve que les tests savent échouer</h2>
+      <p>Un test qui passe toujours ne protège de rien. Pour chaque test, un script sans bibliothèque externe :</p>
+    </div>
+    <ol>
+      <li>vérifie que le morceau de code visé existe exactement une fois ;</li>
+      <li>y introduit un bug ciblé (par exemple rendre <code>/api/moi</code> public, ou renvoyer le hash du mot de passe) ;</li>
+      <li>lance ce test seul et vérifie qu'il échoue ;</li>
+      <li>restaure le fichier, puis compare tous les fichiers à leur sauvegarde par empreinte SHA-256.</li>
+    </ol>
+    <div class="bilan">45 mutations · 45 détectées · 0 survivante · 21 fichiers restaurés à l'identique</div>
+    <p>Le numéro de mutation (M01 à M45) est indiqué dans chaque fiche. Limite connue : la partie « jeton falsifié » d'AUTH-09 vérifie la bibliothèque LexikJWT, pas le code du projet ; aucune mutation du projet ne peut la casser.</p>
+  </article>
+
+  <!-- ============================ LIMITES ============================ -->
+  <article aria-labelledby="limites">
+    <h2 id="limites">Hors périmètre de cette recette</h2>
+    <ul>
+      <li>Mot de passe oublié et vérification de l'email : fonctionnalités reportées, non développées.</li>
+      <li>Suppression des justificatifs après traitement d'une demande (CDC §4) : prévue, pas encore développée.</li>
+      <li>Commande <code>app:creer-admin</code> et jeu d'essai (fixtures) : vérifiés manuellement, sans test automatisé.</li>
+      <li>Modules Prestation, Commande et Paiement : voir le rapport <a href="index.html">Recette Prestation et Commande</a>.</li>
+    </ul>
+  </article>
+
+  <footer>
+    <p>Les lignes <code>[error] Uncaught PHP Exception …</code> affichées pendant l'exécution sont normales : ce sont les erreurs volontairement provoquées par les tests (validation, accès refusé), journalisées par Symfony.</p>
+  </footer>
+</main>
