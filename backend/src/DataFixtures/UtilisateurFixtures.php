@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Authentification\DataFixtures;
+namespace App\DataFixtures;
 
 use App\Authentification\Entity\Utilisateur;
 use App\Moderation\Entity\ModStatus;
