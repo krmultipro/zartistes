@@ -6,6 +6,7 @@ namespace App\Notification\Entity;
 
 use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\GetCollection;
+use ApiPlatform\OpenApi\Model\Operation;
 use App\Authentification\Entity\Utilisateur;
 use App\Commande\Entity\Commande;
 use Doctrine\DBAL\Types\Types;
@@ -13,7 +14,16 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Attribute\Groups;
 
 #[ApiResource(
-    operations: [new GetCollection(uriTemplate: '/notifications', order: ['id' => 'DESC'])],
+    operations: [
+        new GetCollection(
+            uriTemplate: '/notifications',
+            openapi: new Operation(
+                summary: 'Lire mes notifications',
+                description: 'Affiche les notifications destinées au compte connecté, de la plus récente à la plus ancienne.',
+            ),
+            order: ['id' => 'DESC'],
+        ),
+    ],
     normalizationContext: ['groups' => ['notification:lire']],
     security: "is_granted('ROLE_USER')",
 )]

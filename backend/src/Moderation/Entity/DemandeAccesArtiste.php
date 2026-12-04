@@ -11,6 +11,7 @@ use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Link;
 use ApiPlatform\Metadata\Post;
+use ApiPlatform\OpenApi\Model\Operation;
 use App\Authentification\Entity\Utilisateur;
 use App\Moderation\Dto\DemandeAccesDto;
 use App\Moderation\Dto\TraitementDemandeDto;
@@ -37,6 +38,10 @@ use Symfony\Component\Serializer\Attribute\Groups;
         // Un utilisateur connecté demande le rôle artiste.
         new Post(
             uriTemplate: '/demandes-acces',
+            openapi: new Operation(
+                summary: 'Demander à devenir artiste',
+                description: 'Le membre connecté dépose son dossier pour obtenir le rôle artiste.',
+            ),
             normalizationContext: ['groups' => ['demande:lire']],
             security: "is_granted('IS_AUTHENTICATED_FULLY')",
             input: DemandeAccesDto::class,
@@ -46,6 +51,10 @@ use Symfony\Component\Serializer\Attribute\Groups;
         // L'utilisateur consulte ses propres demandes (statut, message de l'admin).
         new GetCollection(
             uriTemplate: '/moi/demandes-acces',
+            openapi: new Operation(
+                summary: 'Suivre mes candidatures',
+                description: 'Le membre retrouve ses demandes, leur statut et la réponse de l’administration.',
+            ),
             paginationEnabled: false,
             normalizationContext: ['groups' => ['demande:lire']],
             security: "is_granted('IS_AUTHENTICATED_FULLY')",
@@ -55,6 +64,10 @@ use Symfony\Component\Serializer\Attribute\Groups;
         // Admin : toutes les demandes, les plus anciennes d'abord. Filtre : ?statut=EN_ATTENTE
         new GetCollection(
             uriTemplate: '/demandes-acces',
+            openapi: new Operation(
+                summary: 'Examiner les candidatures reçues',
+                description: 'L’administrateur consulte les dossiers du plus ancien au plus récent et peut les filtrer par statut.',
+            ),
             order: ['dateDemande' => 'ASC'],
             normalizationContext: ['groups' => ['demande:lire', 'utilisateur:lire', 'utilisateur:prive']],
             security: "is_granted('ROLE_ADMIN')",
@@ -63,6 +76,10 @@ use Symfony\Component\Serializer\Attribute\Groups;
         // Admin ou auteur de la demande : détail d'une demande.
         new Get(
             uriTemplate: '/demandes-acces/{id}',
+            openapi: new Operation(
+                summary: 'Lire un dossier de candidature',
+                description: 'Le candidat ou un administrateur consulte le détail de la demande sélectionnée.',
+            ),
             normalizationContext: ['groups' => ['demande:lire', 'utilisateur:lire', 'utilisateur:prive']],
             security: "is_granted('ROLE_ADMIN') or object.getUtilisateur() == user",
             name: 'api_demande_acces_detail',
@@ -71,6 +88,10 @@ use Symfony\Component\Serializer\Attribute\Groups;
         // read: false → le processor charge lui-même la demande (404 si elle n'existe pas).
         new Post(
             uriTemplate: '/demandes-acces/{id}/traitement',
+            openapi: new Operation(
+                summary: 'Accepter ou refuser une candidature',
+                description: 'L’administrateur communique sa décision avec un message. En cas d’acceptation, il attribue un domaine artistique.',
+            ),
             uriVariables: ['id' => new Link(fromClass: DemandeAccesArtiste::class)],
             status: 200,
             normalizationContext: ['groups' => ['demande:lire', 'utilisateur:lire', 'utilisateur:prive']],

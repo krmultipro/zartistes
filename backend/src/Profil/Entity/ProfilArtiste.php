@@ -8,6 +8,7 @@ use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\Link;
 use ApiPlatform\Metadata\Patch;
+use ApiPlatform\OpenApi\Model\Operation;
 use App\Authentification\Entity\Utilisateur;
 use App\Oeuvre\Entity\Oeuvre;
 use App\Profil\State\MonProfilArtisteProvider;
@@ -35,12 +36,20 @@ use Symfony\Component\Validator\Constraints as Assert;
         // Le Link fait la jointure : ProfilArtiste.utilisateur = {id}. 404 si l'utilisateur n'est pas artiste.
         new Get(
             uriTemplate: '/utilisateurs/{id}/profil-artiste',
+            openapi: new Operation(
+                summary: 'Découvrir un artiste',
+                description: 'Affiche son domaine artistique, sa disponibilité et son choix d’accepter ou de refuser les demandes externes.',
+            ),
             uriVariables: ['id' => new Link(fromClass: Utilisateur::class, toProperty: 'utilisateur')],
             normalizationContext: ['groups' => ['profil_artiste:public', 'utilisateur:lire']],
             name: 'api_profil_artiste_public',
         ),
         new Get(
             uriTemplate: '/moi/profil-artiste',
+            openapi: new Operation(
+                summary: 'Voir mon profil artiste',
+                description: 'L’artiste connecté peut consulter ses informations professionnelles et vérifier si son compte Stripe est connecté.',
+            ),
             normalizationContext: ['groups' => ['profil_artiste:public', 'profil_artiste:lire', 'utilisateur:lire']],
             security: "is_granted('ROLE_ARTISTE')",
             provider: MonProfilArtisteProvider::class,
@@ -50,6 +59,10 @@ use Symfony\Component\Validator\Constraints as Assert;
         // le profil existant via le provider (même raison que PATCH /api/moi).
         new Patch(
             uriTemplate: '/moi/profil-artiste',
+            openapi: new Operation(
+                summary: 'Régler ma disponibilité',
+                description: 'L’artiste peut modifier sa disponibilité affichée et choisir s’il accepte les demandes externes.',
+            ),
             normalizationContext: ['groups' => ['profil_artiste:public', 'profil_artiste:lire', 'utilisateur:lire']],
             denormalizationContext: ['groups' => ['profil_artiste:modifier']],
             security: "is_granted('ROLE_ARTISTE')",

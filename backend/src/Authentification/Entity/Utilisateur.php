@@ -8,6 +8,7 @@ use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\Patch;
 use ApiPlatform\Metadata\Post;
+use ApiPlatform\OpenApi\Model\Operation;
 use App\Authentification\Dto\ChangementMotDePasseDto;
 use App\Authentification\Dto\InscriptionDto;
 use App\Authentification\Dto\SuppressionCompteDto;
@@ -41,11 +42,19 @@ use Symfony\Component\Validator\Constraints as Assert;
     operations: [
         // Profil public d'un utilisateur.
         new Get(
+            openapi: new Operation(
+                summary: 'Voir le profil public d’un utilisateur',
+                description: 'Affiche les informations publiques du profil. L’email et les rôles restent privés.',
+            ),
             normalizationContext: ['groups' => ['utilisateur:lire']],
         ),
         // Utilisateur connecté (déduit du jeton JWT).
         new Get(
             uriTemplate: '/moi',
+            openapi: new Operation(
+                summary: 'Voir les informations de mon compte',
+                description: 'Renvoie le profil du compte connecté, avec ses informations privées comme l’email et les rôles.',
+            ),
             normalizationContext: ['groups' => ['utilisateur:lire', 'utilisateur:prive']],
             security: "is_granted('IS_AUTHENTICATED_FULLY')",
             provider: MoiProvider::class,
@@ -54,6 +63,10 @@ use Symfony\Component\Validator\Constraints as Assert;
         // Inscription : le JSON reçu est validé dans InscriptionDto, puis transformé par InscriptionProcessor.
         new Post(
             uriTemplate: '/inscription',
+            openapi: new Operation(
+                summary: 'Créer un compte',
+                description: 'Inscrit un utilisateur avec son email, son mot de passe et un identifiant unique.',
+            ),
             normalizationContext: ['groups' => ['utilisateur:lire', 'utilisateur:prive']],
             input: InscriptionDto::class,
             processor: InscriptionProcessor::class,
@@ -64,6 +77,10 @@ use Symfony\Component\Validator\Constraints as Assert;
         // Seuls les champs envoyés sont modifiés (JSON Merge Patch).
         new Patch(
             uriTemplate: '/moi',
+            openapi: new Operation(
+                summary: 'Modifier mon profil',
+                description: 'Met à jour les champs envoyés, par exemple le pseudo, la description ou la photo de profil.',
+            ),
             normalizationContext: ['groups' => ['utilisateur:lire', 'utilisateur:prive']],
             denormalizationContext: ['groups' => ['utilisateur:modifier']],
             security: "is_granted('IS_AUTHENTICATED_FULLY')",
@@ -77,6 +94,10 @@ use Symfony\Component\Validator\Constraints as Assert;
         // Coupe les autres sessions et répond 200 avec un nouveau jeton {"token": "..."}.
         new Post(
             uriTemplate: '/moi/mot-de-passe',
+            openapi: new Operation(
+                summary: 'Changer mon mot de passe',
+                description: 'Vérifie le mot de passe actuel, enregistre le nouveau et renvoie un nouveau jeton de connexion.',
+            ),
             status: 200,
             security: "is_granted('IS_AUTHENTICATED_FULLY')",
             input: ChangementMotDePasseDto::class,
@@ -87,6 +108,10 @@ use Symfony\Component\Validator\Constraints as Assert;
         // Suppression du compte (RGPD) : confirmée par le mot de passe, le compte est anonymisé. Répond 204.
         new Post(
             uriTemplate: '/moi/suppression',
+            openapi: new Operation(
+                summary: 'Supprimer mon compte',
+                description: 'Confirme la suppression avec le mot de passe, anonymise le compte et ferme ses sessions.',
+            ),
             status: 204,
             security: "is_granted('IS_AUTHENTICATED_FULLY')",
             input: SuppressionCompteDto::class,

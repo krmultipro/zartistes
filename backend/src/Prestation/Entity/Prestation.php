@@ -8,6 +8,7 @@ use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\Patch;
 use ApiPlatform\Metadata\Post;
+use ApiPlatform\OpenApi\Model\Operation;
 use App\Authentification\Entity\Utilisateur;
 use App\Oeuvre\Entity\Oeuvre;
 use App\Prestation\Dto\CreerPrestationDto;
@@ -26,6 +27,10 @@ use Symfony\Component\Serializer\Attribute\Groups;
     operations: [
         new Get(
             uriTemplate: '/prestations/{id}',
+            openapi: new Operation(
+                summary: 'Voir la fiche d’une prestation',
+                description: 'Tout visiteur peut consulter une prestation active, ses places disponibles et son formulaire de commande.',
+            ),
             requirements: ['id' => '[1-9][0-9]{0,9}'],
             normalizationContext: ['groups' => ['prestation:lire'], 'skip_null_values' => false],
             provider: PrestationProvider::class,
@@ -33,6 +38,10 @@ use Symfony\Component\Serializer\Attribute\Groups;
         ),
         new Post(
             uriTemplate: '/prestations',
+            openapi: new Operation(
+                summary: 'Créer une prestation',
+                description: 'L’artiste définit son offre, ses conditions, son prix de base et les questions à poser au client.',
+            ),
             normalizationContext: ['groups' => ['prestation:lire'], 'skip_null_values' => false],
             denormalizationContext: ['allow_extra_attributes' => false],
             security: "is_granted('ROLE_ARTISTE')",
@@ -42,6 +51,10 @@ use Symfony\Component\Serializer\Attribute\Groups;
         ),
         new Patch(
             uriTemplate: '/prestations/{id}',
+            openapi: new Operation(
+                summary: 'Modifier ma prestation',
+                description: 'L’artiste propriétaire peut ajuster son offre, modifier le formulaire ou désactiver la prestation.',
+            ),
             requirements: ['id' => '[1-9][0-9]{0,9}'],
             inputFormats: ['json' => ['application/merge-patch+json']],
             normalizationContext: ['groups' => ['prestation:lire'], 'skip_null_values' => false],
