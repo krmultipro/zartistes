@@ -84,7 +84,7 @@ final class CreerAdminCommand extends Command
 
         $motDePasse = $input->getOption('mot-de-passe');
         if ($motDePasse === null) {
-            $motDePasse = (string) $io->askHidden('Mot de passe (8 caractères minimum)');
+            $motDePasse = (string) $io->askHidden('Mot de passe (robuste : 12 caractères ou plus, mélangeant majuscules, minuscules, chiffres et symboles)');
             if ($motDePasse !== (string) $io->askHidden('Confirmez le mot de passe')) {
                 $io->error('Les deux mots de passe ne correspondent pas.');
 
@@ -109,7 +109,7 @@ final class CreerAdminCommand extends Command
 
         $admin = new Utilisateur(
             email: $donnees->email,
-            password: $this->hacheurs->getPasswordHasher(Utilisateur::class)->hash($donnees->motDePasse),
+            motDePasse: $this->hacheurs->getPasswordHasher(Utilisateur::class)->hash($donnees->motDePasse),
             pseudo: $donnees->pseudo,
             identifiant: $donnees->identifiant,
             roles: ['ROLE_ADMIN'],

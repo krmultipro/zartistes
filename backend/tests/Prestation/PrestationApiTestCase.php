@@ -43,7 +43,7 @@ abstract class PrestationApiTestCase extends WebTestCase
         $motDePasse = 'MotDePasseDeTest!';
         $compte = new Utilisateur(
             email: $email,
-            password: password_hash($motDePasse, PASSWORD_DEFAULT),
+            motDePasse: password_hash($motDePasse, PASSWORD_DEFAULT),
             identifiant: $identifiant,
             roles: [$role],
             emailEstVerifie: true,

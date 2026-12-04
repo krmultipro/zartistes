@@ -76,7 +76,7 @@ final class UtilisateurFixtures extends Fixture
     {
         $utilisateur = new Utilisateur(
             email: $email,
-            password: $hache,
+            motDePasse: $hache,
             pseudo: $pseudo,
             identifiant: $identifiant,
             roles: $roles,

@@ -26,7 +26,7 @@ use Symfony\Component\Validator\Constraints as Assert;
  *  - profil_artiste:lire     → pour l'artiste lui-même : le public + stripeConnecte
  *  - profil_artiste:modifier → accepteCommandeExterne (RM06) et disponibilite
  *
- * Non modifiables ici : domaine (attribué par l'admin), stripeAccountId (rempli par Stripe, jamais exposé),
+ * Non modifiables ici : domaine (attribué par l'admin), idCompteStripe (rempli par Stripe, jamais exposé),
  * portfolio (géré par les routes des œuvres).
  */
 #[ApiResource(
@@ -95,7 +95,7 @@ class ProfilArtiste
         #[Groups(['profil_artiste:public', 'profil_artiste:modifier'])]
         private bool $accepteCommandeExterne = false,
         #[ORM\Column(nullable: true)]
-        private ?string $stripeAccountId = null,
+        private ?string $idCompteStripe = null,
     ) {
         $this->portfolio = new ArrayCollection();
     }
@@ -120,9 +120,9 @@ class ProfilArtiste
         return $this->accepteCommandeExterne;
     }
 
-    public function getStripeAccountId(): ?string
+    public function getIdCompteStripe(): ?string
     {
-        return $this->stripeAccountId;
+        return $this->idCompteStripe;
     }
 
     /** @return list<Oeuvre> */
@@ -174,6 +174,6 @@ class ProfilArtiste
     #[Groups(['profil_artiste:lire'])]
     public function isStripeConnecte(): bool
     {
-        return $this->stripeAccountId !== null;
+        return $this->idCompteStripe !== null;
     }
 }

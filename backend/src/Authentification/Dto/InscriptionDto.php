@@ -25,6 +25,8 @@ final class InscriptionDto
 
         #[Assert\NotBlank]
         #[Assert\Length(min: 8, max: 4096)]
+        // Robustesse estimée par Symfony (entropie ≥ 80 bits = niveau « moyen », minimum recommandé par la CNIL).
+        #[Assert\PasswordStrength(message: 'Mot de passe trop faible : allongez-le et mélangez minuscules, majuscules, chiffres et symboles.')]
         public readonly string $motDePasse = '',
 
         // RM02 : identifiant unique, utilisé dans les URL de profil.

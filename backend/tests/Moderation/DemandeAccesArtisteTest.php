@@ -146,11 +146,12 @@ final class DemandeAccesArtisteTest extends ZartistApiTestCase
     public function testDesDemandesSuspenduesBloquentUneNouvelleDemande(): void
     {
         $client = $this->creerCompte();
-        $this->sanctionner($client, 'SUSPENSION_DEMANDES', '+30 days');
+        $this->sanctionner($client, 'SUSPENSION_DEMANDES', '2030-01-15 06:00:00 UTC');
 
         $reponse = $this->requete('POST', '/api/demandes-acces', $this->demandeValide(), $this->connecter($client));
 
         self::assertResponseStatusCodeSame(Response::HTTP_FORBIDDEN);
-        self::assertStringContainsString('suspendues', $reponse['detail']);
+        // Date affichée à l'heure de La Réunion (6 h UTC = 10 h).
+        self::assertStringContainsString('suspendues jusqu\'au 15/01/2030 à 10:00', $reponse['detail']);
     }
 }

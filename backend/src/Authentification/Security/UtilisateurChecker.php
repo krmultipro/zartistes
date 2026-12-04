@@ -17,6 +17,18 @@ use Symfony\Component\Security\Core\User\UserInterface;
  */
 final class UtilisateurChecker implements UserCheckerInterface
 {
+    /**
+     * Les dates sont enregistrées en UTC (heure universelle) ; on les affiche à l'heure de La Réunion
+     * (UTC+4), sinon l'utilisateur lirait une heure fausse de 4 heures.
+     */
+    public const FUSEAU_AFFICHAGE = 'Indian/Reunion';
+
+    /** « 05/12/2026 à 14:00 » à l'heure de La Réunion. */
+    public static function formaterDate(\DateTimeImmutable $date): string
+    {
+        return $date->setTimezone(new \DateTimeZone(self::FUSEAU_AFFICHAGE))->format('d/m/Y à H:i');
+    }
+
     public function __construct(private readonly ModStatusRepository $sanctions)
     {
     }
@@ -35,8 +47,8 @@ final class UtilisateurChecker implements UserCheckerInterface
         $fin = $sanction->getFinSanction();
         $message = match (true) {
             $fin === null => 'Votre compte a été banni.',
-            strtoupper($sanction->getType()) === 'BANNISSEMENT' => sprintf('Votre compte est banni jusqu\'au %s.', $fin->format('d/m/Y à H:i')),
-            default => sprintf('Votre compte est suspendu jusqu\'au %s.', $fin->format('d/m/Y à H:i')),
+            strtoupper($sanction->getType()) === 'BANNISSEMENT' => sprintf('Votre compte est banni jusqu\'au %s.', self::formaterDate($fin)),
+            default => sprintf('Votre compte est suspendu jusqu\'au %s.', self::formaterDate($fin)),
         };
 
         // Ce message est renvoyé tel quel au client (401) : pas d'information sensible dedans.

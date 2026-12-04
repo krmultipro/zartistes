@@ -39,6 +39,18 @@ final class SanctionTest extends ZartistApiTestCase
         self::assertStringContainsString('suspendu', $reponse['message']);
     }
 
+    public function testLaFinDeSuspensionEstAfficheeALHeureDeLaReunion(): void
+    {
+        $compte = $this->creerCompte();
+        // Enregistrée en UTC (heure universelle) : 6 h UTC = 10 h à La Réunion (UTC+4).
+        $this->sanctionner($compte, 'SUSPENSION', '2030-01-15 06:00:00 UTC');
+
+        $reponse = $this->tenterConnexion((string) $compte->getEmail(), self::MOT_DE_PASSE);
+
+        self::assertResponseStatusCodeSame(Response::HTTP_UNAUTHORIZED);
+        self::assertStringContainsString('suspendu jusqu\'au 15/01/2030 à 10:00', $reponse['message']);
+    }
+
     public function testUnAvertissementOuUneSuspensionTermineeNeBloquentPas(): void
     {
         $compte = $this->creerCompte();

@@ -7,6 +7,7 @@ namespace App\Moderation\State;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
 use App\Authentification\Entity\Utilisateur;
+use App\Authentification\Security\UtilisateurChecker;
 use App\Moderation\Dto\DemandeAccesDto;
 use App\Moderation\Entity\DemandeAccesArtiste;
 use App\Moderation\Repository\DemandeAccesArtisteRepository;
@@ -72,7 +73,7 @@ final class CreerDemandeAccesProcessor implements ProcessorInterface
                 $fin = $suspension->getFinSanction();
                 throw new AccessDeniedHttpException(sprintf(
                     'Vos demandes d\'accès artiste sont suspendues%s. Motif : %s',
-                    $fin === null ? '' : ' jusqu\'au '.$fin->format('d/m/Y à H:i'),
+                    $fin === null ? '' : ' jusqu\'au '.UtilisateurChecker::formaterDate($fin),
                     $suspension->getMessageModeration(),
                 ));
             }

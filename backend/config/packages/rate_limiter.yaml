@@ -1,0 +1,10 @@
+# Limiteurs de débit (composant Symfony RateLimiter, déjà utilisé par login_throttling).
+framework:
+    rate_limiter:
+        # Essais de mot de passe sur les routes qui le redemandent (changement, suppression du compte) :
+        # 5 essais par utilisateur toutes les 15 minutes, puis 429 « Too Many Requests ».
+        # Voir App\Authentification\EventListener\LimiteEssaisMotDePasseListener.
+        verification_mot_de_passe:
+            policy: fixed_window
+            limit: 5
+            interval: '15 minutes'

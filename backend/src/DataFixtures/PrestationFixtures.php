@@ -20,7 +20,7 @@ final class PrestationFixtures extends Fixture
         if ($artiste === null) {
             $artiste = new Utilisateur(
                 email: $email,
-                password: password_hash(bin2hex(random_bytes(24)), PASSWORD_DEFAULT),
+                motDePasse: password_hash(bin2hex(random_bytes(24)), PASSWORD_DEFAULT),
                 pseudo: 'Atelier démo',
                 identifiant: 'atelier-demo-portrait',
                 roles: ['ROLE_ARTISTE'],

@@ -8,10 +8,14 @@ use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\Patch;
 use ApiPlatform\Metadata\Post;
+use App\Authentification\Dto\ChangementMotDePasseDto;
 use App\Authentification\Dto\InscriptionDto;
+use App\Authentification\Dto\SuppressionCompteDto;
 use App\Authentification\Repository\UtilisateurRepository;
+use App\Authentification\State\ChangerMotDePasseProcessor;
 use App\Authentification\State\InscriptionProcessor;
 use App\Authentification\State\MoiProvider;
+use App\Authentification\State\SupprimerCompteProcessor;
 use App\Moderation\Entity\Signalement;
 use App\Oeuvre\Entity\Oeuvre;
 use DateTimeImmutable;
@@ -69,6 +73,27 @@ use Symfony\Component\Validator\Constraints as Assert;
             provider: MoiProvider::class,
             name: 'api_moi_modifier',
         ),
+        // Changement de mot de passe : l'ancien est exigé (ChangementMotDePasseDto).
+        // Coupe les autres sessions et répond 200 avec un nouveau jeton {"token": "..."}.
+        new Post(
+            uriTemplate: '/moi/mot-de-passe',
+            status: 200,
+            security: "is_granted('IS_AUTHENTICATED_FULLY')",
+            input: ChangementMotDePasseDto::class,
+            output: false,
+            processor: ChangerMotDePasseProcessor::class,
+            name: 'api_moi_mot_de_passe',
+        ),
+        // Suppression du compte (RGPD) : confirmée par le mot de passe, le compte est anonymisé. Répond 204.
+        new Post(
+            uriTemplate: '/moi/suppression',
+            status: 204,
+            security: "is_granted('IS_AUTHENTICATED_FULLY')",
+            input: SuppressionCompteDto::class,
+            output: false,
+            processor: SupprimerCompteProcessor::class,
+            name: 'api_moi_suppression',
+        ),
     ],
 )]
 #[ORM\Entity(repositoryClass: UtilisateurRepository::class)]
@@ -94,10 +119,10 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
     private array $roles = [];
 
     /**
-     * @var string The hashed password
+     * @var string Mot de passe haché (jamais le mot de passe en clair)
      */
     #[ORM\Column]
-    private ?string $password = null;
+    private ?string $motDePasse = null;
 
     // RM02 : identifiant unique, modifiable (mêmes règles qu'à l'inscription).
     #[ORM\Column(unique: true)]
@@ -113,17 +138,23 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
     #[Assert\Length(max: 150)]
     private ?string $statut = null;
 
+    // Date du dernier changement de mot de passe (ou de la suppression du compte). Recopiée dans chaque
+    // jeton JWT à sa création : si elle change, les jetons créés avant ne sont plus acceptés
+    // (voir SessionsMotDePasseListener). Jamais exposée par l'API.
+    #[ORM\Column(nullable: true)]
+    private ?DateTimeImmutable $motDePasseModifieLe = null;
+
     /** @var Collection<int, Oeuvre> */
     #[ORM\ManyToMany(targetEntity: Oeuvre::class, inversedBy: 'utilisateursFavoris')]
     #[ORM\JoinTable(name: 'utilisateur_favori')]
-    private Collection $favori;
+    private Collection $favoris;
 
     /** @var Collection<int, Utilisateur> */
     #[ORM\ManyToMany(targetEntity: self::class)]
     #[ORM\JoinTable(name: 'utilisateur_abonnement')]
     #[ORM\JoinColumn(name: 'abonne_id', nullable: false)]
     #[ORM\InverseJoinColumn(name: 'utilisateur_suivi_id', nullable: false)]
-    private Collection $abonnement;
+    private Collection $abonnements;
 
     /** @var Collection<int, Signalement> */
     #[ORM\OneToMany(mappedBy: 'auteur', targetEntity: Signalement::class)]
@@ -131,7 +162,7 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
 
     public function __construct(
         string $email,
-        string $password,
+        string $motDePasse,
         // RM03 : pseudo facultatif, doublons autorisés.
         #[ORM\Column(nullable: true)]
         #[Groups(['utilisateur:lire', 'utilisateur:modifier'])]
@@ -171,15 +202,15 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
         #[ORM\Column(nullable: true)]
         private ?DateTimeImmutable $codeExpiration = null,
     ) {
-        if (password_get_info($password)['algo'] === null) {
+        if (password_get_info($motDePasse)['algo'] === null) {
             throw new \InvalidArgumentException('Un compte requiert un mot de passe haché.');
         }
         $this->email = $email;
-        $this->password = $password;
+        $this->motDePasse = $motDePasse;
         $this->roles = $roles;
         $this->identifiant = $identifiant ?? $email;
-        $this->favori = new ArrayCollection();
-        $this->abonnement = new ArrayCollection();
+        $this->favoris = new ArrayCollection();
+        $this->abonnements = new ArrayCollection();
         $this->signalements = new ArrayCollection();
     }
 
@@ -229,42 +260,42 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
     }
 
     /** @return list<Oeuvre> */
-    public function getFavori(): array
+    public function getFavoris(): array
     {
-        return $this->favori->getValues();
+        return $this->favoris->getValues();
     }
 
     public function ajouterFavori(Oeuvre $oeuvre): void
     {
-        if (!$this->favori->contains($oeuvre)) {
-            $this->favori->add($oeuvre);
+        if (!$this->favoris->contains($oeuvre)) {
+            $this->favoris->add($oeuvre);
             $oeuvre->ajouterAuxFavorisDe($this);
         }
     }
 
     public function retirerFavori(Oeuvre $oeuvre): void
     {
-        if ($this->favori->removeElement($oeuvre)) {
+        if ($this->favoris->removeElement($oeuvre)) {
             $oeuvre->retirerDesFavorisDe($this);
         }
     }
 
     /** @return list<Utilisateur> */
-    public function getAbonnement(): array
+    public function getAbonnements(): array
     {
-        return $this->abonnement->getValues();
+        return $this->abonnements->getValues();
     }
 
     public function suivre(Utilisateur $utilisateur): void
     {
-        if (!$this->abonnement->contains($utilisateur)) {
-            $this->abonnement->add($utilisateur);
+        if (!$this->abonnements->contains($utilisateur)) {
+            $this->abonnements->add($utilisateur);
         }
     }
 
     public function nePlusSuivre(Utilisateur $utilisateur): void
     {
-        $this->abonnement->removeElement($utilisateur);
+        $this->abonnements->removeElement($utilisateur);
     }
 
     /** @return list<Signalement> */
@@ -356,6 +387,45 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
     }
 
+    /**
+     * Changement de mot de passe DÉCIDÉ PAR L'UTILISATEUR : enregistre le nouveau hash et la date,
+     * ce qui rend inutilisables les jetons créés avant (toutes les autres sessions sont coupées).
+     * À ne pas confondre avec setPassword(), utilisé par upgradePassword() quand Symfony re-hache
+     * le MÊME mot de passe avec un algorithme plus récent : là, aucune session ne doit être coupée.
+     */
+    public function modifierMotDePasse(string $nouveauHash): void
+    {
+        $this->motDePasse = $nouveauHash;
+        $this->motDePasseModifieLe = new DateTimeImmutable();
+    }
+
+    public function getMotDePasseModifieLe(): ?DateTimeImmutable
+    {
+        return $this->motDePasseModifieLe;
+    }
+
+    /**
+     * Suppression du compte (RGPD) : efface toutes les données personnelles de la ligne.
+     * Appelée uniquement par le service SuppressionCompte, qui fournit des valeurs uniques et un
+     * mot de passe que personne ne connaît. La ligne est conservée pour les commandes, messages…
+     */
+    public function anonymiser(string $email, string $identifiant, string $motDePasseInutilisable): void
+    {
+        $this->email = $email;
+        $this->identifiant = $identifiant;
+        $this->modifierMotDePasse($motDePasseInutilisable);
+        $this->roles = [];
+        $this->pseudo = 'Compte supprimé';
+        $this->description = null;
+        $this->photoProfil = null;
+        $this->banniere = null;
+        $this->reseaux = [];
+        $this->statut = null;
+        $this->emailEstVerifie = false;
+        $this->codeVerification = null;
+        $this->codeExpiration = null;
+    }
+
     private static function videVersNull(?string $valeur): ?string
     {
         $valeur = $valeur === null ? null : trim($valeur);
@@ -414,12 +484,12 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
      */
     public function getPassword(): ?string
     {
-        return $this->password;
+        return $this->motDePasse;
     }
 
-    public function setPassword(string $password): static
+    public function setPassword(string $motDePasse): static
     {
-        $this->password = $password;
+        $this->motDePasse = $motDePasse;
 
         return $this;
     }
@@ -430,7 +500,7 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
     public function __serialize(): array
     {
         $data = (array) $this;
-        $data["\0".self::class."\0password"] = hash('crc32c', $this->password);
+        $data["\0".self::class."\0motDePasse"] = hash('crc32c', $this->motDePasse);
 
         return $data;
     }
