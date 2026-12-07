@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Recette Prestation et Commande · Zartist</title>
+  <title>Rapport des tests Zartist</title>
   <style>
     :root {
       font-family: "Inter", system-ui, sans-serif;
@@ -13,15 +13,14 @@
     }
     * { box-sizing: border-box; }
     body { margin: 0; }
-    main { max-width: 53rem; margin: auto; padding: 3rem 1.25rem; }
+    main { max-width: 82rem; margin: auto; padding: 3rem 1.25rem; }
     header { border-top: 4px solid #264650; padding-top: 1rem; }
     .project { font-weight: 700; color: #47656c; }
     h1 { font-size: clamp(2rem, 5vw, 3rem); margin: .4rem 0; line-height: 1.1; }
     h2 { font-size: 1.4rem; line-height: 1.3; margin: .65rem 0; }
-    .meta, dt { color: #4a6066; }
+    .meta { color: #4a6066; }
     article { background: white; border: 1px solid #cfdad8; border-radius: .6rem; padding: clamp(1rem, 4vw, 2rem); margin-top: 2rem; }
     h3 { font-size: 1.05rem; margin: 0; }
-    .cas + .cas { border-top: 2px solid #cfdad8; padding-top: 1.25rem; }
     .legend { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; padding: 0; list-style: none; }
     .status { display: inline-flex; gap: .45rem; align-items: center; }
     .status::before { content: ""; width: .8rem; height: .8rem; border-radius: 50%; background: var(--dot); }
@@ -29,15 +28,41 @@
     .blocked { --dot: #cd6508; }
     .failed { --dot: #c73532; }
     code { font-family: "IBM Plex Mono", monospace; overflow-wrap: anywhere; }
-    dl { margin: 1.5rem 0; }
-    dl div { display: grid; grid-template-columns: 9rem 1fr; gap: 1rem; padding: .65rem 0; border-top: 1px solid #e0e6e5; }
-    dt { font-weight: 600; }
-    dd { margin: 0; }
     pre { background: #19333b; color: #e1faec; padding: 1rem; border-radius: .35rem; white-space: pre-wrap; }
     a { color: #155e66; text-underline-offset: .2em; }
+    .chemin-test {
+      display: inline-block;
+      max-width: 100%;
+      padding: .15rem .4rem;
+      border-radius: .25rem;
+      background: #e7f1ee;
+      color: #294d49;
+      font-size: .88em;
+    }
+    td .chemin-test { display: block; margin-top: .35rem; }
+    .tableau-tests { overflow-x: auto; }
+    .tableau-tests table { width: 100%; min-width: 39rem; border-collapse: collapse; font-size: .94rem; }
+    .tableau-tests th, .tableau-tests td { text-align: left; vertical-align: top; padding: .75rem .5rem; border-bottom: 1px solid #cfdad8; }
+    .tableau-tests thead { background: #edf3f1; }
+    .tableau-tests .recette { min-width: 60rem; }
+    .recette thead th:first-child { width: 18%; }
+    .recette thead th:nth-child(2), .recette thead th:nth-child(3) { width: 23%; }
+    .recette td:last-child { white-space: nowrap; }
+    .repere { display: block; color: #4a6066; font-size: .82em; font-weight: 500; }
+    .type-test { display: block; margin-top: .3rem; color: #355a61; font-size: .82em; font-weight: 500; }
+    .filtre-tests { margin: 1rem 0; }
+    .filtre-tests:not([hidden]) { display: flex; flex-wrap: wrap; gap: .25rem 1rem; }
+    .filtre-tests input, .filtre-tests select {
+      margin: .25rem .4rem; padding: .35rem .5rem; border: 1px solid #79918c;
+      border-radius: .25rem; background: white; color: inherit; font: inherit;
+    }
+    .tri-colonne {
+      padding: .15rem 0; border: 0; background: transparent; color: #155e66;
+      font: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: .2em;
+    }
+    .recette tbody tr:target { background: #e7f1ee; outline: 2px solid #47716a; outline-offset: -2px; }
     footer { margin-top: 1.25rem; font-size: .9rem; color: #4a6066; }
     @media (max-width: 34rem) {
-      dl div { grid-template-columns: 1fr; gap: .15rem; }
       main { padding-top: 1.5rem; }
     }
   </style>
@@ -46,405 +71,1107 @@
   <main>
     <header>
       <div class="project">Zartist / MSP2</div>
-      <h1>Recette Prestation et Commande</h1>
-      <p class="meta">Exécution du <time datetime="2026-12-03">3 décembre 2026</time> sur
+      <h1>Rapport des tests Zartist</h1>
+      <p><strong>Suite complète du <time datetime="2026-12-04">4 décembre 2026</time></strong> · PHPUnit 11.5.58</p>
+      <pre aria-label="Résultat de la suite complète"><code>88 tests réussis · 790 assertions · 0 échec · 0 erreur · 0 test ignoré</code></pre>
+      <p>Cette exécution inclut le nouveau test unitaire CMD-08. Les résultats par module ci-dessous proviennent des passages précédents.</p>
+      <p class="meta">Prestation et commande · Exécution du <time datetime="2026-12-03">3 décembre 2026</time> sur
         <code>zartist_test</code> · PHPUnit 11.5.58</p>
-      <p><strong>16 tests Prestation et 30 tests Commande réussis.</strong></p>
-      <pre aria-label="Résultat de la suite PHPUnit"><code>46 tests · 553 assertions · 0 échec · 0 erreur · 0 test ignoré</code></pre>
+      <p><strong>46 tests réussis, 553 assertions.</strong> 16 tests de prestation et 30 tests de commande.</p>
+      <p class="meta">Authentification, profil et modération · Exécution du <time datetime="2026-12-04">4 décembre 2026</time> sur <code>zartist_test</code>.</p>
+      <p><strong>41 tests réussis, 235 assertions.</strong> 7 tests unitaires, 31 tests fonctionnels et de sécurité sur l’API et 3 tests d’accès simultanés.</p>
       <ul class="legend" aria-label="Légende des résultats">
         <li class="status passed">Réussi</li>
         <li class="status blocked">Bloqué</li>
         <li class="status failed">Échoué</li>
       </ul>
+      <a href="#tests-unitaires-securite">Voir le tableau commun des tests unitaires et de sécurité</a>
+      <div class="filtre-tests" hidden>
+        <label>Rechercher un scénario
+          <input type="search" id="recherche" placeholder="Mot-clé ou référence">
+        </label>
+        <label>Filtrer par composant
+          <select id="filtre-composant">
+            <option value="">Tous les composants</option>
+            <option value="concurrence">Accès simultanés</option>
+            <option value="commande">Commande</option>
+            <option value="compte">Compte utilisateur</option>
+            <option value="acces">Demande d’accès artiste</option>
+            <option value="notification">Notification</option>
+            <option value="paiement">Paiement</option>
+            <option value="prestation">Prestation</option>
+            <option value="profil">Profil</option>
+          </select>
+        </label>
+        <label>Filtrer par type de test
+          <select id="filtre-type">
+            <option value="">Tous les types</option>
+            <option>Unitaire</option>
+            <option>Fonctionnel</option>
+            <option>Sécurité</option>
+            <option>Concurrence</option>
+          </select>
+        </label>
+        <label>Trier le rapport
+          <select id="tri-rapport">
+            <option value="initial">Ordre du rapport</option>
+            <option value="ascending">Titres de A à Z</option>
+            <option value="descending">Titres de Z à A</option>
+          </select>
+        </label>
+      </div>
+      <p id="compteur-scenarios" role="status"></p>
     </header>
-    <article aria-labelledby="cycle-commande">
+    <article aria-labelledby="cycle-commande" data-composants="commande">
       <h2 id="cycle-commande">Commande · Parcours de la demande à la validation</h2>
       <p>Les 14 tests qui échouaient avant l’implémentation passent désormais. Quatre tests supplémentaires vérifient Checkout, les confirmations tardives et le traitement périodique des expirations.</p>
-      <section class="cas">
-        <h3>CMD-01 et CMD-16 · Réception d’une demande</h3>
-        <dl>
-          <div><dt>Action et attendu</dt><dd>Le client envoie une demande. L’artiste doit pouvoir la retrouver et recevoir un avis dans l’application et un email.</dd></div>
-          <div><dt>Résultat observé</dt><dd>La commande est enregistrée en DEMANDE. L’artiste reçoit un nouvel avis pour cette commande et un email destiné à son adresse.</dd></div>
-          <div><dt>Verdict</dt><dd><span class="status passed">Réussi</span></dd></div>
-        </dl>
-      </section>
-      <section class="cas">
-        <h3>CMD-03 et CMD-16 · Négociation</h3>
-        <dl>
-          <div><dt>Action et attendu</dt><dd>Le client répond à la proposition. L’artiste reçoit un avis et un email, puis peut proposer 140 €. Un deuxième tour doit permettre de proposer 130 €.</dd></div>
-          <div><dt>Résultat observé</dt><dd>Deux tours de négociation aboutissent. Les propositions de 140 € puis de 130 € sont relues en base. Chaque contre-demande puis chaque proposition génère un avis et un email pour l’autre participant.</dd></div>
-          <div><dt>Verdict</dt><dd><span class="status passed">Réussi</span></dd></div>
-        </dl>
-      </section>
-      <section class="cas">
-        <h3>CMD-04 et CMD-16 · Confirmation du paiement</h3>
-        <dl>
-          <div><dt>Action et attendu</dt><dd>Un événement Stripe signé localement confirme 150 € sur une proposition. La commande doit passer en file d’attente, le paiement en NON_TRANSFERE et l’artiste recevoir la notification.</dd></div>
-          <div><dt>Résultat observé</dt><dd>Le webhook signé renvoie 204. La commande passe en file d’attente et le paiement de 150 € est enregistré comme NON_TRANSFERE. L’artiste est notifié.</dd></div>
-          <div><dt>Verdict</dt><dd><span class="status passed">Réussi</span></dd></div>
-        </dl>
-      </section>
-      <section class="cas">
-        <h3>CMD-05 et CMD-16 · Démarrage</h3>
-        <dl>
-          <div><dt>Action et attendu</dt><dd>Sur une commande financée en file d’attente, l’artiste démarre le travail. Le statut attendu est EN_COURS et le client doit être notifié.</dd></div>
-          <div><dt>Résultat observé</dt><dd>La commande financée passe en EN_COURS. Le client reçoit un avis et un email.</dd></div>
-          <div><dt>Verdict</dt><dd><span class="status passed">Réussi</span></dd></div>
-        </dl>
-      </section>
-      <section class="cas">
-        <h3>CMD-06 et CMD-16 · Livraison et validation</h3>
-        <dl>
-          <div><dt>Action et attendu</dt><dd>L’artiste livre le lien du portrait, puis le client valide. Le test attend le livrable enregistré, les deux dates, le statut TERMINEE et une notification à l’artiste.</dd></div>
-          <div><dt>Résultat observé</dt><dd>Le lien du portrait et la date de livraison sont enregistrés. La validation du client enregistre la seconde date, termine la commande et notifie l’artiste.</dd></div>
-          <div><dt>Verdict</dt><dd><span class="status passed">Réussi</span></dd></div>
-        </dl>
-      </section>
-      <section class="cas">
-        <h3>CMD-07 · Retour en proposition</h3>
-        <dl>
-          <div><dt>Action et attendu</dt><dd>L’artiste tente de ramener à 5 € une commande de 150 € déjà en cours.</dd></div>
-          <div><dt>Résultat observé</dt><dd>La proposition renvoie 409. Après relecture, la commande reste EN_COURS au prix de 150 €.</dd></div>
-          <div><dt>Verdict</dt><dd><span class="status passed">Réussi</span></dd></div>
-        </dl>
-      </section>
-      <section class="cas">
-        <h3>CMD-08 · Démarrage sans paiement</h3>
-        <dl>
-          <div><dt>Action et attendu</dt><dd>L’artiste tente de démarrer une simple demande. Le test attend un conflit et la conservation des statuts de commande et de paiement.</dd></div>
-          <div><dt>Résultat observé</dt><dd>Le démarrage renvoie 409. La commande reste en DEMANDE et le paiement en attente.</dd></div>
-          <div><dt>Verdict</dt><dd><span class="status passed">Réussi</span></dd></div>
-        </dl>
-      </section>
-      <section class="cas">
-        <h3>CMD-09 · Expiration de la demande</h3>
-        <dl>
-          <div><dt>Action et attendu</dt><dd>Deux demandes sont créées avec une horloge de test. Juste avant sept jours, une proposition doit être acceptée. À sept jours, la seconde doit être refusée et la demande doit apparaître comme expirée dans les historiques du client et de l’artiste.</dd></div>
-          <div><dt>Résultat observé</dt><dd>La proposition est acceptée une seconde avant le délai (200) et refusée à sept jours (409). Les deux historiques affichent EXPIREE pour la demande expirée.</dd></div>
-          <div><dt>Verdict</dt><dd><span class="status passed">Réussi</span></dd></div>
-        </dl>
-      </section>
-      <section class="cas">
-        <h3>CMD-10 · Expiration de la proposition</h3>
-        <dl>
-          <div><dt>Action et attendu</dt><dd>L’artiste propose un tarif trois jours après la demande. Sept jours après cette proposition, le client tente de payer avant la date limite de livraison. Le test attend un refus et le statut EXPIREE dans les deux historiques.</dd></div>
-          <div><dt>Résultat observé</dt><dd>Le paiement est refusé avec 409 à sept jours de la proposition. Le paiement interne reste en attente et les deux historiques affichent EXPIREE.</dd></div>
-          <div><dt>Verdict</dt><dd><span class="status passed">Réussi</span></dd></div>
-        </dl>
-      </section>
-      <section class="cas">
-        <h3>CMD-11 · Paiement par un autre client</h3>
-        <dl>
-          <div><dt>Action et attendu</dt><dd>Un autre compte tente de payer la proposition. Le test attend 403 et un paiement toujours en attente.</dd></div>
-          <div><dt>Résultat observé</dt><dd>Le paiement renvoie 403. La proposition reste en attente de paiement et aucun identifiant de paiement Stripe n’est enregistré.</dd></div>
-          <div><dt>Verdict</dt><dd><span class="status passed">Réussi</span></dd></div>
-        </dl>
-      </section>
-      <section class="cas">
-        <h3>CMD-12 · Commande externe</h3>
-        <dl>
-          <div><dt>Action et attendu</dt><dd>Un invité envoie une description et son email chez un artiste qui accepte les demandes externes. Le test vérifie la relecture du contact par l’artiste et l’absence de paiement interne.</dd></div>
-          <div><dt>Résultat observé</dt><dd>Le dépôt renvoie 201. Le détail consulté par l’artiste expose la description et l’email du visiteur. Aucun paiement interne n’est créé.</dd></div>
-          <div><dt>Verdict</dt><dd><span class="status passed">Réussi</span></dd></div>
-        </dl>
-      </section>
-      <section class="cas">
-        <h3>CMD-13 · Refus des commandes externes</h3>
-        <dl>
-          <div><dt>Action et attendu</dt><dd>Un invité envoie une demande valide chez un artiste qui dispose de deux places mais refuse les demandes externes.</dd></div>
-          <div><dt>Résultat observé</dt><dd>Le dépôt renvoie 403 et aucune commande n’est créée. Le contrôle visuel du formulaire reste à effectuer.</dd></div>
-          <div><dt>Verdict</dt><dd><span class="status passed">Réussi</span></dd></div>
-        </dl>
-      </section>
-      <section class="cas">
-        <h3>CMD-14 et CMD-18 · Données obligatoires</h3>
-        <dl>
-          <div><dt>Action et attendu</dt><dd>Deux tests omettent successivement l’email et la description chez un artiste qui accepte les demandes. Chacun attend 422 sur le champ concerné.</dd></div>
-          <div><dt>Résultat observé</dt><dd>Les deux dépôts renvoient 422. Chaque erreur désigne le champ manquant et aucune commande n’est créée.</dd></div>
-          <div><dt>Verdict</dt><dd><span class="status passed">Réussi</span></dd></div>
-        </dl>
-      </section>
-      <section class="cas">
-        <h3>CMD-16 · Annulation avant paiement</h3>
-        <dl>
-          <div><dt>Action et attendu</dt><dd>Le client annule sa demande. Le statut attendu est ANNULEE et l’artiste doit recevoir un avis dans l’application et un email.</dd></div>
-          <div><dt>Résultat observé</dt><dd>La demande passe en ANNULEE. L’artiste reçoit l’avis et l’email de cette transition.</dd></div>
-          <div><dt>Verdict</dt><dd><span class="status passed">Réussi</span></dd></div>
-        </dl>
-      </section>
-      <section class="cas">
-        <h3>CMD-17 · Prestation complète</h3>
-        <dl>
-          <div><dt>Action et attendu</dt><dd>La fiche publique indique zéro place. Un client connecté tente quand même de déposer une demande.</dd></div>
-          <div><dt>Résultat observé</dt><dd>Le GET expose zéro place, le POST renvoie 422 et aucune commande n’est créée. Le libellé affiché à l’écran reste à vérifier.</dd></div>
-          <div><dt>Verdict</dt><dd><span class="status passed">Réussi</span></dd></div>
-        </dl>
-      </section>
-      <p><a href="../backend/tests/Commande/CycleCommandeTest.php">Tests du cycle de commande</a> ·
-        <a href="../backend/tests/Commande/DemandeExterneTest.php">Tests des demandes externes</a></p>
+      <div class="tableau-tests" role="region" aria-labelledby="cycle-commande" tabindex="0">
+        <table class="recette" aria-labelledby="cycle-commande">
+          <thead>
+            <tr>
+              <th scope="col">Scénario</th>
+              <th scope="col">Données et action</th>
+              <th scope="col">Résultat attendu</th>
+              <th scope="col">Résultat observé</th>
+              <th scope="col">Verdict</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-composants="commande notification">
+              <th scope="row"><span class="repere">CMD-01 et CMD-16</span> <span class="titre-cas">Réception d’une demande</span><small class="type-test">Fonctionnel</small></th>
+              <td>Le client envoie une demande.</td>
+              <td>L’artiste doit pouvoir la retrouver et recevoir un avis dans l’application et un email.</td>
+              <td>La commande est enregistrée en DEMANDE. L’artiste reçoit un nouvel avis pour cette commande et un email destiné à son adresse.</td>
+              <td><span class="status passed">Réussi</span></td>
+            </tr>
+            <tr data-composants="commande notification">
+              <th scope="row"><span class="repere">CMD-03 et CMD-16</span> <span class="titre-cas">Négociation</span><small class="type-test">Fonctionnel</small></th>
+              <td>Le client répond à la proposition.</td>
+              <td>L’artiste reçoit un avis et un email, puis peut proposer 140 €. Un deuxième tour doit permettre de proposer 130 €.</td>
+              <td>Deux tours de négociation aboutissent. Les propositions de 140 € puis de 130 € sont relues en base. Chaque contre-demande puis chaque proposition génère un avis et un email pour l’autre participant.</td>
+              <td><span class="status passed">Réussi</span></td>
+            </tr>
+            <tr data-composants="commande notification paiement">
+              <th scope="row"><span class="repere">CMD-04 et CMD-16</span> <span class="titre-cas">Confirmation du paiement</span><small class="type-test">Fonctionnel</small></th>
+              <td>Un événement Stripe signé localement confirme 150 € sur une proposition.</td>
+              <td>La commande doit passer en file d’attente, le paiement en NON_TRANSFERE et l’artiste recevoir la notification.</td>
+              <td>Le webhook signé renvoie 204. La commande passe en file d’attente et le paiement de 150 € est enregistré comme NON_TRANSFERE. L’artiste est notifié.</td>
+              <td><span class="status passed">Réussi</span></td>
+            </tr>
+            <tr data-composants="commande notification">
+              <th scope="row"><span class="repere">CMD-05 et CMD-16</span> <span class="titre-cas">Démarrage</span><small class="type-test">Fonctionnel</small></th>
+              <td>Sur une commande financée en file d’attente, l’artiste démarre le travail.</td>
+              <td>Le statut attendu est EN_COURS et le client doit être notifié.</td>
+              <td>La commande financée passe en EN_COURS. Le client reçoit un avis et un email.</td>
+              <td><span class="status passed">Réussi</span></td>
+            </tr>
+            <tr data-composants="commande notification">
+              <th scope="row"><span class="repere">CMD-06 et CMD-16</span> <span class="titre-cas">Livraison et validation</span><small class="type-test">Fonctionnel</small></th>
+              <td>L’artiste livre le lien du portrait, puis le client valide.</td>
+              <td>Le test attend le livrable enregistré, les deux dates, le statut TERMINEE et une notification à l’artiste.</td>
+              <td>Le lien du portrait et la date de livraison sont enregistrés. La validation du client enregistre la seconde date, termine la commande et notifie l’artiste.</td>
+              <td><span class="status passed">Réussi</span></td>
+            </tr>
+            <tr data-composants="commande">
+              <th scope="row"><span class="repere">CMD-07</span> <span class="titre-cas">Retour en proposition</span><small class="type-test">Fonctionnel</small></th>
+              <td>L’artiste tente de ramener à 5 € une commande de 150 € déjà en cours.</td>
+              <td>Le serveur refuse la nouvelle proposition et conserve le tarif de la commande en cours.</td>
+              <td>L’artiste ne peut plus changer le tarif une fois la réalisation commencée. Après relecture, la commande reste EN_COURS au prix de 150 €.</td>
+              <td><span class="status passed">Réussi</span></td>
+            </tr>
+            <tr data-composants="commande paiement">
+              <th scope="row"><span class="repere">CMD-08</span> <span class="titre-cas">Démarrage sans paiement</span><small class="type-test">Fonctionnel</small></th>
+              <td>L’artiste tente de démarrer une simple demande.</td>
+              <td>Le test attend un conflit et la conservation des statuts de commande et de paiement.</td>
+              <td>L’artiste ne peut pas commencer la réalisation avant le paiement. La commande reste en DEMANDE et le paiement en attente.</td>
+              <td><span class="status passed">Réussi</span></td>
+            </tr>
+            <tr id="cmd-08-unitaire" data-composants="commande paiement">
+              <th scope="row"><span class="repere">CMD-08</span> <span class="titre-cas">Refus de démarrer une demande impayée</span><small class="type-test">Unitaire</small></th>
+              <td>Le test crée une commande en mémoire et appelle directement <code>demarrer()</code>.</td>
+              <td>La commande doit refuser le démarrage et conserver le statut <code>DEMANDE</code>.</td>
+              <td>La méthode lève une <code>DomainException</code>. Le statut reste <code>DEMANDE</code>. Les deux assertions passent.</td>
+              <td><span class="status passed">Réussi</span></td>
+            </tr>
+            <tr data-composants="commande">
+              <th scope="row"><span class="repere">CMD-09</span> <span class="titre-cas">Expiration de la demande</span><small class="type-test">Fonctionnel</small></th>
+              <td>Avec une horloge de test, proposer un tarif sur deux demandes : sur la première juste avant sept jours, sur la seconde à l’échéance.</td>
+              <td>Une proposition est acceptée avant sept jours. À l’échéance, le serveur la refuse et les deux participants voient la demande expirée.</td>
+              <td>La proposition est acceptée une seconde avant l’échéance et refusée dès que les sept jours sont écoulés. Les deux historiques affichent EXPIREE pour la demande expirée.</td>
+              <td><span class="status passed">Réussi</span></td>
+            </tr>
+            <tr data-composants="commande paiement">
+              <th scope="row"><span class="repere">CMD-10</span> <span class="titre-cas">Expiration de la proposition</span><small class="type-test">Fonctionnel</small></th>
+              <td>L’artiste propose un tarif trois jours après la demande. Sept jours après cette proposition, le client tente de payer avant la date limite de livraison.</td>
+              <td>Le test attend un refus et le statut EXPIREE dans les deux historiques.</td>
+              <td>Le client ne peut plus payer la proposition après son expiration au bout de sept jours. Le paiement interne reste en attente et les deux historiques affichent EXPIREE.</td>
+              <td><span class="status passed">Réussi</span></td>
+            </tr>
+            <tr data-composants="commande paiement">
+              <th scope="row"><span class="repere">CMD-11</span> <span class="titre-cas">Paiement par un autre client</span><small class="type-test">Fonctionnel · Sécurité</small></th>
+              <td>Un autre compte tente de payer la proposition.</td>
+              <td>Seul le client à l’origine de la commande doit pouvoir payer.</td>
+              <td>Le serveur empêche cet autre client de payer la commande. La proposition reste en attente de paiement et aucun identifiant de paiement Stripe n’est enregistré.</td>
+              <td><span class="status passed">Réussi</span></td>
+            </tr>
+            <tr data-composants="commande">
+              <th scope="row"><span class="repere">CMD-12</span> <span class="titre-cas">Commande externe</span><small class="type-test">Fonctionnel</small></th>
+              <td>Un invité envoie une description et son email chez un artiste qui accepte les demandes externes.</td>
+              <td>Le test vérifie la relecture du contact par l’artiste et l’absence de paiement interne.</td>
+              <td>Le dépôt renvoie 201. Le détail consulté par l’artiste expose la description et l’email du visiteur. Aucun paiement interne n’est créé.</td>
+              <td><span class="status passed">Réussi</span></td>
+            </tr>
+            <tr data-composants="commande">
+              <th scope="row"><span class="repere">CMD-13</span> <span class="titre-cas">Refus des commandes externes</span><small class="type-test">Fonctionnel · Sécurité</small></th>
+              <td>Un invité envoie une demande valide chez un artiste qui dispose de deux places mais refuse les demandes externes.</td>
+              <td>Le dépôt externe doit être refusé même si la prestation possède encore des places.</td>
+              <td>Le serveur refuse la demande du visiteur car l’artiste réserve cette prestation aux clients connectés. Aucune commande n’est créée. Le contrôle visuel du formulaire reste à effectuer.</td>
+              <td><span class="status passed">Réussi</span></td>
+            </tr>
+            <tr data-composants="commande">
+              <th scope="row"><span class="repere">CMD-14 et CMD-18</span> <span class="titre-cas">Données obligatoires</span><small class="type-test">Fonctionnel</small></th>
+              <td>Deux tests omettent successivement l’email et la description chez un artiste qui accepte les demandes.</td>
+              <td>Le serveur doit indiquer quelle information manque au visiteur.</td>
+              <td>Le serveur signale l’email manquant lors du premier dépôt, puis la description manquante lors du second et aucune commande n’est créée.</td>
+              <td><span class="status passed">Réussi</span></td>
+            </tr>
+            <tr data-composants="commande notification">
+              <th scope="row"><span class="repere">CMD-16</span> <span class="titre-cas">Annulation avant paiement</span><small class="type-test">Fonctionnel</small></th>
+              <td>Le client annule sa demande.</td>
+              <td>Le statut attendu est ANNULEE et l’artiste doit recevoir un avis dans l’application et un email.</td>
+              <td>La demande passe en ANNULEE. L’artiste reçoit l’avis et l’email de cette transition.</td>
+              <td><span class="status passed">Réussi</span></td>
+            </tr>
+            <tr data-composants="commande prestation">
+              <th scope="row"><span class="repere">CMD-17</span> <span class="titre-cas">Prestation complète</span><small class="type-test">Fonctionnel</small></th>
+              <td>Le client consulte une prestation dont les places disponibles sont à zéro et tente de la commander.</td>
+              <td>La fiche doit signaler que la prestation est complète et le serveur doit refuser la nouvelle demande.</td>
+              <td>La fiche indique que la prestation est complète. Le serveur refuse la nouvelle demande et aucune commande n’est créée. Le libellé affiché à l’écran reste à vérifier.</td>
+              <td><span class="status passed">Réussi</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <ul>
+        <li data-composants="commande paiement notification prestation" data-types-note="Fonctionnel Sécurité"><code class="chemin-test">backend/tests/Commande/CycleCommandeTest.php</code></li>
+        <li data-composants="commande" data-types-note="Fonctionnel Sécurité"><code class="chemin-test">backend/tests/Commande/DemandeExterneTest.php</code></li>
+      </ul>
 
-      <h3>Vérifications complémentaires</h3>
-      <p>Deux ouvertures de Checkout renvoient la même session pour le prix fixé par le serveur. Une signature incorrecte est refusée (400), un montant incohérent est refusé (409) et le rejeu de la confirmation valide ajoute un seul avis de paiement. Le transport Stripe est simulé en local. Le parcours dans la page hébergée de Stripe reste à vérifier avec un compte en mode test.</p>
-      <p>Un webhook retardé conserve un paiement effectué à temps. Un paiement effectué après l’échéance est remboursé une seule fois dans la simulation Stripe et la commande reste expirée.</p>
-      <p>Deux passages du traitement des échéances ajoutent au total un avis d’expiration par participant.</p>
-      <p><a href="../backend/tests/Commande/PaiementCheckoutTest.php">Test Checkout et webhook</a> ·
-        <a href="../backend/tests/Commande/ExpirationCommandeTest.php">Test des notifications d’expiration</a></p>
+      <section data-composants="commande paiement notification">
+        <h3 id="verifications-complementaires">Vérifications complémentaires</h3>
+        <div class="tableau-tests" role="region" aria-labelledby="verifications-complementaires" tabindex="0">
+          <table class="recette" aria-labelledby="verifications-complementaires">
+            <thead>
+              <tr>
+                <th scope="col">Scénario</th>
+                <th scope="col">Données et action</th>
+                <th scope="col">Résultat attendu</th>
+                <th scope="col">Résultat observé</th>
+                <th scope="col">Verdict</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr data-composants="commande paiement">
+                <th scope="row"><span class="titre-cas">Confirmation du paiement</span><small class="type-test">Fonctionnel · Sécurité</small></th>
+                <td>Ouvrir deux fois la page de paiement, soumettre une signature invalide puis un montant incorrect et répéter une confirmation valide.</td>
+                <td>Réutiliser la session, vérifier la signature et le montant, puis confirmer une seule fois.</td>
+                <td>Deux ouvertures de Checkout renvoient la même session pour le prix fixé par le serveur. Le serveur refuse de confirmer le paiement si la signature est invalide ou si le montant diffère du prix convenu. Lorsque Stripe envoie deux fois la confirmation valide, un seul avis de paiement est créé.</td>
+                <td><span class="status passed">Réussi</span></td>
+              </tr>
+              <tr data-composants="commande paiement">
+                <th scope="row"><span class="titre-cas">Confirmation reçue après l’échéance</span><small class="type-test">Fonctionnel</small></th>
+                <td>Simuler la réception tardive de confirmations pour deux paiements, l’un effectué à temps et l’autre après expiration.</td>
+                <td>Utiliser la date du paiement pour accepter le premier et rembourser le second une seule fois.</td>
+                <td>Un webhook retardé conserve un paiement effectué à temps. Un paiement effectué après l’échéance est remboursé une seule fois dans la simulation Stripe et la commande reste expirée.</td>
+                <td><span class="status passed">Réussi</span></td>
+              </tr>
+              <tr data-composants="commande notification">
+                <th scope="row"><span class="titre-cas">Notification d’expiration</span><small class="type-test">Fonctionnel</small></th>
+                <td>Lancer deux fois le traitement des échéances sur la même demande expirée.</td>
+                <td>Notifier une seule fois le client et une seule fois l’artiste.</td>
+                <td>Deux passages du traitement des échéances ajoutent au total un avis d’expiration par participant.</td>
+                <td><span class="status passed">Réussi</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p data-composants="commande paiement">Le transport Stripe est simulé en local. Le parcours dans la page hébergée de Stripe reste à vérifier avec un compte en mode test.</p>
+      </section>
+      <ul>
+        <li data-composants="commande paiement" data-types-note="Fonctionnel Sécurité"><code class="chemin-test">backend/tests/Commande/PaiementCheckoutTest.php</code></li>
+        <li data-composants="commande notification" data-types-note="Fonctionnel"><code class="chemin-test">backend/tests/Commande/ExpirationCommandeTest.php</code></li>
+      </ul>
     </article>
-    <article aria-labelledby="prix-formulaire">
+    <article aria-labelledby="prix-formulaire" data-composants="prestation">
       <h2 id="prix-formulaire">Prix indicatif et commandes après modification de la prestation</h2>
       <p>Au premier passage, seul le test de dépublication réussissait. Le calcul du prix manquait et l’API rejetait les propriétés prixIndicatif et champsSupplementaires dans les requêtes testées.</p>
-      <section class="cas">
-        <h3>SRV-09 · Calculer le prix indicatif</h3>
-        <dl>
-          <div><dt>Données et action</dt><dd>Partir de 100 € et ajouter deux suppléments de 20 € et 50 €, puis retenir uniquement celui de 20 €.</dd></div>
-          <div><dt>Résultat attendu</dt><dd>Obtenir respectivement 170 € et 120 €. Avec la base seule, obtenir 100 €.</dd></div>
-          <div><dt>Résultat observé</dt><dd>Le calcul renvoie 170,00 €, 120,00 € et 100,00 €. Le test vérifie aussi les centimes, la base à zéro et la base non renseignée.</dd></div>
-          <div><dt>Verdict</dt><dd><span class="status passed">Réussi</span></dd></div>
-        </dl>
-      </section>
-      <section class="cas">
-        <h3>SRV-10 · Ignorer le montant envoyé par le client</h3>
-        <dl>
-          <div><dt>Données et action</dt><dd>Sélectionner PNG et PDF dans le même champ à 20 €, ajouter une dédicace à 50 € et envoyer un prix indicatif de 0,01 €.</dd></div>
-          <div><dt>Résultat attendu</dt><dd>Compter chaque champ renseigné une fois et enregistrer le total calculé par le serveur.</dd></div>
-          <div><dt>Résultat observé</dt><dd>La création (201) et la relecture (200) renvoient 170,00 €. Une seconde demande avec un format et une dédicace laissée vide revient à 120,00 €.</dd></div>
-          <div><dt>Verdict</dt><dd><span class="status passed">Réussi</span></dd></div>
-        </dl>
-      </section>
-      <section class="cas">
-        <h3>SRV-12 · Dépublier après réception d’une demande</h3>
-        <dl>
-          <div><dt>Données et action</dt><dd>Créer une commande avec une dédicace, dépublier la fiche et envoyer une seconde demande. Relire la première commande avec le compte client.</dd></div>
-          <div><dt>Résultat attendu</dt><dd>Refuser la nouvelle demande et conserver la commande déjà passée.</dd></div>
-          <div><dt>Résultat observé</dt><dd>Le second POST renvoie 404. Une seule commande existe pour la prestation. Son GET renvoie 200 et le même contenu qu’avant la dépublication.</dd></div>
-          <div><dt>Verdict</dt><dd><span class="status passed">Réussi</span></dd></div>
-        </dl>
-      </section>
-      <section class="cas">
-        <h3>SRV-13 · Modifier le formulaire après une commande</h3>
-        <dl>
-          <div><dt>Données et action</dt><dd>Commander le format PNG et une dédicace. Sur la fiche, remplacer PNG/PDF par SVG à 8,25 €, retirer la dédicace et ajouter un champ « Note ».</dd></div>
-          <div><dt>Résultat attendu</dt><dd>Appliquer le nouveau formulaire aux futures demandes et conserver les réponses et le prix de la première.</dd></div>
-          <div><dt>Résultat observé</dt><dd>Le PATCH renvoie 200. La première commande conserve PNG, la dédicace et 170,00 €. Une nouvelle demande SVG vaut 108,25 € et PNG est désormais refusé (422). Un autre test vérifie qu’un identifiant de champ appartenant à une autre fiche entraîne un refus (422) et que le prix de base et le nombre de champs restent inchangés.</dd></div>
-          <div><dt>Verdict</dt><dd><span class="status passed">Réussi</span></dd></div>
-        </dl>
-      </section>
-      <p><a href="../backend/tests/Prestation/PrixIndicatifTest.php">Consulter le test unitaire du prix</a> ·
-        <a href="../backend/tests/Prestation/CommandeSurPrestationTest.php">Consulter les quatre tests API</a></p>
+      <div class="tableau-tests" role="region" aria-labelledby="prix-formulaire" tabindex="0">
+        <table class="recette" aria-labelledby="prix-formulaire">
+          <thead>
+            <tr>
+              <th scope="col">Scénario</th>
+              <th scope="col">Données et action</th>
+              <th scope="col">Résultat attendu</th>
+              <th scope="col">Résultat observé</th>
+              <th scope="col">Verdict</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr id="srv-09" data-composants="prestation">
+              <th scope="row"><span class="repere">SRV-09</span> <span class="titre-cas">Calculer le prix indicatif</span><small class="type-test">Unitaire</small></th>
+              <td>Partir de 100 € et ajouter deux suppléments de 20 € et 50 €, puis retenir uniquement celui de 20 €.</td>
+              <td>Obtenir respectivement 170 € et 120 €. Avec la base seule, obtenir 100 €.</td>
+              <td>Le calcul renvoie 170,00 €, 120,00 € et 100,00 €. Le test vérifie aussi les centimes, la base à zéro et la base non renseignée.</td>
+              <td><span class="status passed">Réussi</span></td>
+            </tr>
+            <tr data-composants="prestation commande">
+              <th scope="row"><span class="repere">SRV-10</span> <span class="titre-cas">Ignorer le montant envoyé par le client</span><small class="type-test">Fonctionnel · Sécurité</small></th>
+              <td>Sélectionner PNG et PDF dans le même champ à 20 €, ajouter une dédicace à 50 € et envoyer un prix indicatif de 0,01 €.</td>
+              <td>Compter chaque champ renseigné une fois et enregistrer le total calculé par le serveur.</td>
+              <td>La création (201) et la relecture (200) renvoient 170,00 €. Une seconde demande avec un format et une dédicace laissée vide revient à 120,00 €.</td>
+              <td><span class="status passed">Réussi</span></td>
+            </tr>
+            <tr data-composants="prestation commande">
+              <th scope="row"><span class="repere">SRV-12</span> <span class="titre-cas">Dépublier après réception d’une demande</span><small class="type-test">Fonctionnel</small></th>
+              <td>Créer une commande avec une dédicace, dépublier la fiche et envoyer une seconde demande. Relire la première commande avec le compte client.</td>
+              <td>Refuser la nouvelle demande et conserver la commande déjà passée.</td>
+              <td>Le client ne peut plus passer de commande sur la fiche dépubliée. Il retrouve sa première commande avec son contenu initial. Elle reste la seule commande de cette prestation.</td>
+              <td><span class="status passed">Réussi</span></td>
+            </tr>
+            <tr data-composants="prestation commande">
+              <th scope="row"><span class="repere">SRV-13</span> <span class="titre-cas">Modifier le formulaire après une commande</span><small class="type-test">Fonctionnel · Sécurité</small></th>
+              <td>Commander le format PNG et une dédicace. Sur la fiche, remplacer PNG/PDF par SVG à 8,25 €, retirer la dédicace et ajouter un champ « Note ».</td>
+              <td>Appliquer le nouveau formulaire aux futures demandes et conserver les réponses et le prix de la première.</td>
+              <td>Après la modification du formulaire, la première commande conserve PNG, la dédicace et 170,00 €. Une nouvelle demande SVG vaut 108,25 € et le formulaire refuse désormais le format PNG. Un autre test vérifie qu’un identifiant de champ appartenant à une autre fiche empêche la modification et que le prix de base et le nombre de champs restent inchangés.</td>
+              <td><span class="status passed">Réussi</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <ul>
+        <li data-composants="prestation" data-types-note="Unitaire"><code class="chemin-test">backend/tests/Prestation/PrixIndicatifTest.php</code></li>
+        <li data-composants="prestation commande" data-types-note="Fonctionnel Sécurité"><code class="chemin-test">backend/tests/Prestation/CommandeSurPrestationTest.php</code></li>
+      </ul>
     </article>
-    <article aria-labelledby="suivi">
+    <article aria-labelledby="suivi" data-composants="commande">
       <h2 id="suivi">Historique et proposition tarifaire</h2>
-      <p>Premier passage, avant le code : 6 tests en échec. La liste répondait 405 et les routes de proposition et de notification répondaient 404. Les résultats ci-dessous correspondent au passage après implémentation.</p>
-      <section class="cas">
-        <h3>CMD-19 · Historique du client</h3>
-        <dl>
-          <div><dt>Données et action</dt><dd>Un client passe deux commandes. Un autre client commande aussi chez le même artiste.</dd></div>
-          <div><dt>Résultat attendu</dt><dd>Le premier client retrouve ses deux commandes, leur statut et la plus récente en premier.</dd></div>
-          <div><dt>Résultat observé</dt><dd>GET 200. Les deux identifiants attendus et les statuts DEMANDE sont présents dans le bon ordre.</dd></div>
-          <div><dt>Verdict</dt><dd><span class="status passed">Réussi</span></dd></div>
-        </dl>
-      </section>
-      <section class="cas">
-        <h3>CMD-19 · Commandes reçues par un artiste</h3>
-        <dl>
-          <div><dt>Données et action</dt><dd>Un artiste reçoit une demande et commande lui-même chez un autre artiste. Une troisième commande appartient à deux autres participants.</dd></div>
-          <div><dt>Résultat attendu</dt><dd>La vue des commandes reçues affiche la demande adressée à l’artiste. La vue des achats affiche sa commande personnelle.</dd></div>
-          <div><dt>Résultat observé</dt><dd>Les deux GET renvoient 200. Chaque vue contient uniquement son identifiant attendu.</dd></div>
-          <div><dt>Verdict</dt><dd><span class="status passed">Réussi</span></dd></div>
-        </dl>
-      </section>
-      <section class="cas">
-        <h3>CMD-19 · Visiteur</h3>
-        <dl>
-          <div><dt>Données et action</dt><dd>Un visiteur ouvre la liste sans session.</dd></div>
-          <div><dt>Résultat attendu</dt><dd>La connexion est exigée.</dd></div>
-          <div><dt>Résultat observé</dt><dd>GET 401.</dd></div>
-          <div><dt>Verdict</dt><dd><span class="status passed">Réussi</span></dd></div>
-        </dl>
-      </section>
-      <section class="cas">
-        <h3>CMD-02 et CMD-16 · Proposer et notifier</h3>
-        <dl>
-          <div><dt>Données et action</dt><dd>L’artiste propose 150,00 €, un message et une échéance. Le client relit la commande. L’artiste répète ensuite le POST.</dd></div>
-          <div><dt>Résultat attendu</dt><dd>La commande passe en PROPOSITION. Le client reçoit un avis dans l’application et un email. Le second envoi est refusé.</dd></div>
-          <div><dt>Résultat observé</dt><dd>POST 200 et GET 200. Les trois valeurs sont relues. Le second POST renvoie 409. La boîte du client contient l’avis de proposition. Celle de l’artiste conserve l’avis de création. Le transport de recette traite un nouvel email de proposition pour le client avec le prix et la référence de commande.</dd></div>
-          <div><dt>Verdict</dt><dd><span class="status passed">Réussi</span></dd></div>
-        </dl>
-      </section>
-      <section class="cas">
-        <h3>CMD-02 · Autre artiste</h3>
-        <dl>
-          <div><dt>Données et action</dt><dd>Un artiste tiers envoie une proposition complète sur une commande adressée à un autre artiste.</dd></div>
-          <div><dt>Résultat attendu</dt><dd>L’écriture est refusée et la demande conserve son état et ses notifications.</dd></div>
-          <div><dt>Résultat observé</dt><dd>HTTP 404. Après relecture, statut DEMANDE, prix vide, aucun avis pour le client et aucun email supplémentaire en file.</dd></div>
-          <div><dt>Verdict</dt><dd><span class="status passed">Réussi</span></dd></div>
-        </dl>
-      </section>
-      <section class="cas">
-        <h3>CMD-02 · Proposition incomplète</h3>
-        <dl>
-          <div><dt>Données et action</dt><dd>L’artiste soumet trois variantes, en omettant successivement le prix, le message et la date limite.</dd></div>
-          <div><dt>Résultat attendu</dt><dd>Chaque champ obligatoire manquant est désigné et la demande reste en attente.</dd></div>
-          <div><dt>Résultat observé</dt><dd>HTTP 422 pour chaque variante. Le champ manquant est identifié. Le statut reste DEMANDE, le prix reste vide et aucun avis ni email n’est créé.</dd></div>
-          <div><dt>Verdict</dt><dd><span class="status passed">Réussi</span></dd></div>
-        </dl>
-      </section>
-      <p>Un contrôle SMTP distinct a confirmé la réception d’un message de démonstration dans Mailpit local.</p>
-      <a href="../backend/tests/Commande/SuiviCommandeTest.php">Consulter les six tests PHPUnit de suivi de commande</a>
+      <p>Premier passage, avant le code : 6 tests en échec. Le client ne pouvait pas ouvrir son historique, l’artiste ne pouvait pas proposer de tarif et les notifications étaient inaccessibles. Les résultats ci-dessous correspondent au passage après implémentation.</p>
+      <div class="tableau-tests" role="region" aria-labelledby="suivi" tabindex="0">
+        <table class="recette" aria-labelledby="suivi">
+          <thead>
+            <tr>
+              <th scope="col">Scénario</th>
+              <th scope="col">Données et action</th>
+              <th scope="col">Résultat attendu</th>
+              <th scope="col">Résultat observé</th>
+              <th scope="col">Verdict</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-composants="commande">
+              <th scope="row"><span class="repere">CMD-19</span> <span class="titre-cas">Historique du client</span><small class="type-test">Fonctionnel · Sécurité</small></th>
+              <td>Un client passe deux commandes. Un autre client commande aussi chez le même artiste.</td>
+              <td>Le premier client retrouve ses deux commandes, leur statut et la plus récente en premier.</td>
+              <td>GET 200. Les deux identifiants attendus et les statuts DEMANDE sont présents dans le bon ordre.</td>
+              <td><span class="status passed">Réussi</span></td>
+            </tr>
+            <tr data-composants="commande">
+              <th scope="row"><span class="repere">CMD-19</span> <span class="titre-cas">Commandes reçues par un artiste</span><small class="type-test">Fonctionnel · Sécurité</small></th>
+              <td>Un artiste reçoit une demande et commande lui-même chez un autre artiste. Une troisième commande appartient à deux autres participants.</td>
+              <td>La vue des commandes reçues affiche la demande adressée à l’artiste. La vue des achats affiche sa commande personnelle.</td>
+              <td>Les deux GET renvoient 200. Chaque vue contient uniquement son identifiant attendu.</td>
+              <td><span class="status passed">Réussi</span></td>
+            </tr>
+            <tr data-composants="commande">
+              <th scope="row"><span class="repere">CMD-19</span> <span class="titre-cas">Visiteur</span><small class="type-test">Fonctionnel · Sécurité</small></th>
+              <td>Un visiteur ouvre la liste sans session.</td>
+              <td>La connexion est exigée.</td>
+              <td>Le visiteur doit se connecter pour consulter son historique. Aucune commande ne lui est affichée.</td>
+              <td><span class="status passed">Réussi</span></td>
+            </tr>
+            <tr data-composants="commande notification">
+              <th scope="row"><span class="repere">CMD-02 et CMD-16</span> <span class="titre-cas">Proposer et notifier</span><small class="type-test">Fonctionnel</small></th>
+              <td>L’artiste propose 150,00 €, un message et une échéance. Le client relit la commande. L’artiste répète ensuite le POST.</td>
+              <td>La commande passe en PROPOSITION. Le client reçoit un avis dans l’application et un email. Le second envoi est refusé.</td>
+              <td>Le client retrouve le prix, le message et l’échéance. Le serveur refuse le second envoi car la commande a déjà reçu une proposition. La boîte du client contient l’avis de proposition. Celle de l’artiste conserve l’avis de création. Le transport de recette traite un nouvel email de proposition pour le client avec le prix et la référence de commande.</td>
+              <td><span class="status passed">Réussi</span></td>
+            </tr>
+            <tr data-composants="commande">
+              <th scope="row"><span class="repere">CMD-02</span> <span class="titre-cas">Autre artiste</span><small class="type-test">Fonctionnel · Sécurité</small></th>
+              <td>Un artiste tiers envoie une proposition complète sur une commande adressée à un autre artiste.</td>
+              <td>L’écriture est refusée et la demande conserve son état et ses notifications.</td>
+              <td>L’artiste tiers ne peut pas fixer le tarif d’une commande adressée à un autre artiste. La demande conserve son statut et son prix reste vide. Le client ne reçoit aucun avis et aucun email supplémentaire n’est mis en file.</td>
+              <td><span class="status passed">Réussi</span></td>
+            </tr>
+            <tr data-composants="commande">
+              <th scope="row"><span class="repere">CMD-02</span> <span class="titre-cas">Proposition incomplète</span><small class="type-test">Fonctionnel</small></th>
+              <td>L’artiste soumet trois variantes, en omettant successivement le prix, le message et la date limite.</td>
+              <td>Chaque champ obligatoire manquant est désigné et la demande reste en attente.</td>
+              <td>Le serveur refuse chaque proposition incomplète et précise si le prix, le message ou la date limite manque. Le statut reste DEMANDE, le prix reste vide et aucun avis ni email n’est créé.</td>
+              <td><span class="status passed">Réussi</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p data-composants="commande notification" data-types-note="Fonctionnel">Un contrôle SMTP distinct a confirmé la réception d’un message de démonstration dans Mailpit local.</p>
+      <p><code class="chemin-test">backend/tests/Commande/SuiviCommandeTest.php</code></p>
     </article>
-    <article aria-labelledby="commande">
+    <article aria-labelledby="commande" data-composants="commande">
       <h2 id="commande">Commande · Création et relecture par le client</h2>
-      <section class="cas">
-        <h3>CMD-01 · Créer une demande et la retrouver après rechargement</h3>
-        <dl>
-          <div><dt>Données et action</dt><dd>Un artiste publie une prestation avec deux places. Un autre compte, connecté en tant que client, envoie son identifiant de prestation et la description « Un portrait de mon chien sur fond bleu. ».</dd></div>
-          <div><dt>Résultat attendu</dt><dd>HTTP 201 avec un identifiant de commande. Après relecture par le même client, le GET renvoie HTTP 200, le même identifiant, le statut DEMANDE et la description d’origine.</dd></div>
-          <div><dt>Résultat observé</dt><dd>POST 201, puis GET 200 après relecture. L’identifiant et la description correspondent. Le statut est DEMANDE, la date de demande est renseignée et un seul paiement EN_ATTENTE est associé à cette commande en base.</dd></div>
-          <div><dt>Verdict</dt><dd><span class="status passed">Réussi</span></dd></div>
-        </dl>
-      </section>
-      <section class="cas">
-        <h3>SRV-11 · Refuser une demande sans description</h3>
-        <dl>
-          <div><dt>Données et action</dt><dd>Sur une nouvelle prestation active du même jeu d’essai, le client envoie une demande avec une description vide.</dd></div>
-          <div><dt>Résultat attendu</dt><dd>HTTP 422 avec une erreur sur <code>descriptionDemande</code>. Aucune commande enregistrée pour la prestation.</dd></div>
-          <div><dt>Résultat observé</dt><dd>HTTP 422. La réponse désigne le champ descriptionDemande et le contrôle en base compte zéro commande pour cette prestation.</dd></div>
-          <div><dt>Verdict</dt><dd><span class="status passed">Réussi</span></dd></div>
-        </dl>
-      </section>
-      <section class="cas">
-        <h3>Lecture privée d’une commande</h3>
-        <dl>
-          <div><dt>Données et action</dt><dd>L’artiste destinataire, un autre client et un visiteur ouvrent successivement la même commande.</dd></div>
-          <div><dt>Résultat attendu</dt><dd>Seul l’artiste parmi ces trois lecteurs peut consulter la demande.</dd></div>
-          <div><dt>Résultat observé</dt><dd>L’artiste reçoit HTTP 200 et retrouve la description. Le client tiers reçoit 404 et le visiteur reçoit 401.</dd></div>
-          <div><dt>Verdict</dt><dd><span class="status passed">Réussi</span></dd></div>
-        </dl>
-      </section>
-      <section class="cas">
-        <h3>CMD-15 · Auto-commande</h3>
-        <dl>
-          <div><dt>Données et action</dt><dd>Un artiste connecté envoie une demande valide sur sa propre prestation active et disponible.</dd></div>
-          <div><dt>Résultat attendu</dt><dd>Le serveur refuse la création, conformément à la décision du projet du 3 décembre 2026.</dd></div>
-          <div><dt>Résultat observé</dt><dd>HTTP 422. Aucune commande enregistrée pour cette prestation.</dd></div>
-          <div><dt>Verdict</dt><dd><span class="status passed">Réussi</span></dd></div>
-        </dl>
-      </section>
-      <a href="../backend/tests/Commande/CreationCommandeTest.php">Consulter les tests PHPUnit de commande</a>
+      <div class="tableau-tests" role="region" aria-labelledby="commande" tabindex="0">
+        <table class="recette" aria-labelledby="commande">
+          <thead>
+            <tr>
+              <th scope="col">Scénario</th>
+              <th scope="col">Données et action</th>
+              <th scope="col">Résultat attendu</th>
+              <th scope="col">Résultat observé</th>
+              <th scope="col">Verdict</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-composants="commande">
+              <th scope="row"><span class="repere">CMD-01</span> <span class="titre-cas">Créer une demande et la retrouver après rechargement</span><small class="type-test">Fonctionnel</small></th>
+              <td>Un artiste publie une prestation avec deux places. Un autre compte, connecté en tant que client, envoie son identifiant de prestation et la description « Un portrait de mon chien sur fond bleu. ».</td>
+              <td>HTTP 201 avec un identifiant de commande. Après relecture par le même client, le GET renvoie HTTP 200, le même identifiant, le statut DEMANDE et la description d’origine.</td>
+              <td>POST 201, puis GET 200 après relecture. L’identifiant et la description correspondent. Le statut est DEMANDE, la date de demande est renseignée et un seul paiement EN_ATTENTE est associé à cette commande en base.</td>
+              <td><span class="status passed">Réussi</span></td>
+            </tr>
+            <tr data-composants="prestation commande">
+              <th scope="row"><span class="repere">SRV-11</span> <span class="titre-cas">Refuser une demande sans description</span><small class="type-test">Fonctionnel</small></th>
+              <td>Sur une nouvelle prestation active du même jeu d’essai, le client envoie une demande avec une description vide.</td>
+              <td>La demande doit être refusée si la description est vide. Aucune commande enregistrée pour la prestation.</td>
+              <td>Le serveur signale que la description de la demande est obligatoire. Aucune commande n’est enregistrée pour cette prestation.</td>
+              <td><span class="status passed">Réussi</span></td>
+            </tr>
+            <tr id="lecture-privee-commande">
+              <th scope="row"><span class="titre-cas">Lecture privée d’une commande</span><small class="type-test">Fonctionnel · Sécurité</small></th>
+              <td>L’artiste destinataire, un autre client et un visiteur ouvrent successivement la même commande.</td>
+              <td>Seul l’artiste parmi ces trois lecteurs peut consulter la demande.</td>
+              <td>L’artiste destinataire peut lire la description. Un autre client connecté ne peut pas consulter cette commande. Le visiteur doit se connecter.</td>
+              <td><span class="status passed">Réussi</span></td>
+            </tr>
+            <tr data-composants="commande prestation">
+              <th scope="row"><span class="repere">CMD-15</span> <span class="titre-cas">Auto-commande</span><small class="type-test">Fonctionnel · Sécurité</small></th>
+              <td>Un artiste connecté envoie une demande valide sur sa propre prestation active et disponible.</td>
+              <td>Le serveur refuse la création, conformément à la décision du projet du 3 décembre 2026.</td>
+              <td>L’artiste ne peut pas commander sa propre prestation. Aucune commande n’a été enregistrée.</td>
+              <td><span class="status passed">Réussi</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p><code class="chemin-test">backend/tests/Commande/CreationCommandeTest.php</code></p>
     </article>
-    <article aria-labelledby="creation">
+    <article aria-labelledby="creation" data-composants="prestation">
       <h2 id="creation">Création et lecture publique</h2>
-      <section class="cas">
-        <h3>SRV-01 et SRV-04 · API · Publier une fiche avec son formulaire</h3>
-        <dl>
-          <div><dt>Données et action</dt><dd>Un artiste crée un portrait à 100 € avec trois champs « Droits ». Un visiteur consulte ensuite la fiche par son identifiant.</dd></div>
-          <div><dt>Résultat attendu</dt><dd>La fiche créée est accessible publiquement. Son formulaire restitue les choix, leur caractère obligatoire ou facultatif et leurs suppléments.</dd></div>
-          <div><dt>Résultat observé</dt><dd>POST 201, puis GET public 200. Le titre, la description, les conditions et le prix correspondent à la fiche envoyée. Usage personnel (+0 €) est obligatoire. Impression (+20 €) et Diffusion commerciale (+50 €) sont facultatifs. Les trois codes et libellés correspondent.</dd></div>
-          <div><dt>Verdict</dt><dd><span class="status passed">Réussi</span></dd></div>
-        </dl>
-      </section>
-      <section class="cas">
-        <h3>SRV-02 · Créer une fiche active sans description</h3>
-        <dl>
-          <div><dt>Données et action</dt><dd>L’artiste envoie une fiche active avec un titre et des conditions. Il omet la description.</dd></div>
-          <div><dt>Résultat attendu</dt><dd>La création est refusée, la description est signalée comme manquante et aucune fiche n’est enregistrée.</dd></div>
-          <div><dt>Résultat observé</dt><dd>HTTP 422. La réponse désigne le champ description. La base contient 0 prestation portant le titre envoyé.</dd></div>
-          <div><dt>Verdict</dt><dd><span class="status passed">Réussi</span></dd></div>
-        </dl>
-      </section>
-      <section class="cas">
-        <h3>SRV-02 · Créer une fiche active sans conditions</h3>
-        <dl>
-          <div><dt>Données et action</dt><dd>L’artiste envoie une fiche active avec un titre et une description. Il omet les conditions.</dd></div>
-          <div><dt>Résultat attendu</dt><dd>La création est refusée, les conditions sont signalées comme manquantes et aucune fiche n’est enregistrée.</dd></div>
-          <div><dt>Résultat observé</dt><dd>HTTP 422. La réponse désigne le champ conditions. La base contient 0 prestation portant le titre envoyé.</dd></div>
-          <div><dt>Verdict</dt><dd><span class="status passed">Réussi</span></dd></div>
-        </dl>
-      </section>
-      <section class="cas">
-        <h3>SRV-03 · Créer une prestation avec un compte client</h3>
-        <dl>
-          <div><dt>Données et action</dt><dd>Un client connecté envoie une fiche valide à POST /api/prestations.</dd></div>
-          <div><dt>Résultat attendu</dt><dd>La création est réservée aux artistes. Un client doit recevoir un refus 403 et aucune fiche ne doit être créée.</dd></div>
-          <div><dt>Résultat observé</dt><dd>HTTP 403. La base contient 0 prestation portant le titre envoyé.</dd></div>
-          <div><dt>Verdict</dt><dd><span class="status passed">Réussi</span></dd></div>
-        </dl>
-      </section>
+      <div class="tableau-tests" role="region" aria-labelledby="creation" tabindex="0">
+        <table class="recette" aria-labelledby="creation">
+          <thead>
+            <tr>
+              <th scope="col">Scénario</th>
+              <th scope="col">Données et action</th>
+              <th scope="col">Résultat attendu</th>
+              <th scope="col">Résultat observé</th>
+              <th scope="col">Verdict</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-composants="prestation">
+              <th scope="row"><span class="repere">SRV-01 et SRV-04 · API</span> <span class="titre-cas">Publier une fiche avec son formulaire</span><small class="type-test">Fonctionnel</small></th>
+              <td>Un artiste crée un portrait à 100 € avec trois champs « Droits ». Un visiteur consulte ensuite la fiche par son identifiant.</td>
+              <td>La fiche créée est accessible publiquement. Son formulaire restitue les choix, leur caractère obligatoire ou facultatif et leurs suppléments.</td>
+              <td>POST 201, puis GET public 200. Le titre, la description, les conditions et le prix correspondent à la fiche envoyée. Usage personnel (+0 €) est obligatoire. Impression (+20 €) et Diffusion commerciale (+50 €) sont facultatifs. Les trois codes et libellés correspondent.</td>
+              <td><span class="status passed">Réussi</span></td>
+            </tr>
+            <tr data-composants="prestation">
+              <th scope="row"><span class="repere">SRV-02</span> <span class="titre-cas">Créer une fiche active sans description</span><small class="type-test">Fonctionnel</small></th>
+              <td>L’artiste envoie une fiche active avec un titre et des conditions. Il omet la description.</td>
+              <td>La création est refusée, la description est signalée comme manquante et aucune fiche n’est enregistrée.</td>
+              <td>Le serveur indique que la description manque. Aucune fiche portant le titre envoyé n’est enregistrée.</td>
+              <td><span class="status passed">Réussi</span></td>
+            </tr>
+            <tr data-composants="prestation">
+              <th scope="row"><span class="repere">SRV-02</span> <span class="titre-cas">Créer une fiche active sans conditions</span><small class="type-test">Fonctionnel</small></th>
+              <td>L’artiste envoie une fiche active avec un titre et une description. Il omet les conditions.</td>
+              <td>La création est refusée, les conditions sont signalées comme manquantes et aucune fiche n’est enregistrée.</td>
+              <td>Le serveur indique que les conditions manquent. Aucune fiche portant le titre envoyé n’est enregistrée.</td>
+              <td><span class="status passed">Réussi</span></td>
+            </tr>
+            <tr id="srv-03" data-composants="prestation">
+              <th scope="row"><span class="repere">SRV-03</span> <span class="titre-cas">Créer une prestation avec un compte client</span><small class="type-test">Fonctionnel · Sécurité</small></th>
+              <td>Un client connecté envoie une fiche valide à POST /api/prestations.</td>
+              <td>La création est réservée aux artistes. La tentative du client doit être refusée avant l’enregistrement de la fiche.</td>
+              <td>Le compte client ne peut pas publier de prestation. Aucune fiche portant le titre envoyé n’est enregistrée.</td>
+              <td><span class="status passed">Réussi</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
       <p>Pour SRV-01 et SRV-04, l’affichage sur le profil et dans le formulaire client reste à vérifier côté interface.</p>
-      <a href="../backend/tests/Prestation/CreationPrestationTest.php">Consulter les tests PHPUnit de cette section</a>
+      <p><code class="chemin-test">backend/tests/Prestation/CreationPrestationTest.php</code></p>
     </article>
-    <article aria-labelledby="reponses">
+    <article aria-labelledby="reponses" data-composants="prestation">
       <h2 id="reponses">Validation des réponses au formulaire</h2>
-      <section class="cas">
-        <h3>SRV-05 · Omettre une réponse obligatoire</h3>
-        <dl>
-          <div><dt>Données et action</dt><dd>La question « Droits » est obligatoire. Le client ne transmet aucune réponse.</dd></div>
-          <div><dt>Résultat attendu</dt><dd>La validation refuse le formulaire et indique la question à compléter.</dd></div>
-          <div><dt>Résultat observé</dt><dd>La validation a levé une exception dont le message mentionne « Droits ».</dd></div>
-          <div><dt>Verdict</dt><dd><span class="status passed">Réussi</span></dd></div>
-        </dl>
-      </section>
-      <section class="cas">
-        <h3>SRV-06 · Sélectionner un droit autorisé</h3>
-        <dl>
-          <div><dt>Données et action</dt><dd>Pour la question obligatoire « Droits », le client sélectionne « Usage personnel ».</dd></div>
-          <div><dt>Résultat attendu</dt><dd>La réponse à choix unique est acceptée.</dd></div>
-          <div><dt>Résultat observé</dt><dd>La validation a accepté la valeur personnel sans lever d’exception.</dd></div>
-          <div><dt>Verdict</dt><dd><span class="status passed">Réussi</span></dd></div>
-        </dl>
-      </section>
-      <section class="cas">
-        <h3>SRV-07 · Omettre une réponse facultative</h3>
-        <dl>
-          <div><dt>Données et action</dt><dd>La question « Droits » est facultative. Le client ne transmet aucune réponse.</dd></div>
-          <div><dt>Résultat attendu</dt><dd>La validation accepte le formulaire incomplet pour cette question.</dd></div>
-          <div><dt>Résultat observé</dt><dd>La validation s’est terminée sans exception avec une liste de réponses vide.</dd></div>
-          <div><dt>Verdict</dt><dd><span class="status passed">Réussi</span></dd></div>
-        </dl>
-      </section>
-      <section class="cas">
-        <h3>SRV-08 · Envoyer deux réponses à un choix unique</h3>
-        <dl>
-          <div><dt>Données et action</dt><dd>Le client transmet ensemble les choix personnel et commercial pour la question « Droits ».</dd></div>
-          <div><dt>Résultat attendu</dt><dd>La validation refuse la sélection multiple et désigne la question concernée.</dd></div>
-          <div><dt>Résultat observé</dt><dd>La validation a levé une exception dont le message mentionne « Droits ».</dd></div>
-          <div><dt>Verdict</dt><dd><span class="status passed">Réussi</span></dd></div>
-        </dl>
-      </section>
-      <a href="../backend/tests/Prestation/ReponsesFormulaireTest.php">Consulter les tests PHPUnit de cette section</a>
+      <div class="tableau-tests" role="region" aria-labelledby="reponses" tabindex="0">
+        <table class="recette" aria-labelledby="reponses">
+          <thead>
+            <tr>
+              <th scope="col">Scénario</th>
+              <th scope="col">Données et action</th>
+              <th scope="col">Résultat attendu</th>
+              <th scope="col">Résultat observé</th>
+              <th scope="col">Verdict</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-composants="prestation">
+              <th scope="row"><span class="repere">SRV-05</span> <span class="titre-cas">Omettre une réponse obligatoire</span><small class="type-test">Fonctionnel</small></th>
+              <td>La question « Droits » est obligatoire. Le client ne transmet aucune réponse.</td>
+              <td>La validation refuse le formulaire et indique la question à compléter.</td>
+              <td>La validation a levé une exception dont le message mentionne « Droits ».</td>
+              <td><span class="status passed">Réussi</span></td>
+            </tr>
+            <tr data-composants="prestation">
+              <th scope="row"><span class="repere">SRV-06</span> <span class="titre-cas">Sélectionner un droit autorisé</span><small class="type-test">Fonctionnel</small></th>
+              <td>Pour la question obligatoire « Droits », le client sélectionne « Usage personnel ».</td>
+              <td>La réponse à choix unique est acceptée.</td>
+              <td>La validation a accepté la valeur personnel sans lever d’exception.</td>
+              <td><span class="status passed">Réussi</span></td>
+            </tr>
+            <tr data-composants="prestation">
+              <th scope="row"><span class="repere">SRV-07</span> <span class="titre-cas">Omettre une réponse facultative</span><small class="type-test">Fonctionnel</small></th>
+              <td>La question « Droits » est facultative. Le client ne transmet aucune réponse.</td>
+              <td>La validation accepte le formulaire incomplet pour cette question.</td>
+              <td>La validation s’est terminée sans exception avec une liste de réponses vide.</td>
+              <td><span class="status passed">Réussi</span></td>
+            </tr>
+            <tr data-composants="prestation">
+              <th scope="row"><span class="repere">SRV-08</span> <span class="titre-cas">Envoyer deux réponses à un choix unique</span><small class="type-test">Fonctionnel</small></th>
+              <td>Le client transmet ensemble les choix personnel et commercial pour la question « Droits ».</td>
+              <td>La validation refuse la sélection multiple et désigne la question concernée.</td>
+              <td>La validation a levé une exception dont le message mentionne « Droits ».</td>
+              <td><span class="status passed">Réussi</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p><code class="chemin-test">backend/tests/Prestation/ReponsesFormulaireTest.php</code></p>
     </article>
-    <article aria-labelledby="modification">
+    <article aria-labelledby="modification" data-composants="prestation">
       <h2 id="modification">Modification et visibilité de la prestation</h2>
-      <section class="cas">
-        <h3>PATCH · Propriétaire · Modifier uniquement le prix</h3>
-        <dl>
-          <div><dt>Données et action</dt><dd>Le propriétaire d’une fiche à 100 € envoie un PATCH avec un prix de 125 €. Un visiteur relit la fiche.</dd></div>
-          <div><dt>Résultat attendu</dt><dd>Le nouveau prix est enregistré. Le titre, la description et les conditions conservent leurs valeurs.</dd></div>
-          <div><dt>Résultat observé</dt><dd>PATCH 200, puis GET 200. Le prix relu est de 125 €. Le titre, la description et les conditions correspondent aux valeurs initiales.</dd></div>
-          <div><dt>Verdict</dt><dd><span class="status passed">Réussi</span></dd></div>
-        </dl>
-      </section>
-      <section class="cas">
-        <h3>PATCH · Autre artiste · Tenter de modifier la fiche d’un autre artiste</h3>
-        <dl>
-          <div><dt>Données et action</dt><dd>Un second artiste connecté essaie de ramener à 1 € le prix d’une fiche à 100 €.</dd></div>
-          <div><dt>Résultat attendu</dt><dd>Le PATCH renvoie 404 et le prix initial reste en vigueur.</dd></div>
-          <div><dt>Résultat observé</dt><dd>PATCH 404. Le GET public a ensuite renvoyé 200 avec un prix de 100 €.</dd></div>
-          <div><dt>Verdict</dt><dd><span class="status passed">Réussi</span></dd></div>
-        </dl>
-      </section>
-      <section class="cas">
-        <h3>PATCH · Publication · Dépublier puis republier la même fiche</h3>
-        <dl>
-          <div><dt>Données et action</dt><dd>Le propriétaire envoie estActif à false, puis à true. Un visiteur consulte la même URL après chaque changement.</dd></div>
-          <div><dt>Résultat attendu</dt><dd>La fiche disparaît de la consultation publique après dépublication et redevient accessible après republication.</dd></div>
-          <div><dt>Résultat observé</dt><dd>Les deux PATCH ont renvoyé 200. Le GET public a renvoyé 404 après dépublication, puis 200 avec le titre initial après republication.</dd></div>
-          <div><dt>Verdict</dt><dd><span class="status passed">Réussi</span></dd></div>
-        </dl>
-      </section>
-      <a href="../backend/tests/Prestation/ModificationPrestationTest.php">Consulter les tests PHPUnit de cette section</a>
+      <div class="tableau-tests" role="region" aria-labelledby="modification" tabindex="0">
+        <table class="recette" aria-labelledby="modification">
+          <thead>
+            <tr>
+              <th scope="col">Scénario</th>
+              <th scope="col">Données et action</th>
+              <th scope="col">Résultat attendu</th>
+              <th scope="col">Résultat observé</th>
+              <th scope="col">Verdict</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row"><span class="repere">PATCH · Propriétaire</span> <span class="titre-cas">Modifier uniquement le prix</span><small class="type-test">Fonctionnel</small></th>
+              <td>Le propriétaire d’une fiche à 100 € envoie un PATCH avec un prix de 125 €. Un visiteur relit la fiche.</td>
+              <td>Le nouveau prix est enregistré. Le titre, la description et les conditions conservent leurs valeurs.</td>
+              <td>PATCH 200, puis GET 200. Le prix relu est de 125 €. Le titre, la description et les conditions correspondent aux valeurs initiales.</td>
+              <td><span class="status passed">Réussi</span></td>
+            </tr>
+            <tr>
+              <th scope="row"><span class="repere">PATCH · Autre artiste</span> <span class="titre-cas">Tenter de modifier la fiche d’un autre artiste</span><small class="type-test">Fonctionnel · Sécurité</small></th>
+              <td>Un second artiste connecté essaie de ramener à 1 € le prix d’une fiche à 100 €.</td>
+              <td>Seul le propriétaire doit pouvoir modifier le prix de sa fiche.</td>
+              <td>Le second artiste ne peut pas modifier la fiche. Après sa tentative, le prix public est toujours de 100 €.</td>
+              <td><span class="status passed">Réussi</span></td>
+            </tr>
+            <tr>
+              <th scope="row"><span class="repere">PATCH · Publication</span> <span class="titre-cas">Dépublier puis republier la même fiche</span><small class="type-test">Fonctionnel · Sécurité</small></th>
+              <td>Le propriétaire envoie estActif à false, puis à true. Un visiteur consulte la même URL après chaque changement.</td>
+              <td>La fiche disparaît de la consultation publique après dépublication et redevient accessible après republication.</td>
+              <td>Après dépublication, le visiteur ne peut plus ouvrir la fiche. Après republication, il la retrouve à la même adresse avec son titre initial.</td>
+              <td><span class="status passed">Réussi</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p><code class="chemin-test">backend/tests/Prestation/ModificationPrestationTest.php</code></p>
     </article>
-    <footer>Recette backend sur la révision <code>cde9d79</code> avec l’implémentation locale du cycle de commande.</footer>
+    <article aria-labelledby="recette-unitaires" data-composants="compte acces concurrence">
+      <h2 id="recette-unitaires">Tests unitaires des rôles, des demandes et des conflits en base</h2>
+      <div class="tableau-tests" role="region" aria-labelledby="recette-unitaires" tabindex="0">
+        <table class="recette" aria-labelledby="recette-unitaires">
+          <thead>
+            <tr>
+              <th scope="col">Scénario</th>
+              <th scope="col">Données et action</th>
+              <th scope="col">Résultat attendu</th>
+              <th scope="col">Résultat observé</th>
+              <th scope="col">Verdict</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-composants="compte">
+              <th scope="row"><span class="repere">UNIT-01</span> <span class="titre-cas">Un utilisateur a toujours le rôle ROLE_USER, sans doublon</span><small class="type-test">Unitaire</small></th>
+              <td>On lit les rôles d’un client puis ceux d’un artiste qui possède déjà le rôle utilisateur.</td>
+              <td>Chaque compte doit avoir les droits utilisateur une seule fois.</td>
+              <td>Le client a ROLE_USER. L’artiste a ROLE_ARTISTE et une seule occurrence de ROLE_USER.<code class="chemin-test">backend/tests/Unitaire/RolesEtDemandesTest.php:28</code></td>
+              <td><span class="status passed">Réussi</span></td>
+            </tr>
+            <tr id="unit-02" data-composants="compte">
+              <th scope="row"><span class="repere">UNIT-02</span> <span class="titre-cas">Un compte ne peut pas être créé avec un mot de passe en clair</span><small class="type-test">Unitaire · Sécurité</small></th>
+              <td>On crée un utilisateur en passant un mot de passe en clair au constructeur.</td>
+              <td>Le constructeur doit refuser cette valeur.</td>
+              <td>La création déclenche l’exception prévue pour une valeur invalide.<code class="chemin-test">backend/tests/Unitaire/RolesEtDemandesTest.php:37</code></td>
+              <td><span class="status passed">Réussi</span></td>
+            </tr>
+            <tr data-composants="compte">
+              <th scope="row"><span class="repere">UNIT-03</span> <span class="titre-cas">Ajouter un rôle ne stocke ni ROLE_USER ni doublon</span><small class="type-test">Unitaire</small></th>
+              <td>On attribue deux fois le rôle artiste au même compte.</td>
+              <td>Seuls les rôles explicitement attribués doivent être stockés, une seule fois chacun.</td>
+              <td>La liste stockée contient uniquement ROLE_ARTISTE.<code class="chemin-test">backend/tests/Unitaire/RolesEtDemandesTest.php:44</code></td>
+              <td><span class="status passed">Réussi</span></td>
+            </tr>
+            <tr id="unit-04" data-composants="acces">
+              <th scope="row"><span class="repere">UNIT-04</span> <span class="titre-cas">Une demande traitée enregistre la décision et ne peut plus changer</span><small class="type-test">Unitaire</small></th>
+              <td>On refuse une demande puis on tente de l’accepter.</td>
+              <td>La première décision doit être datée et définitive.</td>
+              <td>Le statut refusé, le motif et la date sont renseignés. La seconde décision est rejetée.<code class="chemin-test">backend/tests/Unitaire/RolesEtDemandesTest.php:57</code></td>
+              <td><span class="status passed">Réussi</span></td>
+            </tr>
+            <tr data-composants="concurrence">
+              <th scope="row"><span class="repere">UNIT-05</span> <span class="titre-cas">Doublon en base et confidentialité du message</span><small class="type-test">Unitaire · Sécurité</small></th>
+              <td>On simule une valeur déjà utilisée dans une colonne unique.</td>
+              <td>Le message doit expliquer le doublon et préserver la confidentialité des détails techniques.</td>
+              <td>Le message indique « déjà pris » et masque le nom de l’index.<code class="chemin-test">backend/tests/Unitaire/ConflitBaseDeDonneesListenerTest.php:41</code></td>
+              <td><span class="status passed">Réussi</span></td>
+            </tr>
+            <tr data-composants="concurrence">
+              <th scope="row"><span class="repere">UNIT-06</span> <span class="titre-cas">Modification bloquée par un verrou</span><small class="type-test">Unitaire</small></th>
+              <td>On simule une modification qui attend trop longtemps le verrou de la base.</td>
+              <td>L’utilisateur doit comprendre pourquoi la modification ne peut pas aboutir.</td>
+              <td>Le message indique que la donnée est « en cours de modification ».<code class="chemin-test">backend/tests/Unitaire/ConflitBaseDeDonneesListenerTest.php:51</code></td>
+              <td><span class="status passed">Réussi</span></td>
+            </tr>
+            <tr data-composants="concurrence">
+              <th scope="row"><span class="repere">UNIT-07</span> <span class="titre-cas">Les autres erreurs ne sont pas modifiées</span><small class="type-test">Unitaire</small></th>
+              <td>On transmet une erreur de champ obligatoire puis une exception PHP au gestionnaire des conflits.</td>
+              <td>Les erreurs étrangères à un conflit doivent garder leur cause initiale.</td>
+              <td>Dans les deux cas, le gestionnaire restitue l’exception d’origine.<code class="chemin-test">backend/tests/Unitaire/ConflitBaseDeDonneesListenerTest.php:59</code></td>
+              <td><span class="status passed">Réussi</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </article>
+    <article aria-labelledby="recette-inscription" data-composants="compte">
+      <h2 id="recette-inscription">Inscription et connexion</h2>
+      <div class="tableau-tests" role="region" aria-labelledby="recette-inscription" tabindex="0">
+        <table class="recette" aria-labelledby="recette-inscription">
+          <thead>
+            <tr>
+              <th scope="col">Scénario</th>
+              <th scope="col">Données et action</th>
+              <th scope="col">Résultat attendu</th>
+              <th scope="col">Résultat observé</th>
+              <th scope="col">Verdict</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-composants="compte">
+              <th scope="row"><span class="repere">AUTH-01</span> <span class="titre-cas">Une inscription valide crée un compte avec un mot de passe haché</span><small class="type-test">Fonctionnel · Sécurité</small></th>
+              <td>Un visiteur s’inscrit avec des données valides.</td>
+              <td>Le compte doit recevoir le rôle utilisateur. Le mot de passe doit être haché et rester privé.</td>
+              <td>Le rôle est correct. Le hachage enregistré permet de vérifier le mot de passe et la réponse ne contient aucun champ de mot de passe.<code class="chemin-test">backend/tests/Authentification/InscriptionConnexionTest.php:16</code></td>
+              <td><span class="status passed">Réussi</span></td>
+            </tr>
+            <tr id="auth-02" data-composants="compte">
+              <th scope="row"><span class="repere">AUTH-02</span> <span class="titre-cas">On ne peut pas choisir son rôle à l&#x27;inscription</span><small class="type-test">Fonctionnel · Sécurité</small></th>
+              <td>Un visiteur demande le rôle administrateur dans son formulaire d’inscription.</td>
+              <td>L’inscription doit créer un compte avec les droits ordinaires.</td>
+              <td>Le compte créé reçoit uniquement ROLE_USER.<code class="chemin-test">backend/tests/Authentification/InscriptionConnexionTest.php:37</code></td>
+              <td><span class="status passed">Réussi</span></td>
+            </tr>
+            <tr data-composants="compte">
+              <th scope="row"><span class="repere">AUTH-03</span> <span class="titre-cas">Des données invalides sont refusées champ par champ</span><small class="type-test">Fonctionnel</small></th>
+              <td>Un visiteur saisit un email invalide, un mot de passe trop court et un identifiant avec une espace.</td>
+              <td>Chaque champ à corriger doit être signalé.</td>
+              <td>La réponse désigne les trois champs concernés.<code class="chemin-test">backend/tests/Authentification/InscriptionConnexionTest.php:52</code></td>
+              <td><span class="status passed">Réussi</span></td>
+            </tr>
+            <tr data-composants="compte">
+              <th scope="row"><span class="repere">AUTH-04</span> <span class="titre-cas">Un mot de passe assez long mais faible est refusé</span><small class="type-test">Fonctionnel · Sécurité</small></th>
+              <td>Un visiteur choisit un mot de passe prévisible de 13 caractères.</td>
+              <td>Le serveur doit aussi vérifier la robustesse du mot de passe.</td>
+              <td>Seul le mot de passe est signalé, avec le message « trop faible ».<code class="chemin-test">backend/tests/Authentification/InscriptionConnexionTest.php:64</code></td>
+              <td><span class="status passed">Réussi</span></td>
+            </tr>
+            <tr data-composants="compte">
+              <th scope="row"><span class="repere">AUTH-05</span> <span class="titre-cas">Un email ou un identifiant déjà utilisé est refusé</span><small class="type-test">Fonctionnel</small></th>
+              <td>Un visiteur réutilise l’email et l’identifiant d’un compte existant.</td>
+              <td>Les deux valeurs doivent être uniques.</td>
+              <td>L’inscription est refusée et la réponse signale l’email et l’identifiant.<code class="chemin-test">backend/tests/Authentification/InscriptionConnexionTest.php:79</code></td>
+              <td><span class="status passed">Réussi</span></td>
+            </tr>
+            <tr data-composants="compte">
+              <th scope="row"><span class="repere">AUTH-06</span> <span class="titre-cas">La connexion renvoie un jeton qui donne accès au profil</span><small class="type-test">Fonctionnel · Sécurité</small></th>
+              <td>Un utilisateur se connecte puis consulte son profil avec le jeton reçu.</td>
+              <td>Le jeton doit donner accès à son propre profil.</td>
+              <td>Le profil renvoyé contient l’email du compte connecté.<code class="chemin-test">backend/tests/Authentification/InscriptionConnexionTest.php:92</code></td>
+              <td><span class="status passed">Réussi</span></td>
+            </tr>
+            <tr data-composants="compte">
+              <th scope="row"><span class="repere">AUTH-07</span> <span class="titre-cas">Un mauvais mot de passe et un email inconnu donnent le même message</span><small class="type-test">Fonctionnel · Sécurité</small></th>
+              <td>On essaie un mauvais mot de passe sur un compte existant, puis un email inconnu.</td>
+              <td>Le message de refus doit préserver la confidentialité des adresses inscrites.</td>
+              <td>Les deux tentatives échouent avec le même message.<code class="chemin-test">backend/tests/Authentification/InscriptionConnexionTest.php:102</code></td>
+              <td><span class="status passed">Réussi</span></td>
+            </tr>
+            <tr data-composants="compte">
+              <th scope="row"><span class="repere">AUTH-08</span> <span class="titre-cas">La connexion est bloquée après cinq échecs, même avec le bon mot de passe</span><small class="type-test">Fonctionnel · Sécurité</small></th>
+              <td>Après cinq mots de passe incorrects, l’utilisateur soumet le bon.</td>
+              <td>La limitation des tentatives doit empêcher cette connexion.</td>
+              <td>Aucun jeton n’est délivré. Le message signale le nombre de tentatives.<code class="chemin-test">backend/tests/Authentification/InscriptionConnexionTest.php:116</code></td>
+              <td><span class="status passed">Réussi</span></td>
+            </tr>
+            <tr data-composants="compte">
+              <th scope="row"><span class="repere">AUTH-09</span> <span class="titre-cas">Les routes privées refusent une requête sans jeton ou avec un jeton falsifié</span><small class="type-test">Fonctionnel · Sécurité</small></th>
+              <td>On demande son profil privé sans jeton, puis avec un jeton dont la signature a été modifiée.</td>
+              <td>Un jeton valide est obligatoire pour consulter ce profil.</td>
+              <td>Le serveur refuse les deux consultations.<code class="chemin-test">backend/tests/Authentification/InscriptionConnexionTest.php:132</code></td>
+              <td><span class="status passed">Réussi</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </article>
+    <article aria-labelledby="recette-sanctions" data-composants="compte">
+      <h2 id="recette-sanctions">Comptes sanctionnés</h2>
+      <div class="tableau-tests" role="region" aria-labelledby="recette-sanctions" tabindex="0">
+        <table class="recette" aria-labelledby="recette-sanctions">
+          <thead>
+            <tr>
+              <th scope="col">Scénario</th>
+              <th scope="col">Données et action</th>
+              <th scope="col">Résultat attendu</th>
+              <th scope="col">Résultat observé</th>
+              <th scope="col">Verdict</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-composants="compte">
+              <th scope="row"><span class="repere">SANC-01</span> <span class="titre-cas">Un compte banni ne peut pas se connecter et voit le motif</span><small class="type-test">Fonctionnel · Sécurité</small></th>
+              <td>Un compte banni tente de se connecter avec son mot de passe.</td>
+              <td>Le bannissement doit bloquer la connexion et en expliquer la raison.</td>
+              <td>Aucun jeton n’est délivré. Le message indique le bannissement et son motif.<code class="chemin-test">backend/tests/Authentification/SanctionTest.php:15</code></td>
+              <td><span class="status passed">Réussi</span></td>
+            </tr>
+            <tr data-composants="compte">
+              <th scope="row"><span class="repere">SANC-02</span> <span class="titre-cas">Un jeton obtenu avant une suspension devient inutilisable</span><small class="type-test">Fonctionnel · Sécurité</small></th>
+              <td>Un utilisateur ouvre son profil, puis réutilise le même jeton après sa suspension.</td>
+              <td>La suspension doit prendre effet sur une session déjà ouverte.</td>
+              <td>La première lecture aboutit. La deuxième est refusée et le message signale la suspension.<code class="chemin-test">backend/tests/Authentification/SanctionTest.php:28</code></td>
+              <td><span class="status passed">Réussi</span></td>
+            </tr>
+            <tr data-composants="compte">
+              <th scope="row"><span class="repere">SANC-03</span> <span class="titre-cas">La fin de suspension est affichée à l&#x27;heure de La Réunion</span><small class="type-test">Fonctionnel</small></th>
+              <td>Un compte suspendu jusqu’au 15 janvier 2030 à 06 h UTC tente de se connecter.</td>
+              <td>La fin de suspension doit être annoncée à l’heure de La Réunion.</td>
+              <td>Le message indique le 15 janvier 2030 à 10 h.<code class="chemin-test">backend/tests/Authentification/SanctionTest.php:42</code></td>
+              <td><span class="status passed">Réussi</span></td>
+            </tr>
+            <tr data-composants="compte">
+              <th scope="row"><span class="repere">SANC-04</span> <span class="titre-cas">Un avertissement ou une suspension terminée ne bloquent pas</span><small class="type-test">Fonctionnel · Sécurité</small></th>
+              <td>Un compte cumule un avertissement, une suspension expirée et une suspension des demandes d’accès artiste.</td>
+              <td>Ces mesures doivent permettre la connexion au compte.</td>
+              <td>La connexion aboutit.<code class="chemin-test">backend/tests/Authentification/SanctionTest.php:54</code></td>
+              <td><span class="status passed">Réussi</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </article>
+    <article aria-labelledby="recette-compte" data-composants="compte">
+      <h2 id="recette-compte">Gestion du compte et RGPD</h2>
+      <div class="tableau-tests" role="region" aria-labelledby="recette-compte" tabindex="0">
+        <table class="recette" aria-labelledby="recette-compte">
+          <thead>
+            <tr>
+              <th scope="col">Scénario</th>
+              <th scope="col">Données et action</th>
+              <th scope="col">Résultat attendu</th>
+              <th scope="col">Résultat observé</th>
+              <th scope="col">Verdict</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-composants="compte">
+              <th scope="row"><span class="repere">CPT-01</span> <span class="titre-cas">Changer son mot de passe exige l&#x27;ancien et un nouveau robuste, et coupe les autres sessions</span><small class="type-test">Fonctionnel · Sécurité</small></th>
+              <td>L’utilisateur essaie un mot de passe actuel erroné, un nouveau trop faible, puis un mot de passe identique. Il soumet ensuite un changement valide avec deux sessions ouvertes.</td>
+              <td>Le changement doit vérifier les mots de passe et révoquer les sessions précédentes.</td>
+              <td>Les saisies invalides sont signalées. Après le changement, les deux anciens jetons et l’ancien mot de passe sont refusés. Le nouveau jeton et le nouveau mot de passe fonctionnent.<code class="chemin-test">backend/tests/Authentification/GestionCompteTest.php:19</code></td>
+              <td><span class="status passed">Réussi</span></td>
+            </tr>
+            <tr data-composants="compte">
+              <th scope="row"><span class="repere">CPT-02</span> <span class="titre-cas">Sans jeton, on ne peut ni changer le mot de passe ni supprimer un compte</span><small class="type-test">Fonctionnel · Sécurité</small></th>
+              <td>Un visiteur demande un changement de mot de passe puis une suppression de compte sans jeton.</td>
+              <td>Les deux opérations doivent exiger une session authentifiée.</td>
+              <td>Le serveur refuse les deux demandes.<code class="chemin-test">backend/tests/Authentification/GestionCompteTest.php:66</code></td>
+              <td><span class="status passed">Réussi</span></td>
+            </tr>
+            <tr data-composants="compte">
+              <th scope="row"><span class="repere">CPT-03</span> <span class="titre-cas">Les essais de mot de passe sont limités à cinq par 15 minutes</span><small class="type-test">Fonctionnel · Sécurité</small></th>
+              <td>Sur un même compte, cinq confirmations de suppression échouent. Un sixième essai utilise le bon mot de passe sur la route de changement.</td>
+              <td>La limite de cinq essais en quinze minutes doit s’appliquer aux deux actions pour ce compte.</td>
+              <td>Le sixième essai est bloqué avec un délai de reprise. Le mot de passe reste valide et un autre compte peut encore effectuer un essai.<code class="chemin-test">backend/tests/Authentification/GestionCompteTest.php:78</code></td>
+              <td><span class="status passed">Réussi</span></td>
+            </tr>
+            <tr data-composants="compte">
+              <th scope="row"><span class="repere">CPT-04</span> <span class="titre-cas">La suppression du compte exige le mot de passe</span><small class="type-test">Fonctionnel · Sécurité</small></th>
+              <td>L’utilisateur connecté demande la suppression avec un mauvais mot de passe.</td>
+              <td>La suppression doit exiger le mot de passe du compte.</td>
+              <td>Le champ à corriger est signalé. L’email relu en base est intact.<code class="chemin-test">backend/tests/Authentification/GestionCompteTest.php:103</code></td>
+              <td><span class="status passed">Réussi</span></td>
+            </tr>
+            <tr data-composants="compte">
+              <th scope="row"><span class="repere">CPT-05</span> <span class="titre-cas">La suppression anonymise le compte et coupe les sessions</span><small class="type-test">Fonctionnel · Sécurité</small></th>
+              <td>Un artiste ayant une demande et des abonnements confirme la suppression avec son mot de passe.</td>
+              <td>Ses données personnelles doivent être anonymisées et ses accès révoqués.</td>
+              <td>Le profil public affiche « Compte supprimé ». La demande et les abonnements ont disparu, les commandes externes sont désactivées et l’ancien jeton est refusé. L’email peut servir à une nouvelle inscription.<code class="chemin-test">backend/tests/Authentification/GestionCompteTest.php:115</code></td>
+              <td><span class="status passed">Réussi</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </article>
+    <article aria-labelledby="recette-profil" data-composants="profil">
+      <h2 id="recette-profil">Profils et confidentialité</h2>
+      <div class="tableau-tests" role="region" aria-labelledby="recette-profil" tabindex="0">
+        <table class="recette" aria-labelledby="recette-profil">
+          <thead>
+            <tr>
+              <th scope="col">Scénario</th>
+              <th scope="col">Données et action</th>
+              <th scope="col">Résultat attendu</th>
+              <th scope="col">Résultat observé</th>
+              <th scope="col">Verdict</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-composants="profil">
+              <th scope="row"><span class="repere">PROF-01</span> <span class="titre-cas">Un utilisateur modifie son profil, les champs sensibles sont ignorés</span><small class="type-test">Fonctionnel · Sécurité</small></th>
+              <td>L’utilisateur modifie son pseudo et son statut tout en envoyant aussi un email, un rôle et un mot de passe.</td>
+              <td>Seuls les champs de profil autorisés doivent changer.</td>
+              <td>Le nouveau pseudo et le statut sont renvoyés. En base, l’email, les rôles et le mot de passe initial sont conservés.<code class="chemin-test">backend/tests/Profil/ProfilTest.php:16</code></td>
+              <td><span class="status passed">Réussi</span></td>
+            </tr>
+            <tr data-composants="profil">
+              <th scope="row"><span class="repere">PROF-02</span> <span class="titre-cas">Des valeurs invalides ne sont pas enregistrées</span><small class="type-test">Fonctionnel</small></th>
+              <td>L’utilisateur envoie un identifiant déjà pris et une adresse de photo en HTTP.</td>
+              <td>Le profil doit refuser un identifiant occupé et exiger une adresse HTTPS.</td>
+              <td>Les deux champs sont signalés. L’identifiant initial est conservé en base.<code class="chemin-test">backend/tests/Profil/ProfilTest.php:42</code></td>
+              <td><span class="status passed">Réussi</span></td>
+            </tr>
+            <tr data-composants="profil">
+              <th scope="row"><span class="repere">PROF-03</span> <span class="titre-cas">Le profil public n&#x27;expose pas les données personnelles</span><small class="type-test">Fonctionnel · Sécurité</small></th>
+              <td>Un visiteur consulte le profil public d’un administrateur.</td>
+              <td>Le profil doit montrer l’identifiant public tout en protégeant les données privées.</td>
+              <td>L’identifiant est visible. L’email, les rôles, le mot de passe et l’état de vérification de l’email sont absents.<code class="chemin-test">backend/tests/Profil/ProfilTest.php:58</code></td>
+              <td><span class="status passed">Réussi</span></td>
+            </tr>
+            <tr data-composants="profil">
+              <th scope="row"><span class="repere">PROF-04</span> <span class="titre-cas">Un artiste modifie son profil artiste mais pas son domaine</span><small class="type-test">Fonctionnel · Sécurité</small></th>
+              <td>Un artiste en dessin ouvre ses commandes externes, modifie sa disponibilité et envoie « musique » comme domaine.</td>
+              <td>L’artiste doit pouvoir gérer ses disponibilités. Le domaine reste attribué par l’administration et le statut Stripe reste privé.</td>
+              <td>Les commandes externes sont ouvertes et le domaine reste « dessin ». Le profil public montre la disponibilité et masque le statut Stripe.<code class="chemin-test">backend/tests/Profil/ProfilTest.php:72</code></td>
+              <td><span class="status passed">Réussi</span></td>
+            </tr>
+            <tr data-composants="profil">
+              <th scope="row"><span class="repere">PROF-05</span> <span class="titre-cas">Un client n&#x27;a pas accès au profil artiste</span><small class="type-test">Fonctionnel · Sécurité</small></th>
+              <td>Un client essaie de modifier son profil artiste. Un visiteur cherche ensuite la fiche artiste de ce client.</td>
+              <td>La gestion de cette fiche doit être réservée aux artistes.</td>
+              <td>La modification est refusée et aucune fiche artiste publique n’est trouvée.<code class="chemin-test">backend/tests/Profil/ProfilTest.php:97</code></td>
+              <td><span class="status passed">Réussi</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </article>
+    <article aria-labelledby="recette-moderation" data-composants="acces">
+      <h2 id="recette-moderation">Demandes d&#x27;accès au rôle artiste</h2>
+      <div class="tableau-tests" role="region" aria-labelledby="recette-moderation" tabindex="0">
+        <table class="recette" aria-labelledby="recette-moderation">
+          <thead>
+            <tr>
+              <th scope="col">Scénario</th>
+              <th scope="col">Données et action</th>
+              <th scope="col">Résultat attendu</th>
+              <th scope="col">Résultat observé</th>
+              <th scope="col">Verdict</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-composants="acces">
+              <th scope="row"><span class="repere">MOD-01</span> <span class="titre-cas">Un client ne peut avoir qu&#x27;une demande en attente</span><small class="type-test">Fonctionnel</small></th>
+              <td>Un client ayant une demande en attente en dépose une seconde.</td>
+              <td>Une seule demande peut être en attente par client.</td>
+              <td>Le serveur refuse la seconde et signale la demande en cours.<code class="chemin-test">backend/tests/Moderation/DemandeAccesArtisteTest.php:37</code></td>
+              <td><span class="status passed">Réussi</span></td>
+            </tr>
+            <tr data-composants="acces">
+              <th scope="row"><span class="repere">MOD-02</span> <span class="titre-cas">Une demande sans SIRET ni justificatif est refusée</span><small class="type-test">Fonctionnel</small></th>
+              <td>Un client dépose une demande sans SIRET ni justificatif.</td>
+              <td>Au moins une de ces deux pièces doit être fournie.</td>
+              <td>La demande est refusée avec un message précisant les pièces acceptées.<code class="chemin-test">backend/tests/Moderation/DemandeAccesArtisteTest.php:47</code></td>
+              <td><span class="status passed">Réussi</span></td>
+            </tr>
+            <tr id="mod-03" data-composants="acces">
+              <th scope="row"><span class="repere">MOD-03</span> <span class="titre-cas">Seul un administrateur voit et traite les demandes</span><small class="type-test">Fonctionnel · Sécurité</small></th>
+              <td>Un client essaie de lister et d’approuver sa propre demande. Un autre client en demande le détail, puis un administrateur consulte les demandes en attente.</td>
+              <td>La liste et le traitement sont réservés aux administrateurs. Un autre client ne doit pas voir le dossier.</td>
+              <td>Les trois accès des clients sont refusés. L’administrateur retrouve la demande dans sa liste.<code class="chemin-test">backend/tests/Moderation/DemandeAccesArtisteTest.php:59</code></td>
+              <td><span class="status passed">Réussi</span></td>
+            </tr>
+            <tr data-composants="acces">
+              <th scope="row"><span class="repere">MOD-04</span> <span class="titre-cas">L&#x27;acceptation donne le rôle artiste et crée le profil avec le domaine</span><small class="type-test">Fonctionnel · Sécurité</small></th>
+              <td>Un administrateur accepte une demande pour le domaine dessin. Le client relit son compte avec son jeton initial.</td>
+              <td>Le rôle artiste et le domaine accordé doivent être disponibles dès l’acceptation.</td>
+              <td>La réponse confirme la décision et son message. Le rôle artiste est visible avec l’ancien jeton et le profil enregistré indique « dessin ».<code class="chemin-test">backend/tests/Moderation/DemandeAccesArtisteTest.php:80</code></td>
+              <td><span class="status passed">Réussi</span></td>
+            </tr>
+            <tr data-composants="acces">
+              <th scope="row"><span class="repere">MOD-05</span> <span class="titre-cas">Une demande déjà traitée ne peut pas être retraitée</span><small class="type-test">Fonctionnel</small></th>
+              <td>Un administrateur refuse une demande puis tente de l’accepter.</td>
+              <td>Une décision déjà prise doit être définitive.</td>
+              <td>Le refus aboutit et la seconde décision est rejetée.<code class="chemin-test">backend/tests/Moderation/DemandeAccesArtisteTest.php:101</code></td>
+              <td><span class="status passed">Réussi</span></td>
+            </tr>
+            <tr data-composants="acces">
+              <th scope="row"><span class="repere">MOD-06</span> <span class="titre-cas">Après un refus, le motif est visible et une nouvelle demande est possible</span><small class="type-test">Fonctionnel</small></th>
+              <td>Après un refus, le client consulte ses demandes et dépose un nouveau dossier.</td>
+              <td>Le motif doit être accessible au client et une nouvelle candidature doit être possible.</td>
+              <td>L’historique indique « Portfolio insuffisant. » et la nouvelle demande est créée.<code class="chemin-test">backend/tests/Moderation/DemandeAccesArtisteTest.php:117</code></td>
+              <td><span class="status passed">Réussi</span></td>
+            </tr>
+            <tr data-composants="acces">
+              <th scope="row"><span class="repere">MOD-07</span> <span class="titre-cas">Accepter sans domaine ou avec un domaine inconnu est refusé</span><small class="type-test">Fonctionnel</small></th>
+              <td>L’administrateur accepte une demande sans domaine, puis avec un domaine inconnu.</td>
+              <td>L’acceptation doit exiger un domaine de la liste autorisée.</td>
+              <td>Dans les deux cas, la réponse désigne le champ domaine à corriger.<code class="chemin-test">backend/tests/Moderation/DemandeAccesArtisteTest.php:132</code></td>
+              <td><span class="status passed">Réussi</span></td>
+            </tr>
+            <tr data-composants="acces">
+              <th scope="row"><span class="repere">MOD-08</span> <span class="titre-cas">Des demandes suspendues bloquent une nouvelle demande</span><small class="type-test">Fonctionnel · Sécurité</small></th>
+              <td>Pendant une suspension des demandes, le client dépose un dossier.</td>
+              <td>Le dépôt doit être bloqué jusqu’à l’échéance annoncée en heure locale.</td>
+              <td>Le message refuse le dépôt et indique le 15 janvier 2030 à 10 h.<code class="chemin-test">backend/tests/Moderation/DemandeAccesArtisteTest.php:146</code></td>
+              <td><span class="status passed">Réussi</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </article>
+    <article aria-labelledby="recette-concurrence" data-composants="concurrence">
+      <h2 id="recette-concurrence">Accès simultanés</h2>
+      <div class="tableau-tests" role="region" aria-labelledby="recette-concurrence" tabindex="0">
+        <table class="recette" aria-labelledby="recette-concurrence">
+          <thead>
+            <tr>
+              <th scope="col">Scénario</th>
+              <th scope="col">Données et action</th>
+              <th scope="col">Résultat attendu</th>
+              <th scope="col">Résultat observé</th>
+              <th scope="col">Verdict</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-composants="concurrence acces">
+              <th scope="row"><span class="repere">CONC-01</span> <span class="titre-cas">Deux administrateurs ne peuvent pas traiter la même demande en même temps</span><small class="type-test">Fonctionnel · Concurrence</small></th>
+              <td>Une connexion verrouille une demande pendant qu’un administrateur tente de la traiter. Il réessaie après libération du verrou.</td>
+              <td>Le traitement doit attendre que la demande soit disponible.</td>
+              <td>La première tentative signale une modification en cours. Après libération, l’administrateur peut enregistrer le refus.<code class="chemin-test">backend/tests/Concurrence/AccesSimultanesTest.php:80</code></td>
+              <td><span class="status passed">Réussi</span></td>
+            </tr>
+            <tr data-composants="concurrence acces">
+              <th scope="row"><span class="repere">CONC-02</span> <span class="titre-cas">Un double clic ne crée pas deux demandes en attente</span><small class="type-test">Fonctionnel · Concurrence</small></th>
+              <td>Une connexion verrouille le compte pour simuler un dépôt en cours. Le client soumet sa demande puis réessaie après libération.</td>
+              <td>Deux dépôts simultanés doivent être empêchés pour le même compte.</td>
+              <td>Le dépôt concurrent est bloqué. Une fois le verrou libéré, la demande est créée.<code class="chemin-test">backend/tests/Concurrence/AccesSimultanesTest.php:109</code></td>
+              <td><span class="status passed">Réussi</span></td>
+            </tr>
+            <tr data-composants="concurrence compte">
+              <th scope="row"><span class="repere">CONC-03</span> <span class="titre-cas">Deux inscriptions simultanées avec le même email</span><small class="type-test">Fonctionnel · Concurrence</small></th>
+              <td>Une inscription réserve un email dans une transaction ouverte. Une deuxième utilise le même email, puis réessaie après l’annulation de la première.</td>
+              <td>Le conflit doit être signalé sans révéler de détails SQL. L’email doit redevenir disponible après annulation.</td>
+              <td>La réponse signale le conflit sans mention SQL. Après annulation, l’inscription aboutit.<code class="chemin-test">backend/tests/Concurrence/AccesSimultanesTest.php:129</code></td>
+              <td><span class="status passed">Réussi</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </article>
+    <article aria-labelledby="tests-unitaires-securite">
+      <h2 id="tests-unitaires-securite">Tests unitaires et de sécurité</h2>
+      <p class="meta">Tableau commun K/E · Compétence 8 · <time datetime="2026-12-04">4 décembre 2026</time> · Révision <code>b1f99ad</code> avec le test CMD-08 ajouté localement.</p>
+      <p><strong>8 tests réussis, 45 assertions.</strong> Ces huit tests figurent dans la suite complète. Les chemins des fichiers PHPUnit partent de la racine du dépôt <code>zartist</code>.</p>
+      <div class="tableau-tests" role="region" aria-labelledby="tests-unitaires-securite" tabindex="0">
+        <table id="tableau-securite" aria-labelledby="tests-unitaires-securite">
+          <thead>
+            <tr>
+              <th scope="col">Composant</th>
+              <th scope="col">Test unitaire</th><th scope="col">Test de sécurité</th><th scope="col">Résultat</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-composants="compte">
+              <th scope="row">Compte utilisateur</th>
+              <td><span class="cas-synthese"><a href="#unit-02">Refuser un mot de passe en clair à la création du compte.</a><code class="chemin-test">backend/tests/Unitaire/RolesEtDemandesTest.php</code><small class="type-test">Unitaire · Sécurité</small></span></td>
+              <td><span class="cas-synthese"><a href="#auth-02">Un utilisateur tente de s’attribuer le rôle administrateur à l’inscription. Son compte reçoit uniquement le rôle utilisateur.</a><code class="chemin-test">backend/tests/Authentification/InscriptionConnexionTest.php</code><small class="type-test">Fonctionnel · Sécurité</small></span></td>
+              <td><span class="status passed">2 réussis</span></td>
+            </tr>
+            <tr data-composants="prestation">
+              <th scope="row">Prestation</th>
+              <td><span class="cas-synthese"><a href="#srv-09">Calculer le prix indicatif de 170 € pour une base de 100 € et deux suppléments de 20 € et 50 €.</a><code class="chemin-test">backend/tests/Prestation/PrixIndicatifTest.php</code><small class="type-test">Unitaire</small></span></td>
+              <td><span class="cas-synthese"><a href="#srv-03">Un client tente de créer une prestation. Le serveur réserve la création aux artistes et n’enregistre aucune fiche.</a><code class="chemin-test">backend/tests/Prestation/CreationPrestationTest.php</code><small class="type-test">Fonctionnel · Sécurité</small></span></td>
+              <td><span class="status passed">2 réussis</span></td>
+            </tr>
+            <tr data-composants="acces">
+              <th scope="row">Demande d’accès artiste</th>
+              <td><span class="cas-synthese"><a href="#unit-04">Conserver la décision prise si une seconde décision est tentée.</a><code class="chemin-test">backend/tests/Unitaire/RolesEtDemandesTest.php</code><small class="type-test">Unitaire</small></span></td>
+              <td><span class="cas-synthese"><a href="#mod-03">Le client ne peut pas approuver sa propre candidature. Cette décision revient à un administrateur.</a><code class="chemin-test">backend/tests/Moderation/DemandeAccesArtisteTest.php</code><small class="type-test">Fonctionnel · Sécurité</small></span></td>
+              <td><span class="status passed">2 réussis</span></td>
+            </tr>
+            <tr data-composants="commande">
+              <th scope="row">Commande</th>
+              <td><span class="cas-synthese"><a href="#cmd-08-unitaire">Une demande impayée conserve son statut si l’artiste tente de la démarrer.</a><code class="chemin-test">backend/tests/Commande/DemarrageCommandeTest.php</code><small class="type-test">Unitaire</small></span></td>
+              <td><span class="cas-synthese"><a href="#lecture-privee-commande">L’artiste peut lire la commande qui lui est adressée. Un autre client ne peut pas la consulter. Le visiteur doit se connecter.</a><code class="chemin-test">backend/tests/Commande/CreationCommandeTest.php</code><small class="type-test">Fonctionnel · Sécurité</small></span></td>
+              <td><span class="status passed">2 réussis</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </article>
+    <footer>Recette backend du 3 décembre sur la révision <code>cde9d79</code> avec l’implémentation locale du cycle de commande.</footer>
   </main>
+  <script>
+    const filtre = document.getElementById('filtre-composant');
+    const filtreType = document.getElementById('filtre-type');
+    const recherche = document.getElementById('recherche');
+    const compteur = document.getElementById('compteur-scenarios');
+    const tri = document.getElementById('tri-rapport');
+    const rubriques = Array.from(document.querySelectorAll('main > article'));
+    const tableaux = Array.from(document.querySelectorAll('.tableau-tests table'));
+    const ordre = new Intl.Collator('fr', { sensitivity: 'base', numeric: true });
+    const groupes = [];
+
+    function enregistrerGroupe(elements, titre) {
+      if (elements.length) {
+        groupes.push({ elements, titre, fin: elements.at(-1).nextSibling });
+      }
+    }
+    enregistrerGroupe(rubriques, article => article.querySelector('h2').textContent);
+    for (const tableau of tableaux) {
+      enregistrerGroupe(Array.from(tableau.tBodies[0].rows), ligne =>
+        (ligne.querySelector('.titre-cas') || ligne.cells[0]).textContent);
+      const entete = tableau.tHead.rows[0].cells[0];
+      const bouton = document.createElement('button');
+      bouton.type = 'button';
+      bouton.className = 'tri-colonne';
+      bouton.dataset.libelle = entete.textContent;
+      entete.replaceChildren(bouton);
+      bouton.addEventListener('click', () => {
+        tri.value = tri.value === 'ascending' ? 'descending' : 'ascending';
+        trier();
+      });
+    }
+
+    function trier() {
+      const sens = tri.value === 'descending' ? -1 : 1;
+      for (const { elements, titre, fin } of groupes) {
+        const liste = [...elements];
+        if (tri.value !== 'initial') {
+          liste.sort((a, b) => sens * ordre.compare(titre(a), titre(b)));
+        }
+        const parent = elements[0].parentNode;
+        for (const element of liste) parent.insertBefore(element, fin);
+      }
+      const symbole = { initial: '↕', ascending: '↑', descending: '↓' }[tri.value];
+      for (const bouton of document.querySelectorAll('.tri-colonne')) {
+        bouton.parentElement.setAttribute('aria-sort', tri.value === 'initial' ? 'none' : tri.value);
+        bouton.textContent = bouton.dataset.libelle + ' ' + symbole;
+        const sensSuivant = tri.value === 'ascending' ? 'de Z à A' : 'de A à Z';
+        bouton.setAttribute('aria-label', bouton.dataset.libelle + ' · Trier ' + sensSuivant);
+      }
+    }
+
+    function normaliser(texte) {
+      return texte.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '')
+        .replace(/[’']/g, ' ').replace(/\s+/g, ' ').trim();
+    }
+
+    const scenarios = Array.from(document.querySelectorAll('.recette tbody tr'));
+    const textes = new Map();
+    for (const ligne of scenarios) {
+      const rubrique = ligne.closest('article').querySelector('h2').textContent;
+      textes.set(ligne, normaliser(rubrique + ' ' + ligne.textContent));
+    }
+    const exemples = document.querySelectorAll('.cas-synthese');
+    for (const exemple of exemples) {
+      const cible = document.getElementById(exemple.querySelector('a').hash.slice(1));
+      textes.set(cible, textes.get(cible) + ' ' + normaliser(exemple.textContent));
+    }
+
+    function filtrer() {
+      const composant = filtre.value;
+      const type = filtreType.value;
+      const mots = normaliser(recherche.value).split(' ').filter(Boolean);
+      let nombre = 0;
+      for (const ligne of scenarios) {
+        const composants = ligne.dataset.composants || ligne.closest('article').dataset.composants;
+        const types = ligne.querySelector('.type-test').textContent.split(' · ');
+        ligne.hidden = (composant && !composants.split(' ').includes(composant))
+          || (type && !types.includes(type))
+          || !mots.every(mot => textes.get(ligne).includes(mot));
+        if (!ligne.hidden) nombre++;
+      }
+      const libelle = nombre > 1 ? 'scénarios affichés' : 'scénario affiché';
+      compteur.textContent = nombre + ' ' + libelle + ' sur ' + scenarios.length;
+
+      for (const ligne of document.querySelectorAll('#tableau-securite tbody tr')) {
+        let visibles = 0;
+        for (const exemple of ligne.querySelectorAll('.cas-synthese')) {
+          const cible = document.getElementById(exemple.querySelector('a').hash.slice(1));
+          exemple.hidden = cible.hidden;
+          if (!exemple.hidden) visibles++;
+        }
+        ligne.hidden = visibles === 0;
+        ligne.querySelector('.status').textContent = visibles === 1 ? '1 réussi' : visibles + ' réussis';
+      }
+      for (const article of rubriques) {
+        for (const note of article.querySelectorAll('li[data-composants], p[data-composants], [data-types-note]')) {
+          const composants = note.dataset.composants || article.dataset.composants;
+          note.hidden = (composant && !composants.split(' ').includes(composant))
+            || (type && note.dataset.typesNote && !note.dataset.typesNote.split(' ').includes(type));
+        }
+        for (const bloc of article.querySelectorAll('.tableau-tests, section')) {
+          bloc.hidden = !bloc.querySelector('tbody tr:not([hidden])');
+        }
+        article.hidden = !article.querySelector('tbody tr:not([hidden])');
+      }
+      for (const lien of document.querySelectorAll('a[href^="#"]')) {
+        const cible = document.getElementById(lien.hash.slice(1));
+        lien.hidden = Boolean(cible?.closest('article')?.hidden);
+      }
+    }
+
+    recherche.addEventListener('input', filtrer);
+    filtre.addEventListener('change', filtrer);
+    filtreType.addEventListener('change', filtrer);
+    tri.addEventListener('change', trier);
+    filtrer();
+    trier();
+    filtre.closest('.filtre-tests').hidden = false;
+  </script>
 </body>
 </html>
