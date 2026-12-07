@@ -63,6 +63,34 @@ final class DemandeExterneTest extends CommandeApiTestCase
         self::assertNull($this->em->find(Commande::class, $this->lireJson()['id'])->getNomClientExterne());
     }
 
+    public function testChaqueArtisteVoitSesDemandesExternesDansLesDemandesEnCours(): void
+    {
+        [$artiste, $prestation] = $this->preparerArtiste(true);
+        [$autreArtiste, $autrePrestation] = $this->preparerArtiste(true);
+        $this->deposer($prestation, 'lea@example.test', 'Un portrait.', 'Léa');
+        self::assertResponseStatusCodeSame(201);
+        $id = $this->lireJson()['id'];
+        $this->deposer($autrePrestation, 'autre@example.test', 'Une aquarelle.');
+        self::assertResponseStatusCodeSame(201);
+        $autreId = $this->lireJson()['id'];
+
+        $url = '/api/commandes?vue=recues_en_cours';
+        $this->requete($artiste, 'GET', $url);
+        self::assertResponseStatusCodeSame(200);
+        $liste = $this->lireJson();
+        self::assertSame([$id], array_column($liste, 'id'));
+        self::assertTrue($liste[0]['estExterne']);
+        self::assertSame('Léa', $liste[0]['nomClientExterne']);
+        self::assertSame('lea@example.test', $liste[0]['emailClientExterne']);
+
+        $this->requete($autreArtiste, 'GET', $url);
+        self::assertResponseStatusCodeSame(200);
+        self::assertSame([$autreId], array_column($this->lireJson(), 'id'));
+        $this->requete($artiste, 'GET', '/api/commandes');
+        self::assertResponseStatusCodeSame(200);
+        self::assertSame([], $this->lireJson());
+    }
+
     public static function depotsRefuses(): array
     {
         return [

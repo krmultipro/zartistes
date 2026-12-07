@@ -50,7 +50,7 @@ use Symfony\Component\Serializer\Attribute\Groups;
             parameters: [
                 'vue' => new QueryParameter(
                     schema: ['type' => 'string', 'enum' => ['achats', 'recues', 'recues_en_cours']],
-                    description: 'Achats du compte, historique reçu ou commandes reçues en cours de suivi dans Zartist.',
+                    description: 'Achats du compte, historique reçu ou demandes externes et commandes internes en cours reçues par l’artiste.',
                 ),
             ],
             name: 'api_commandes_liste',
@@ -339,13 +339,13 @@ class Commande
         return $this->estExterne;
     }
 
-    #[Groups(['commande:detail'])]
+    #[Groups(['commande:detail', 'commande:liste'])]
     public function getEmailClientExterne(): ?string
     {
         return $this->emailClientExterne;
     }
 
-    #[Groups(['commande:detail'])]
+    #[Groups(['commande:detail', 'commande:liste'])]
     public function getNomClientExterne(): ?string
     {
         return $this->nomClientExterne;

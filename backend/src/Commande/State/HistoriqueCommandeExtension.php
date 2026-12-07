@@ -43,9 +43,10 @@ final readonly class HistoriqueCommandeExtension implements QueryCollectionExten
             if (!$this->security->isGranted('ROLE_ARTISTE')) {
                 throw new AccessDeniedHttpException();
             }
-            // Une demande ou proposition peut déjà être expirée avant le passage de la tâche planifiée.
+            // Une demande externe se poursuit par e-mail et n'a pas de statut interne.
             $queryBuilder->andWhere(
-                "($commande.statut IN ('DEMANDE', 'PROPOSITION') AND ($commande.expireLe IS NULL OR $commande.expireLe > :maintenant))"
+                "$commande.estExterne = true"
+                ." OR ($commande.statut IN ('DEMANDE', 'PROPOSITION') AND ($commande.expireLe IS NULL OR $commande.expireLe > :maintenant))"
                 ." OR $commande.statut IN ('EN_FIL_ATTENTE', 'EN_COURS')"
             )->setParameter('maintenant', Clock::get()->now());
         }

@@ -68,9 +68,15 @@ export function MesCommandes({ artiste = false }) {
             <li key={commande.id} className="za-panneau">
               <div className="za-actions">
                 <h2 className="za-sous-titre">Commande n°{commande.id}</h2>
-                <span className="za-badge">{statuts[commande.statut] ?? commande.statut ?? 'Statut indisponible'}</span>
+                <span className="za-badge">{commande.estExterne ? 'Demande externe' : (statuts[commande.statut] ?? commande.statut ?? 'Statut indisponible')}</span>
               </div>
               {artiste && <p><strong>{commande.titrePrestation}</strong></p>}
+              {artiste && commande.estExterne && commande.emailClientExterne && (
+                <p>
+                  Contacter {commande.nomClientExterne || 'le visiteur'} par e-mail :{' '}
+                  <a href={`mailto:${encodeURIComponent(commande.emailClientExterne).replace('%40', '@')}`}>{commande.emailClientExterne}</a>
+                </p>
+              )}
               {commande.descriptionDemande && <p>{commande.descriptionDemande}</p>}
               {artiste && <ReponsesClient commande={commande} />}
               <p>
@@ -79,7 +85,7 @@ export function MesCommandes({ artiste = false }) {
                   ? euros.format(commande.prixPropose ?? commande.prixIndicatif)
                   : 'Sur devis'}
               </p>
-              {artiste && commande.statut === 'DEMANDE' && (
+              {artiste && !commande.estExterne && commande.statut === 'DEMANDE' && (
                 <div className="za-actions">
                   <button type="button" className="za-bouton" disabled>Accepter</button>
                   <button type="button" className="za-bouton za-bouton--secondaire" disabled>Refuser</button>
