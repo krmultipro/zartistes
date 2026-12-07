@@ -3,7 +3,7 @@ export function listerMesCommandes(appeler, page, artiste = false) {
   return appeler(`/commandes?page=${page}${vue}`, { accept: 'application/ld+json' })
 }
 
-export function creerCommande(appeler, prestation, saisie) {
+export function creerCommande(appeler, prestation, saisie, sansCompte = false) {
   const reponsesForm = {}
   for (const champ of prestation.champsSupplementaires) {
     const nom = `reponsesForm[${champ.id}]`
@@ -16,12 +16,18 @@ export function creerCommande(appeler, prestation, saisie) {
     }
   }
 
-  return appeler('/commandes', {
+  const corps = {
+    prestationId: prestation.id,
+    descriptionDemande: saisie.get('descriptionDemande').trim(),
+    reponsesForm,
+  }
+  if (sansCompte) {
+    corps.emailClientExterne = saisie.get('emailClientExterne').trim()
+    corps.nomClientExterne = saisie.get('nomClientExterne').trim() || null
+  }
+
+  return appeler(sansCompte ? '/commandes/externes' : '/commandes', {
     methode: 'POST',
-    corps: {
-      prestationId: prestation.id,
-      descriptionDemande: saisie.get('descriptionDemande').trim(),
-      reponsesForm,
-    },
+    corps,
   })
 }

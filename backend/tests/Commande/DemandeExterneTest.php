@@ -23,18 +23,22 @@ final class DemandeExterneTest extends CommandeApiTestCase
         return [$artiste, $prestation->getId()];
     }
 
-    private function deposer(int $prestation, string $email, string $description): void
+    private function deposer(int $prestation, string $email, string $description, ?string $nom = null): void
     {
-        $this->navigateur->jsonRequest('POST', '/api/commandes/externes', [
+        $demande = [
             'prestationId' => $prestation, 'emailClientExterne' => $email, 'descriptionDemande' => $description,
-        ]);
+        ];
+        if ($nom !== null) {
+            $demande['nomClientExterne'] = $nom;
+        }
+        $this->navigateur->jsonRequest('POST', '/api/commandes/externes', $demande);
     }
 
     public function testCmd12UnInviteTransmetSaDemandeEtSonEmailSansPaiementInterne(): void
     {
         [$artiste, $prestation] = $this->preparerArtiste(true);
         $email = 'visiteur@example.test';
-        $this->deposer($prestation, $email, 'Un portrait en couleur.');
+        $this->deposer($prestation, $email, 'Un portrait en couleur.', ' Léa ');
         self::assertResponseStatusCodeSame(201);
         $id = $this->lireJson()['id'];
         $this->em->clear();
@@ -47,7 +51,16 @@ final class DemandeExterneTest extends CommandeApiTestCase
         $this->requete($artiste, 'GET', '/api/commandes/'.$id);
         self::assertResponseStatusCodeSame(200);
         self::assertSame($email, $this->lireJson()['emailClientExterne']);
+        self::assertSame('Léa', $this->lireJson()['nomClientExterne']);
         self::assertSame('Un portrait en couleur.', $this->lireJson()['descriptionDemande']);
+    }
+
+    public function testLeNomDuVisiteurEstFacultatif(): void
+    {
+        [, $prestation] = $this->preparerArtiste(true);
+        $this->deposer($prestation, 'visiteur@example.test', 'Un portrait.');
+        self::assertResponseStatusCodeSame(201);
+        self::assertNull($this->em->find(Commande::class, $this->lireJson()['id'])->getNomClientExterne());
     }
 
     public static function depotsRefuses(): array

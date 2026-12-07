@@ -275,6 +275,8 @@ class Commande
         private array $reponsesForm = [],
         #[ORM\Column(type: Types::DECIMAL, precision: 16, scale: 2, nullable: true)]
         private ?string $prixIndicatif = null,
+        #[ORM\Column(length: 180, nullable: true)]
+        private ?string $nomClientExterne = null,
     ) {
         if (trim($descriptionDemande ?? '') === '') {
             throw new InvalidArgumentException('Une demande requiert une description.');
@@ -341,6 +343,12 @@ class Commande
     public function getEmailClientExterne(): ?string
     {
         return $this->emailClientExterne;
+    }
+
+    #[Groups(['commande:detail'])]
+    public function getNomClientExterne(): ?string
+    {
+        return $this->nomClientExterne;
     }
 
     #[Groups(['commande:lire'])]
