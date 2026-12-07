@@ -60,7 +60,12 @@ export function FormulaireCommande({ id }) {
       <Lien vers={`/prestations/${id}`}>← Retour à la fiche</Lien>
       {erreur && <Message>{erreur}</Message>}
       {!prestation && !erreur && <p role="status">Chargement du formulaire…</p>}
-      {numero !== null && <Message type="succes">Commande n°{numero} créée pour « {prestation.titre} ».</Message>}
+      {numero !== null && (
+        <>
+          <Message type="succes">Commande n°{numero} créée pour « {prestation.titre} ».</Message>
+          <Lien className="za-bouton" vers="/commandes">Voir mes commandes</Lien>
+        </>
+      )}
       {prestation && numero === null && (
         <form className="za-formulaire" aria-labelledby="titre-demande" onSubmit={envoyer}>
           <header>

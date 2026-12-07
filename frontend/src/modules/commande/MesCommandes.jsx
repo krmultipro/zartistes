@@ -1,0 +1,69 @@
+import { useEffect, useState } from 'react'
+import { Message } from '../../commun/Champ.jsx'
+import { Lien } from '../../commun/Lien.jsx'
+import { formaterDate } from '../../commun/outils.js'
+import { useAdresse } from '../../navigation.js'
+import { useSession } from '../../session.jsx'
+import { listerMesCommandes } from './commandeApi.js'
+import styles from './mesCommandes.module.css'
+
+const STATUTS = {
+  DEMANDE: 'Demande envoyée',
+  PROPOSITION: 'Proposition reçue',
+  EN_FIL_ATTENTE: 'En file d’attente',
+  EN_COURS: 'En cours',
+  EXPIREE: 'Expirée',
+  ANNULEE: 'Annulée',
+  TERMINEE: 'Terminée',
+}
+
+export function MesCommandes() {
+  const { appeler } = useSession()
+  const { recherche } = useAdresse()
+  const numero = Number(new URLSearchParams(recherche).get('page'))
+  const page = Number.isSafeInteger(numero) && numero > 0 ? numero : 1
+  const [resultat, setResultat] = useState(null)
+
+  useEffect(() => {
+    let actif = true
+    listerMesCommandes(appeler, page)
+      .then(liste => actif && setResultat({ page, liste }))
+      .catch(erreur => actif && setResultat({ page, erreur: erreur.message }))
+    return () => { actif = false }
+  }, [appeler, page])
+
+  const courant = resultat?.page === page ? resultat : null
+  const liste = courant?.liste
+  return (
+    <section>
+      <h1 className="za-titre">Mes commandes</h1>
+      {!courant && <p role="status">Chargement des commandes…</p>}
+      <Message>{courant?.erreur}</Message>
+      {liste && (liste.member.length ? (
+        <ol className={styles.liste}>
+          {liste.member.map(commande => (
+            <li key={commande.id} className="za-panneau">
+              <div className="za-actions">
+                <h2 className="za-sous-titre">Commande n°{commande.id}</h2>
+                <span className="za-badge">{STATUTS[commande.statut] ?? commande.statut ?? 'Statut indisponible'}</span>
+              </div>
+              {commande.descriptionDemande && <p>{commande.descriptionDemande}</p>}
+              <time className="za-aide" dateTime={commande.dateDemande}>{formaterDate(commande.dateDemande)}</time>
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <div>
+          <p>{page === 1 ? 'Vous n’avez pas encore passé de commande.' : 'Aucune commande sur cette page.'}</p>
+          {page === 1 && <Lien vers="/explorer">Explorer les services</Lien>}
+        </div>
+      ))}
+      {(page > 1 || liste?.view?.next) && (
+        <nav className="za-actions" aria-label="Pages des commandes">
+          {page > 1 && <Lien vers={`/commandes?page=${page - 1}`}>Page précédente</Lien>}
+          {liste?.view?.next && <Lien vers={`/commandes?page=${page + 1}`}>Page suivante</Lien>}
+        </nav>
+      )}
+    </section>
+  )
+}

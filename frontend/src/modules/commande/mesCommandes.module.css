@@ -1,0 +1,7 @@
+.liste {
+  list-style: none;
+  padding: 0;
+  margin-block: 1.5rem;
+  display: grid;
+  gap: 1rem;
+}

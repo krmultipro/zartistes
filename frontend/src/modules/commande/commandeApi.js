@@ -1,3 +1,7 @@
+export function listerMesCommandes(appeler, page) {
+  return appeler(`/commandes?page=${page}`, { accept: 'application/ld+json' })
+}
+
 export function creerCommande(appeler, prestation, saisie) {
   const reponsesForm = {}
   for (const champ of prestation.champsSupplementaires) {

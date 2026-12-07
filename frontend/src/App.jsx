@@ -18,6 +18,7 @@ import { ParametresCompte } from './modules/authentification/ParametresCompte.js
 import { ParametresProfil } from './modules/authentification/ParametresProfil.jsx'
 import { ExplorerPrestations } from './modules/prestation/ExplorerPrestations.jsx'
 import { FormulaireCommande } from './modules/commande/FormulaireCommande.jsx'
+import { MesCommandes } from './modules/commande/MesCommandes.jsx'
 import { FichePrestation } from './modules/prestation/FichePrestation.jsx'
 import { ProfilPublic } from './modules/authentification/ProfilPublic.jsx'
 import { Lien } from './commun/Lien.jsx'
@@ -55,7 +56,6 @@ function ParametresEnTravaux({ titre }) {
 // Fonctionnalités des modules Prestation / Commande (coéquipier) ou pas encore prévues côté API.
 const EN_TRAVAUX = {
   '/artistes': 'Les artistes',
-  '/commandes': 'Mes commandes',
   '/aide': 'Aide',
   '/conditions-generales': 'Conditions générales',
   '/confidentialite': 'Confidentialité',
@@ -68,6 +68,7 @@ const EN_TRAVAUX = {
 const ROUTES = [
   [/^\/$/, () => <Accueil />],
   [/^\/explorer$/, () => <ExplorerPrestations />],
+  [/^\/commandes$/, () => <PageProtegee><MesCommandes /></PageProtegee>],
   [/^\/prestations\/([1-9]\d*)$/, (id) => <FichePrestation key={id} id={id} />],
   [/^\/prestations\/([1-9]\d*)\/demande$/, (id) => (
     <PageProtegee><FormulaireCommande key={id} id={id} /></PageProtegee>
