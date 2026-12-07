@@ -19,6 +19,22 @@ const STATUTS = {
 
 const STATUTS_ARTISTE = { ...STATUTS, DEMANDE: 'Demande reçue', PROPOSITION: 'Proposition envoyée' }
 
+function ReponsesClient({ commande }) {
+  const questions = [...(commande.reponsesObligatoires ?? []), ...(commande.reponsesFacultatives ?? [])]
+  if (!questions.length) return null
+
+  return (
+    <dl className={styles.reponses}>
+      {questions.map(({ question, reponses }, index) => (
+        <div key={index}>
+          <dt>{question}</dt>
+          <dd>{reponses.join(' · ')}</dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
+
 export function MesCommandes({ artiste = false }) {
   const { appeler } = useSession()
   const { recherche } = useAdresse()
@@ -55,16 +71,7 @@ export function MesCommandes({ artiste = false }) {
               </div>
               {artiste && <p><strong>{commande.titrePrestation}</strong></p>}
               {commande.descriptionDemande && <p>{commande.descriptionDemande}</p>}
-              {artiste && commande.reponsesObligatoires?.length > 0 && (
-                <dl className={styles.reponses}>
-                  {commande.reponsesObligatoires.map(({ question, reponses }, index) => (
-                    <div key={index}>
-                      <dt>{question}</dt>
-                      <dd>{reponses.join(' · ')}</dd>
-                    </div>
-                  ))}
-                </dl>
-              )}
+              {artiste && <ReponsesClient commande={commande} />}
               <time className="za-aide" dateTime={commande.dateDemande}>{formaterDate(commande.dateDemande)}</time>
             </li>
           ))}

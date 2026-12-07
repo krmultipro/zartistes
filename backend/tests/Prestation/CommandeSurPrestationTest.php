@@ -128,7 +128,7 @@ final class CommandeSurPrestationTest extends PrestationApiTestCase
         self::assertCount(2, $this->lireJson()['champsSupplementaires']);
     }
 
-    public function testLesDemandesRecuesGardentLesLibellesObligatoiresDeLaCommande(): void
+    public function testLesDemandesRecuesGardentLesReponsesRenseigneesDeLaCommande(): void
     {
         $format = $this->format;
         $format['estObligatoire'] = true;
@@ -136,6 +136,10 @@ final class CommandeSurPrestationTest extends PrestationApiTestCase
         self::assertResponseStatusCodeSame(200);
         $this->demander([$format['id'] => ['pdf', 'png'], $this->dedicace['id'] => 'Note facultative']);
         self::assertResponseStatusCodeSame(201);
+        $id = $this->lireJson()['id'];
+        $this->demander([$format['id'] => ['png'], $this->dedicace['id'] => '   ']);
+        self::assertResponseStatusCodeSame(201);
+        $sansNote = $this->lireJson()['id'];
         $this->modifier(['champsSupplementaires' => []]);
         self::assertResponseStatusCodeSame(200);
 
@@ -144,7 +148,13 @@ final class CommandeSurPrestationTest extends PrestationApiTestCase
             'HTTP_AUTHORIZATION' => 'Bearer '.$this->artiste, 'HTTP_ACCEPT' => 'application/json',
         ]);
         self::assertResponseStatusCodeSame(200);
-        $obligatoires = $this->lireJson()[0]['reponsesObligatoires'];
+        $commandes = array_column($this->lireJson(), null, 'id');
+        self::assertSame([], $commandes[$sansNote]['reponsesFacultatives']);
+        $facultatives = $commandes[$id]['reponsesFacultatives'];
+        self::assertCount(1, $facultatives);
+        self::assertSame('Dédicace', $facultatives[0]['question']);
+        self::assertSame(['Note facultative'], $facultatives[0]['reponses']);
+        $obligatoires = $commandes[$id]['reponsesObligatoires'];
         self::assertCount(1, $obligatoires);
         self::assertSame('Formats', $obligatoires[0]['question']);
         self::assertSame(['PDF', 'PNG'], $obligatoires[0]['reponses']);

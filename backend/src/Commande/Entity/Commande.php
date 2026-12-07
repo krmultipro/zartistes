@@ -234,6 +234,9 @@ class Commande
     #[ORM\Column(type: Types::JSONB, nullable: true)]
     private ?array $reponsesObligatoires = null;
 
+    #[ORM\Column(type: Types::JSONB, nullable: true)]
+    private ?array $reponsesFacultatives = null;
+
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(nullable: true)]
     private ?Utilisateur $annuleePar = null;
@@ -287,7 +290,8 @@ class Commande
         }
 
         $this->oeuvreFinale = new ArrayCollection();
-        $this->reponsesObligatoires = $this->libellerReponsesObligatoires();
+        $this->reponsesObligatoires = $this->libellerReponses(obligatoires: true);
+        $this->reponsesFacultatives = $this->libellerReponses(obligatoires: false);
         $this->messages = new ArrayCollection();
         $this->dateDemande = Clock::get()->now();
         $this->expireLe = $estExterne ? null : $this->dateDemande->modify('+7 days');
@@ -355,11 +359,17 @@ class Commande
     public function getReponsesObligatoires(): array
     {
         // Les commandes antérieures à la migration contiennent uniquement les codes des réponses.
-        return $this->reponsesObligatoires ?? $this->libellerReponsesObligatoires();
+        return $this->reponsesObligatoires ?? $this->libellerReponses(obligatoires: true);
+    }
+
+    #[Groups(['commande:liste'])]
+    public function getReponsesFacultatives(): array
+    {
+        return $this->reponsesFacultatives ?? $this->libellerReponses(obligatoires: false);
     }
 
     /** @return list<array{question: string, reponses: list<string>}> */
-    private function libellerReponsesObligatoires(): array
+    private function libellerReponses(bool $obligatoires): array
     {
         if ($this->reponsesForm === []) {
             return [];
@@ -368,7 +378,7 @@ class Commande
         $resultat = [];
         foreach ($this->prestation->getChampsSupplementaires() as $champ) {
             $reponse = $this->reponsesForm[$champ->getId()] ?? null;
-            if (!$champ->estObligatoire() || $reponse === null) {
+            if ($champ->estObligatoire() !== $obligatoires || $reponse === null || $reponse === [] || (is_string($reponse) && trim($reponse) === '')) {
                 continue;
             }
 
