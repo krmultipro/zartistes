@@ -16,6 +16,7 @@ import { Inscription } from './modules/authentification/Inscription.jsx'
 import { Parametres } from './modules/authentification/Parametres.jsx'
 import { ParametresCompte } from './modules/authentification/ParametresCompte.jsx'
 import { ParametresProfil } from './modules/authentification/ParametresProfil.jsx'
+import { ExplorerPrestations } from './modules/prestation/ExplorerPrestations.jsx'
 import { ProfilPublic } from './modules/authentification/ProfilPublic.jsx'
 import { Lien } from './commun/Lien.jsx'
 import { useAdresse } from './navigation.js'
@@ -51,7 +52,6 @@ function ParametresEnTravaux({ titre }) {
 
 // Fonctionnalités des modules Prestation / Commande (coéquipier) ou pas encore prévues côté API.
 const EN_TRAVAUX = {
-  '/explorer': 'Explorer les services',
   '/artistes': 'Les artistes',
   '/commandes': 'Mes commandes',
   '/aide': 'Aide',
@@ -65,6 +65,7 @@ const EN_TRAVAUX = {
 
 const ROUTES = [
   [/^\/$/, () => <Accueil />],
+  [/^\/explorer$/, () => <ExplorerPrestations />],
   [/^\/connexion$/, () => <Connexion />],
   [/^\/inscription$/, () => <Inscription />],
   [/^\/profil\/(\d+)$/, (id) => <ProfilPublic key={id} id={id} />],
