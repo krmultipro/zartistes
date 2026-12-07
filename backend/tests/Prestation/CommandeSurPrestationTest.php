@@ -127,4 +127,26 @@ final class CommandeSurPrestationTest extends PrestationApiTestCase
         self::assertSame('100.00', $this->lireJson()['prixBase']);
         self::assertCount(2, $this->lireJson()['champsSupplementaires']);
     }
+
+    public function testLesDemandesRecuesGardentLesLibellesObligatoiresDeLaCommande(): void
+    {
+        $format = $this->format;
+        $format['estObligatoire'] = true;
+        $this->modifier(['champsSupplementaires' => [$format, $this->dedicace]]);
+        self::assertResponseStatusCodeSame(200);
+        $this->demander([$format['id'] => ['pdf', 'png'], $this->dedicace['id'] => 'Note facultative']);
+        self::assertResponseStatusCodeSame(201);
+        $this->modifier(['champsSupplementaires' => []]);
+        self::assertResponseStatusCodeSame(200);
+
+        $this->em->clear();
+        $this->navigateur->request('GET', '/api/commandes?vue=recues_en_cours', server: [
+            'HTTP_AUTHORIZATION' => 'Bearer '.$this->artiste, 'HTTP_ACCEPT' => 'application/json',
+        ]);
+        self::assertResponseStatusCodeSame(200);
+        $obligatoires = $this->lireJson()[0]['reponsesObligatoires'];
+        self::assertCount(1, $obligatoires);
+        self::assertSame('Formats', $obligatoires[0]['question']);
+        self::assertSame(['PDF', 'PNG'], $obligatoires[0]['reponses']);
+    }
 }

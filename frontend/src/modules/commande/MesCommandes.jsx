@@ -55,6 +55,16 @@ export function MesCommandes({ artiste = false }) {
               </div>
               {artiste && <p><strong>{commande.titrePrestation}</strong></p>}
               {commande.descriptionDemande && <p>{commande.descriptionDemande}</p>}
+              {artiste && commande.reponsesObligatoires?.length > 0 && (
+                <dl className={styles.reponses}>
+                  {commande.reponsesObligatoires.map(({ question, reponses }, index) => (
+                    <div key={index}>
+                      <dt>{question}</dt>
+                      <dd>{reponses.join(' · ')}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
               <time className="za-aide" dateTime={commande.dateDemande}>{formaterDate(commande.dateDemande)}</time>
             </li>
           ))}

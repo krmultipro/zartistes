@@ -5,3 +5,7 @@
   display: grid;
   gap: 1rem;
 }
+
+.reponses { display: grid; gap: .6rem; }
+.reponses dt { font-weight: 600; }
+.reponses dd { margin: 0; white-space: pre-wrap; }
