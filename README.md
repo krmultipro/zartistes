@@ -17,9 +17,14 @@ cd zartist
 
 ```powershell
 docker build -t zartist-php-dev .
+docker run --rm --mount "type=bind,source=${PWD},target=/projet" zartist-php-dev php /projet/scripts/postgresql/identifiants.php
+docker compose up -d --wait database
+docker compose exec -T database sh /docker-entrypoint-initdb.d/10-roles.sh
 docker compose run --rm --no-deps php composer install
 docker compose up -d --wait --no-build
 ```
+
+Le générateur conserve les mots de passe existants dans le fichier local `.env` à la racine du dépôt. Garde ce fichier privé. Sur Linux, lance le générateur avec `php scripts/postgresql/identifiants.php` sur l’hôte, ou ajoute `--user "$(id -u):$(id -g)"` à la commande `docker run` pour que le fichier t’appartienne. Le script PostgreSQL peut être rejoué sur un volume existant. Il met aussi à jour le mot de passe du compte d’administration local `zartist` (par exemple pour pgAdmin). La sauvegarde en ligne de commande utilise toujours ce compte depuis le conteneur PostgreSQL.
 
 Ouvre [localhost:8000](http://localhost:8000). Tu devrais voir la page d’accueil de Symfony.
 
@@ -31,11 +36,12 @@ Pour consulter une prestation, ouvre `GET /api/prestations/{id}`, clique sur **T
 
 ## 3. Préparer ta base de test
 
-Ces commandes créent la base `zartist_test` sur ton PC, ajoutent les tables et vérifient le résultat.
+Le script d’initialisation prépare les deux bases locales `zartist` et `zartist_test`. Le service `migrations` utilise le rôle `zartist_migrations`, propriétaire des tables. Symfony et les workers utilisent `zartist_app`, qui peut lire et écrire les données dans le schéma `public`. Le journal des migrations est réservé au rôle de migration. Les nouveaux objets métier créés par ce rôle dans `public` héritent des droits applicatifs. Pour une future table administrative, retirer ces droits dans la migration qui la crée.
+
+Pour appliquer les migrations de test et vérifier le schéma :
 
 ```powershell
-docker compose exec php php bin/console doctrine:database:create --env=test --if-not-exists
-docker compose exec php php bin/console doctrine:migrations:migrate --env=test --no-interaction
+docker compose run --rm migrations doctrine:migrations:migrate --env=test --no-interaction
 docker compose exec php php bin/console doctrine:schema:validate --env=test
 ```
 
@@ -44,7 +50,7 @@ Si la dernière commande affiche deux fois **[OK]**, ta base de test est prête.
 Le navigateur utilise une autre base locale, `zartist`. La commande suivante y crée les mêmes tables.
 
 ```powershell
-docker compose exec php php bin/console doctrine:migrations:migrate --env=dev --no-interaction
+docker compose run --rm migrations doctrine:migrations:migrate --env=dev --no-interaction
 ```
 
 ### Consulter les propositions et leurs notifications

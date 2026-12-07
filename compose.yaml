@@ -10,13 +10,29 @@ services:
       COMPOSER_HOME: /tmp/composer
       SYMFONY_DOCKER: "0"
       # « database » est le nom du service PostgreSQL sur le réseau Compose.
-      DATABASE_URL: "postgresql://zartist:zartist_dev@database:5432/zartist?serverVersion=16&charset=utf8"
+      DATABASE_URL: "postgresql://zartist_app:${ZARTIST_APP_PASSWORD:?Initialiser les identifiants PostgreSQL}@database:5432/zartist?serverVersion=16&charset=utf8"
     volumes:
       - ./backend:/app
     ports:
       # Le serveur de développement est accessible depuis ton PC.
       - "127.0.0.1:8000:8000"
     command: ["php", "-S", "0.0.0.0:8000", "-t", "public"]
+    depends_on:
+      database:
+        condition: service_healthy
+
+  migrations:
+    profiles: [outils]
+    image: zartist-php-dev
+    pull_policy: never
+    user: "${ZARTIST_UID:-1000}:${ZARTIST_GID:-1000}"
+    environment:
+      SYMFONY_DOCKER: "0"
+      DATABASE_URL: "postgresql://zartist_migrations:${ZARTIST_MIGRATIONS_PASSWORD:?Initialiser les identifiants PostgreSQL}@database:5432/zartist?serverVersion=16&charset=utf8"
+    volumes:
+      - ./backend:/app
+    entrypoint: ["php", "bin/console"]
+    command: ["doctrine:migrations:migrate", "--no-interaction"]
     depends_on:
       database:
         condition: service_healthy
@@ -69,7 +85,9 @@ services:
     environment:
       POSTGRES_DB: zartist
       POSTGRES_USER: zartist
-      POSTGRES_PASSWORD: zartist_dev
+      POSTGRES_PASSWORD: "${ZARTIST_ADMIN_PASSWORD:?Initialiser les identifiants PostgreSQL}"
+      ZARTIST_APP_PASSWORD: "${ZARTIST_APP_PASSWORD:?Initialiser les identifiants PostgreSQL}"
+      ZARTIST_MIGRATIONS_PASSWORD: "${ZARTIST_MIGRATIONS_PASSWORD:?Initialiser les identifiants PostgreSQL}"
     healthcheck:
       test:
         [
@@ -88,6 +106,7 @@ services:
     volumes:
       # Les données survivent à la recréation du conteneur PostgreSQL.
       - postgres_data:/var/lib/postgresql/data
+      - ./scripts/postgresql/configurer.sh:/docker-entrypoint-initdb.d/10-roles.sh:ro
 
 volumes:
   postgres_data:
