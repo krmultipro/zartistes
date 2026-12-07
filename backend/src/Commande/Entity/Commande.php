@@ -18,6 +18,7 @@ use App\Commande\State\CommandeProvider;
 use App\Commande\State\CreerCommandeProcessor;
 use App\Commande\State\ProposerTarifProcessor;
 use App\Prestation\Entity\Prestation;
+use App\Prestation\Enum\TypeChampSupplementaire;
 use App\Commande\Dto\AnnulationDto;
 use App\Commande\Dto\ContreDemandeDto;
 use App\Commande\Dto\DemandeExterneDto;
@@ -49,7 +50,7 @@ use Symfony\Component\Serializer\Attribute\Groups;
             parameters: [
                 'vue' => new QueryParameter(
                     schema: ['type' => 'string', 'enum' => ['achats', 'recues', 'recues_en_cours']],
-                    description: 'Achats du compte, historique reçu ou commandes reçues en cours de suivi dans Zartist.',
+                    description: 'Achats du compte, historique reçu ou demandes externes et commandes internes en cours reçues par l’artiste.',
                 ),
             ],
             name: 'api_commandes_liste',
@@ -230,6 +231,12 @@ class Commande
     #[ORM\Column(nullable: true)]
     private ?DateTimeImmutable $dateValidation = null;
 
+    #[ORM\Column(type: Types::JSONB, nullable: true)]
+    private ?array $reponsesObligatoires = null;
+
+    #[ORM\Column(type: Types::JSONB, nullable: true)]
+    private ?array $reponsesFacultatives = null;
+
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(nullable: true)]
     private ?Utilisateur $annuleePar = null;
@@ -268,6 +275,8 @@ class Commande
         private array $reponsesForm = [],
         #[ORM\Column(type: Types::DECIMAL, precision: 16, scale: 2, nullable: true)]
         private ?string $prixIndicatif = null,
+        #[ORM\Column(length: 180, nullable: true)]
+        private ?string $nomClientExterne = null,
     ) {
         if (trim($descriptionDemande ?? '') === '') {
             throw new InvalidArgumentException('Une demande requiert une description.');
@@ -283,6 +292,8 @@ class Commande
         }
 
         $this->oeuvreFinale = new ArrayCollection();
+        $this->reponsesObligatoires = $this->libellerReponses(obligatoires: true);
+        $this->reponsesFacultatives = $this->libellerReponses(obligatoires: false);
         $this->messages = new ArrayCollection();
         $this->dateDemande = Clock::get()->now();
         $this->expireLe = $estExterne ? null : $this->dateDemande->modify('+7 days');
@@ -328,10 +339,16 @@ class Commande
         return $this->estExterne;
     }
 
-    #[Groups(['commande:detail'])]
+    #[Groups(['commande:detail', 'commande:liste'])]
     public function getEmailClientExterne(): ?string
     {
         return $this->emailClientExterne;
+    }
+
+    #[Groups(['commande:detail', 'commande:liste'])]
+    public function getNomClientExterne(): ?string
+    {
+        return $this->nomClientExterne;
     }
 
     #[Groups(['commande:lire'])]
@@ -344,6 +361,44 @@ class Commande
     public function getReponsesForm(): array
     {
         return $this->reponsesForm;
+    }
+
+    #[Groups(['commande:liste'])]
+    public function getReponsesObligatoires(): array
+    {
+        // Les commandes antérieures à la migration contiennent uniquement les codes des réponses.
+        return $this->reponsesObligatoires ?? $this->libellerReponses(obligatoires: true);
+    }
+
+    #[Groups(['commande:liste'])]
+    public function getReponsesFacultatives(): array
+    {
+        return $this->reponsesFacultatives ?? $this->libellerReponses(obligatoires: false);
+    }
+
+    /** @return list<array{question: string, reponses: list<string>}> */
+    private function libellerReponses(bool $obligatoires): array
+    {
+        if ($this->reponsesForm === []) {
+            return [];
+        }
+
+        $resultat = [];
+        foreach ($this->prestation->getChampsSupplementaires() as $champ) {
+            $reponse = $this->reponsesForm[$champ->getId()] ?? null;
+            if ($champ->estObligatoire() !== $obligatoires || $reponse === null || $reponse === [] || (is_string($reponse) && trim($reponse) === '')) {
+                continue;
+            }
+
+            $valeurs = (array) $reponse;
+            if ($champ->getType() !== TypeChampSupplementaire::TEXTE) {
+                $libelles = array_column($champ->getOptions(), 'libelle', 'code');
+                $valeurs = array_map(static fn (string $code): string => $libelles[$code] ?? $code, $valeurs);
+            }
+            $resultat[] = ['question' => $champ->getCategorie(), 'reponses' => $valeurs];
+        }
+
+        return $resultat;
     }
 
     #[Groups(['commande:lire'])]

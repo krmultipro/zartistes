@@ -26,6 +26,9 @@ final readonly class DemandeExterneDto
         #[Assert\Email]
         #[Assert\Length(max: 180)]
         public string $emailClientExterne = '',
+
+        #[Assert\Length(max: 180)]
+        public ?string $nomClientExterne = null,
     ) {
     }
 }

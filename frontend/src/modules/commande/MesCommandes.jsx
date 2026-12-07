@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Message } from '../../commun/Champ.jsx'
 import { Lien } from '../../commun/Lien.jsx'
 import { formaterDate } from '../../commun/outils.js'
+import { euros } from '../prestation/prix.js'
 import { useAdresse } from '../../navigation.js'
 import { useSession } from '../../session.jsx'
 import { listerMesCommandes } from './commandeApi.js'
@@ -18,6 +19,22 @@ const STATUTS = {
 }
 
 const STATUTS_ARTISTE = { ...STATUTS, DEMANDE: 'Demande reçue', PROPOSITION: 'Proposition envoyée' }
+
+function ReponsesClient({ commande }) {
+  const questions = [...(commande.reponsesObligatoires ?? []), ...(commande.reponsesFacultatives ?? [])]
+  if (!questions.length) return null
+
+  return (
+    <dl className={styles.reponses}>
+      {questions.map(({ question, reponses }, index) => (
+        <div key={index}>
+          <dt>{question}</dt>
+          <dd>{reponses.join(' · ')}</dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
 
 export function MesCommandes({ artiste = false }) {
   const { appeler } = useSession()
@@ -51,10 +68,29 @@ export function MesCommandes({ artiste = false }) {
             <li key={commande.id} className="za-panneau">
               <div className="za-actions">
                 <h2 className="za-sous-titre">Commande n°{commande.id}</h2>
-                <span className="za-badge">{statuts[commande.statut] ?? commande.statut ?? 'Statut indisponible'}</span>
+                <span className="za-badge">{commande.estExterne ? 'Demande externe' : (statuts[commande.statut] ?? commande.statut ?? 'Statut indisponible')}</span>
               </div>
               {artiste && <p><strong>{commande.titrePrestation}</strong></p>}
+              {artiste && commande.estExterne && commande.emailClientExterne && (
+                <p>
+                  Contacter {commande.nomClientExterne || 'le visiteur'} par e-mail :{' '}
+                  <a href={`mailto:${encodeURIComponent(commande.emailClientExterne).replace('%40', '@')}`}>{commande.emailClientExterne}</a>
+                </p>
+              )}
               {commande.descriptionDemande && <p>{commande.descriptionDemande}</p>}
+              {artiste && <ReponsesClient commande={commande} />}
+              <p>
+                <strong>{commande.prixPropose != null ? 'Total proposé' : 'Total indicatif'} : </strong>
+                {commande.prixPropose != null || commande.prixIndicatif != null
+                  ? euros.format(commande.prixPropose ?? commande.prixIndicatif)
+                  : 'Sur devis'}
+              </p>
+              {artiste && !commande.estExterne && commande.statut === 'DEMANDE' && (
+                <div className="za-actions">
+                  <button type="button" className="za-bouton" disabled>Accepter</button>
+                  <button type="button" className="za-bouton za-bouton--secondaire" disabled>Refuser</button>
+                </div>
+              )}
               <time className="za-aide" dateTime={commande.dateDemande}>{formaterDate(commande.dateDemande)}</time>
             </li>
           ))}

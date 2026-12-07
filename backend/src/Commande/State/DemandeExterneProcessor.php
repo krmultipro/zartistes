@@ -41,8 +41,9 @@ final readonly class DemandeExterneProcessor implements ProcessorInterface
             }
             try {
                 $supplements = $this->formulaire->valider($fiche, $data->reponsesForm);
+                $nom = trim($data->nomClientExterne ?? '');
                 $commande = new Commande($fiche, null, $data->descriptionDemande, estExterne: true,
-                    emailClientExterne: $data->emailClientExterne, reference: $data->reference,
+                    emailClientExterne: $data->emailClientExterne, nomClientExterne: $nom === '' ? null : $nom, reference: $data->reference,
                     reponsesForm: $data->reponsesForm, prixIndicatif: PrixIndicatif::calculer($fiche->getPrixBase(), $supplements));
             } catch (\InvalidArgumentException $exception) {
                 throw new UnprocessableEntityHttpException($exception->getMessage(), $exception);
