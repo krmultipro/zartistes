@@ -6,6 +6,7 @@ namespace App\Prestation\Entity;
 
 use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Patch;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\OpenApi\Model\Operation;
@@ -35,6 +36,16 @@ use Symfony\Component\Serializer\Attribute\Groups;
             normalizationContext: ['groups' => ['prestation:lire'], 'skip_null_values' => false],
             provider: PrestationProvider::class,
             name: 'api_prestation_detail',
+        ),
+        new GetCollection(
+            uriTemplate: '/prestations',
+            openapi: new Operation(
+                summary: 'Explorer les prestations actives',
+                description: 'Catalogue public des prestations, des plus récentes aux plus anciennes.',
+            ),
+            order: ['id' => 'DESC'],
+            normalizationContext: ['groups' => ['prestation:catalogue'], 'skip_null_values' => false],
+            name: 'api_prestations_catalogue',
         ),
         new Post(
             uriTemplate: '/prestations',
@@ -115,19 +126,19 @@ class Prestation
         $this->champsSupplementaires = new ArrayCollection();
     }
 
-    #[Groups(['prestation:lire'])]
+    #[Groups(['prestation:lire', 'prestation:catalogue'])]
     public function getId(): ?int
     {
         return $this->id;
     }
 
-    #[Groups(['prestation:lire'])]
+    #[Groups(['prestation:lire', 'prestation:catalogue'])]
     public function getDescription(): ?string
     {
         return $this->description;
     }
 
-    #[Groups(['prestation:lire'])]
+    #[Groups(['prestation:lire', 'prestation:catalogue'])]
     public function getDomaine(): ?string
     {
         return $this->domaine;
@@ -139,13 +150,13 @@ class Prestation
         return $this->conditions;
     }
 
-    #[Groups(['prestation:lire'])]
+    #[Groups(['prestation:lire', 'prestation:catalogue'])]
     public function getPrixBase(): ?string
     {
         return $this->prixBase;
     }
 
-    #[Groups(['prestation:lire'])]
+    #[Groups(['prestation:lire', 'prestation:catalogue'])]
     public function getLiensImage(): array
     {
         return $this->liensImage;
@@ -204,7 +215,7 @@ class Prestation
         return $this->artiste;
     }
 
-    #[Groups(['prestation:lire'])]
+    #[Groups(['prestation:lire', 'prestation:catalogue'])]
     public function getTitre(): string
     {
         return $this->titre;

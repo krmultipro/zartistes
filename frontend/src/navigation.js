@@ -1,29 +1,26 @@
 // Navigation entre les pages sans recharger le navigateur (sans bibliothèque de routage).
 // L'adresse est lue dans window.location ; changer de page = history.pushState + un évènement.
-import { useEffect, useState } from 'react'
+import { useSyncExternalStore } from 'react'
 
 const EVENEMENT = 'zartist:navigation'
 
-function adresseActuelle() {
-  return { chemin: window.location.pathname, recherche: window.location.search }
+function ecouterAdresse(mettreAJour) {
+  window.addEventListener('popstate', mettreAJour)
+  window.addEventListener(EVENEMENT, mettreAJour)
+  return () => {
+    window.removeEventListener('popstate', mettreAJour)
+    window.removeEventListener(EVENEMENT, mettreAJour)
+  }
 }
 
-/** Renvoie le chemin et les paramètres de l'adresse actuelle, et se met à jour quand ils changent. */
+function lireAdresse() {
+  return window.location.href
+}
+
+/** Suit aussi les redirections déclenchées dès le premier affichage d'une page protégée. */
 export function useAdresse() {
-  const [adresse, setAdresse] = useState(adresseActuelle)
-
-  useEffect(() => {
-    const mettreAJour = () => setAdresse(adresseActuelle())
-    // popstate : boutons Précédent / Suivant du navigateur.
-    window.addEventListener('popstate', mettreAJour)
-    window.addEventListener(EVENEMENT, mettreAJour)
-    return () => {
-      window.removeEventListener('popstate', mettreAJour)
-      window.removeEventListener(EVENEMENT, mettreAJour)
-    }
-  }, [])
-
-  return adresse
+  const adresse = new URL(useSyncExternalStore(ecouterAdresse, lireAdresse))
+  return { chemin: adresse.pathname, recherche: adresse.search }
 }
 
 /** Va sur une autre page de l'application. remplacer : ne pas ajouter d'entrée dans l'historique. */

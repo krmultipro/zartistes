@@ -18,10 +18,9 @@ export class ErreurApi extends Error {
  * - methode : GET par défaut.
  * Lance une ErreurApi si le code HTTP n'est pas 2xx.
  */
-export async function appelerApi(chemin, { methode = 'GET', corps, jeton } = {}) {
+export async function appelerApi(chemin, { methode = 'GET', corps, jeton, accept = 'application/json' } = {}) {
   const entetes = {
-    // Sans cet en-tête, API Platform répond en JSON-LD (@context, @id…).
-    Accept: 'application/json',
+    Accept: accept,
   }
   if (corps !== undefined) {
     // PATCH : API Platform attend le format « merge-patch » (seuls les champs envoyés changent).

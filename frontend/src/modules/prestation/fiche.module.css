@@ -1,0 +1,9 @@
+.fiche { margin-top: 1.5rem; overflow-wrap: anywhere; }
+.fiche header { display: grid; justify-items: start; gap: .5rem; }
+.fiche header strong { color: var(--za-encre); font-size: 1.25rem; }
+.fiche section p { white-space: pre-line; }
+.fiche section > :last-child { margin-bottom: 0; }
+.image { width: 100%; max-height: 24rem; object-fit: contain; margin-bottom: 1rem; }
+.options { display: grid; gap: 1rem; list-style: none; padding: 0; }
+.options h3 { margin: 0; font-size: 1.05rem; }
+.options ul { margin-top: .5rem; }
