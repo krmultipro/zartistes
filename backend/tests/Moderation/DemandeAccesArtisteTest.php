@@ -89,6 +89,9 @@ final class DemandeAccesArtisteTest extends ZartistApiTestCase
         self::assertResponseIsSuccessful();
         self::assertSame('ACCEPTEE', $reponse['statut']);
         self::assertSame('Bienvenue sur Zartist !', $reponse['messageAdmin']);
+        // Demande acceptée : le SIRET (donnée publique) est conservé, le justificatif effacé.
+        self::assertSame('73282932000074', $reponse['siret']);
+        self::assertNull($reponse['justificatif'] ?? null);
 
         // Le rôle est effectif tout de suite, avec le jeton obtenu AVANT l'acceptation.
         $moi = $this->requete('GET', '/api/moi', jeton: $jetonClient);
@@ -124,6 +127,12 @@ final class DemandeAccesArtisteTest extends ZartistApiTestCase
         $mesDemandes = $this->requete('GET', '/api/moi/demandes-acces', jeton: $jetonClient);
         self::assertSame('REFUSEE', $mesDemandes[0]['statut']);
         self::assertSame('Portfolio insuffisant.', $mesDemandes[0]['messageAdmin']);
+        // Demande refusée : le SIRET n'est plus conservé (RGPD, limitation de la conservation).
+        self::assertNull($mesDemandes[0]['siret'] ?? null);
+        self::assertSame(0, (int) $this->em->getConnection()->fetchOne(
+            'SELECT COUNT(*) FROM demande_acces_artiste WHERE id = ? AND siret IS NOT NULL',
+            [$id],
+        ));
 
         $this->requete('POST', '/api/demandes-acces', $this->demandeValide(), $jetonClient);
         self::assertResponseStatusCodeSame(Response::HTTP_CREATED);

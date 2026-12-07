@@ -8,6 +8,9 @@ doctrine:
 
         profiling_collect_backtrace: '%kernel.debug%'
         use_savepoints: true
+        # journal_audit est tenue par un trigger PostgreSQL (migration Version20261207140000), sans entité :
+        # Doctrine l'ignore, sinon il proposerait de la supprimer à chaque comparaison de schéma.
+        schema_filter: ~^(?!journal_audit$)~
     orm:
         auto_generate_proxy_classes: true
         enable_lazy_ghost_objects: true

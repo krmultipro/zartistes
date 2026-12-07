@@ -69,7 +69,7 @@ final class TraiterDemandeAccesProcessor implements ProcessorInterface
             }
 
             // TODO (notifications) : envoyer le message à l'utilisateur par email / notification.
-            // TODO (CDC §4) : supprimer les justificatifs après traitement, sous réserve des obligations légales.
+            // CDC §4 : le justificatif (et le SIRET d'une demande refusée) est effacé par accepter()/refuser().
 
             // Tout est enregistré ensemble : jamais de rôle sans profil, ou l'inverse.
             $this->em->flush();

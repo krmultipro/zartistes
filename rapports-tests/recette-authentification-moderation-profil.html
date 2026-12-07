@@ -77,8 +77,8 @@
     <div class="projet">Zartist / MSP2 · dossier CDA, bloc 2</div>
     <h1>Recette Authentification, Profil et Modération</h1>
     <p class="meta">Exécution du <time datetime="2026-12-04">4 décembre 2026</time> sur la base <code>zartist_test</code> (PostgreSQL 16) · PHPUnit 11.5.58 · Symfony 7.4 / API Platform</p>
-    <p><strong>41 tests réussis : 7 unitaires, 31 fonctionnels et de sécurité sur l'API, 3 d'accès simultanés.</strong></p>
-    <div class="bilan" aria-label="Résultat de la suite PHPUnit">41 tests · 235 assertions · 0 échec · 0 erreur · 0 test ignoré · durée 6 min 48 s</div>
+    <p><strong>46 tests réussis : 8 unitaires, 31 fonctionnels et de sécurité sur l'API, 4 sur les contraintes de la base, 3 d'accès simultanés.</strong></p>
+    <div class="bilan" aria-label="Résultat de la suite PHPUnit">Suite complète du projet (ces 46 tests et ceux des autres modules) : 93 tests · 805 assertions · 0 échec · 0 erreur · 0 test ignoré · durée 26 min 11 s</div>
     <p class="meta">Commande pour rejouer la recette :</p>
     <pre><code>docker compose exec php php bin/phpunit --testdox tests/Unitaire tests/Authentification tests/Profil tests/Moderation tests/Concurrence</code></pre>
   </header>
@@ -89,6 +89,7 @@
     <ol>
       <li><strong>Tests unitaires</strong> (<code>tests/Unitaire</code>, classe <code>TestCase</code>) : une règle métier testée seule, sans base de données ni serveur. Ils s'exécutent en quelques millisecondes.</li>
       <li><strong>Tests fonctionnels et de sécurité de l'API</strong> (<code>ZartistApiTestCase</code>) : de vraies requêtes HTTP envoyées à l'application, avec un vrai jeton JWT, sur la base de test. Chaque test s'exécute dans une transaction annulée à la fin : la base reste propre.</li>
+      <li><strong>Tests des contraintes de la base</strong> (<code>ContraintesBaseDemandeAccesTest</code>) : des lignes interdites sont écrites directement en SQL, sans passer par l'application. La base doit les refuser seule.</li>
       <li><strong>Tests d'accès simultanés</strong> (<code>tests/Concurrence</code>) : une seconde connexion PostgreSQL joue la requête concurrente (verrou ou insertion non validée) pendant l'appel à l'API.</li>
       <li><strong>Vérification par mutation</strong> : on introduit volontairement un bug dans le code surveillé par chaque test, puis on vérifie que ce test échoue. Cela prouve que les tests protègent réellement le code.</li>
     </ol>
@@ -96,15 +97,16 @@
       <table>
         <thead><tr><th>Module</th><th>Fichier de test</th><th>Type</th><th class="nb">Tests</th><th>Résultat</th></tr></thead>
         <tbody>
-          <tr><td>Règles métier</td><td><code>Unitaire/RolesEtDemandesTest.php</code></td><td>Unitaire</td><td class="nb">4</td><td><span class="statut">Réussi</span></td></tr>
+          <tr><td>Règles métier</td><td><code>Unitaire/RolesEtDemandesTest.php</code></td><td>Unitaire</td><td class="nb">5</td><td><span class="statut">Réussi</span></td></tr>
           <tr><td>Erreurs de base de données</td><td><code>Unitaire/ConflitBaseDeDonneesListenerTest.php</code></td><td>Unitaire</td><td class="nb">3</td><td><span class="statut">Réussi</span></td></tr>
           <tr><td>Inscription et connexion</td><td><code>Authentification/InscriptionConnexionTest.php</code></td><td>Fonctionnel + sécurité</td><td class="nb">9</td><td><span class="statut">Réussi</span></td></tr>
           <tr><td>Comptes sanctionnés</td><td><code>Authentification/SanctionTest.php</code></td><td>Sécurité</td><td class="nb">4</td><td><span class="statut">Réussi</span></td></tr>
           <tr><td>Gestion du compte (RGPD)</td><td><code>Authentification/GestionCompteTest.php</code></td><td>Fonctionnel + sécurité</td><td class="nb">5</td><td><span class="statut">Réussi</span></td></tr>
           <tr><td>Profils</td><td><code>Profil/ProfilTest.php</code></td><td>Fonctionnel + confidentialité</td><td class="nb">5</td><td><span class="statut">Réussi</span></td></tr>
           <tr><td>Demandes d'accès artiste</td><td><code>Moderation/DemandeAccesArtisteTest.php</code></td><td>Fonctionnel + sécurité</td><td class="nb">8</td><td><span class="statut">Réussi</span></td></tr>
+          <tr><td>Contraintes de la base</td><td><code>Moderation/ContraintesBaseDemandeAccesTest.php</code></td><td>Intégrité (base)</td><td class="nb">4</td><td><span class="statut">Réussi</span></td></tr>
           <tr><td>Accès simultanés</td><td><code>Concurrence/AccesSimultanesTest.php</code></td><td>Intégrité</td><td class="nb">3</td><td><span class="statut">Réussi</span></td></tr>
-          <tr><th scope="row" colspan="3">Total</th><td class="nb"><strong>41</strong></td><td><span class="statut">Réussi</span></td></tr>
+          <tr><th scope="row" colspan="3">Total</th><td class="nb"><strong>46</strong></td><td><span class="statut">Réussi</span></td></tr>
         </tbody>
       </table>
     </div>
@@ -166,7 +168,7 @@ if (!\in_array($role, $rolesStockes, true)) {
       <dl>
         <div><dt>Règle</dt><dd><p><span class="regle">CDC §4</span> Une décision de l'administrateur est définitive (statut, message, date).</p></dd></div>
         <div><dt>Test</dt><dd><code>tests/Unitaire/RolesEtDemandesTest.php:57</code> · <code>testUneDemandeTraiteeEnregistreLaDecisionEtNePeutPlusChanger</code></dd></div>
-        <div><dt>Code testé</dt><dd><code>src/Moderation/Entity/DemandeAccesArtiste.php:198</code>
+        <div><dt>Code testé</dt><dd><code>src/Moderation/Entity/DemandeAccesArtiste.php:229</code>
 <pre><code>if (!$this->estEnAttente()) {
     throw new \LogicException('Cette demande a déjà été traitée.');
 }
@@ -174,6 +176,21 @@ $this->statut = $decision;
 $this->messageAdmin = $message;
 $this->dateTraitement = new DateTimeImmutable();</code></pre></dd></div>
         <div><dt>Mutation</dt><dd>M28 : une demande traitée peut être retraitée → test en échec.</dd></div>
+        <div><dt>Verdict</dt><dd><span class="statut">Réussi</span></dd></div>
+      </dl>
+    </section>
+
+    <section class="cas">
+      <h3><span class="id">UNIT-08</span>Les pièces justificatives sont effacées après le traitement</h3>
+      <dl>
+        <div><dt>Règle</dt><dd><p><span class="regle">CDC §4</span> <span class="regle">RGPD art. 5.1.e</span> Limitation de la conservation : les pièces ne servent qu'à prendre la décision. Le justificatif est effacé dans tous les cas. Le SIRET est effacé en cas de refus ; il est conservé si la demande est acceptée, car c'est une donnée publique (répertoire SIRENE) qui prouve le statut professionnel de l'artiste.</p></dd></div>
+        <div><dt>Test</dt><dd><code>tests/Unitaire/RolesEtDemandesTest.php:72</code> · <code>testLesPiecesJustificativesSontEffaceesApresLeTraitement</code></dd></div>
+        <div><dt>Code testé</dt><dd><code>src/Moderation/Entity/DemandeAccesArtiste.php</code>, méthode <code>traiter()</code>
+<pre><code>$this->justificatif = null;
+if ($decision === StatutAcces::REFUSEE) {
+    $this->siret = null;
+}</code></pre></dd></div>
+        <div><dt>Mutation</dt><dd>M46 : le justificatif n'est plus effacé → test en échec.</dd></div>
         <div><dt>Verdict</dt><dd><span class="statut">Réussi</span></dd></div>
       </dl>
     </section>
@@ -513,7 +530,7 @@ $utilisateur->anonymiser(email: 'supprimé-'.$id.'@zartist.invalid', …);
       <dl>
         <div><dt>Règle</dt><dd><p><span class="regle">RM01</span> Profil consultable sans compte. <span class="regle">Confidentialité</span> Ni email, ni rôles, ni mot de passe, ni état de vérification.</p></dd></div>
         <div><dt>Test</dt><dd><code>tests/Profil/ProfilTest.php:58</code> · <code>testLeProfilPublicNExposePasLesDonneesPersonnelles</code></dd></div>
-        <div><dt>Code testé</dt><dd><code>src/Authentification/Entity/Utilisateur.php:135</code> : les données personnelles sont dans un groupe réservé à l'utilisateur lui-même
+        <div><dt>Code testé</dt><dd><code>src/Authentification/Entity/Utilisateur.php:136</code> : les données personnelles sont dans un groupe réservé à l'utilisateur lui-même
 <pre><code>#[Groups(['utilisateur:prive'])]
 private ?string $email = null;</code></pre></dd></div>
         <div><dt>Mutation</dt><dd>M14 : l'email apparaît dans le profil public → test en échec.</dd></div>
@@ -592,7 +609,7 @@ private ?string $email = null;</code></pre></dd></div>
         <div><dt>Règle</dt><dd><p><span class="regle">RM10</span> La modération est réservée à l'administrateur. <span class="regle">Confidentialité</span> Le détail d'une demande (SIRET, justificatif) n'est visible que par son auteur et l'administrateur.</p></dd></div>
         <div><dt>Test</dt><dd><code>tests/Moderation/DemandeAccesArtisteTest.php:59</code> · <code>testSeulUnAdministrateurVoitEtTraiteLesDemandes</code></dd></div>
         <div><dt>Attendu</dt><dd><p>403 pour un client sur la liste et sur le traitement (il ne peut pas s'accepter lui-même) ; 403 pour un autre utilisateur sur le détail ; 200 pour l'administrateur.</p></dd></div>
-        <div><dt>Code testé</dt><dd><code>src/Moderation/Entity/DemandeAccesArtiste.php:60</code> et <code>:67</code>
+        <div><dt>Code testé</dt><dd><code>src/Moderation/Entity/DemandeAccesArtiste.php:73</code> et <code>:84</code>
 <pre><code>security: "is_granted('ROLE_ADMIN')",
 …
 security: "is_granted('ROLE_ADMIN') or object.getUtilisateur() == user",</code></pre></dd></div>
@@ -610,7 +627,8 @@ security: "is_granted('ROLE_ADMIN') or object.getUtilisateur() == user",</code><
 <pre><code>$demande->accepter($data->message);
 $this->roles->ajouterRole($utilisateur, 'ROLE_ARTISTE');
 $this->profils->pourUtilisateur($utilisateur, (string) $data->domaine);</code></pre></dd></div>
-        <div><dt>Mutation</dt><dd>M20 : l'acceptation n'ajoute plus ROLE_ARTISTE → test en échec.</dd></div>
+        <div><dt>Attendu</dt><dd><p>200, statut <code>ACCEPTEE</code>, rôle artiste visible avec l'ancien jeton, profil créé avec le domaine. Le SIRET est conservé et le justificatif effacé.</p></dd></div>
+        <div><dt>Mutation</dt><dd>M20 (l'acceptation n'ajoute plus ROLE_ARTISTE) et M48 (le SIRET d'une demande acceptée est aussi effacé) → test en échec.</dd></div>
         <div><dt>Verdict</dt><dd><span class="statut">Réussi</span></dd></div>
       </dl>
     </section>
@@ -619,7 +637,7 @@ $this->profils->pourUtilisateur($utilisateur, (string) $data->domaine);</code></
       <h3><span class="id">MOD-05</span>Une demande déjà traitée ne peut pas être retraitée</h3>
       <dl>
         <div><dt>Règle</dt><dd><p><span class="regle">Intégrité</span> Une décision est définitive (voir aussi UNIT-04 et CONC-01).</p></dd></div>
-        <div><dt>Test</dt><dd><code>tests/Moderation/DemandeAccesArtisteTest.php:101</code> · <code>testUneDemandeDejaTraiteeNePeutPasEtreRetraitee</code></dd></div>
+        <div><dt>Test</dt><dd><code>tests/Moderation/DemandeAccesArtisteTest.php:104</code> · <code>testUneDemandeDejaTraiteeNePeutPasEtreRetraitee</code></dd></div>
         <div><dt>Code testé</dt><dd><code>src/Moderation/State/TraiterDemandeAccesProcessor.php:58</code>
 <pre><code>if (!$demande->estEnAttente()) {
     throw new ConflictHttpException('Cette demande a déjà été traitée.');
@@ -633,9 +651,10 @@ $this->profils->pourUtilisateur($utilisateur, (string) $data->domaine);</code></
       <h3><span class="id">MOD-06</span>Après un refus, le motif est visible et une nouvelle demande est possible</h3>
       <dl>
         <div><dt>Règle</dt><dd><p><span class="regle">CDC §4</span> L'utilisateur est informé du motif et peut refaire une demande.</p></dd></div>
-        <div><dt>Test</dt><dd><code>tests/Moderation/DemandeAccesArtisteTest.php:117</code> · <code>testApresUnRefusLeMotifEstVisibleEtUneNouvelleDemandeEstPossible</code></dd></div>
+        <div><dt>Test</dt><dd><code>tests/Moderation/DemandeAccesArtisteTest.php:120</code> · <code>testApresUnRefusLeMotifEstVisibleEtUneNouvelleDemandeEstPossible</code></dd></div>
         <div><dt>Code testé</dt><dd><code>src/Moderation/State/MesDemandesAccesProvider.php</code> (« mes demandes » uniquement) et champ <code>messageAdmin</code> de <code>DemandeAccesArtiste</code>.</dd></div>
-        <div><dt>Mutation</dt><dd>M22 : le motif du refus n'est pas enregistré → test en échec.</dd></div>
+        <div><dt>Attendu</dt><dd><p>Le motif apparaît dans « mes demandes », le SIRET n'est plus conservé en base, et une nouvelle demande donne 201.</p></dd></div>
+        <div><dt>Mutation</dt><dd>M22 (le motif du refus n'est pas enregistré) et M47 (le SIRET d'une demande refusée est conservé) → test en échec.</dd></div>
         <div><dt>Verdict</dt><dd><span class="statut">Réussi</span></dd></div>
       </dl>
     </section>
@@ -644,7 +663,7 @@ $this->profils->pourUtilisateur($utilisateur, (string) $data->domaine);</code></
       <h3><span class="id">MOD-07</span>Accepter sans domaine ou avec un domaine inconnu est refusé</h3>
       <dl>
         <div><dt>Règle</dt><dd><p><span class="regle">Validation des entrées</span> Le domaine est obligatoire à l'acceptation et choisi dans une liste fermée.</p></dd></div>
-        <div><dt>Test</dt><dd><code>tests/Moderation/DemandeAccesArtisteTest.php:132</code> · <code>testAccepterSansDomaineOuAvecUnDomaineInconnuEstRefuse</code></dd></div>
+        <div><dt>Test</dt><dd><code>tests/Moderation/DemandeAccesArtisteTest.php:141</code> · <code>testAccepterSansDomaineOuAvecUnDomaineInconnuEstRefuse</code></dd></div>
         <div><dt>Code testé</dt><dd><code>src/Moderation/Dto/TraitementDemandeDto.php:35</code>
 <pre><code>#[Assert\When(
     …
@@ -659,7 +678,7 @@ $this->profils->pourUtilisateur($utilisateur, (string) $data->domaine);</code></
       <h3><span class="id">MOD-08</span>Des demandes suspendues bloquent une nouvelle demande</h3>
       <dl>
         <div><dt>Règle</dt><dd><p><span class="regle">CDC §4</span> Après des refus répétés, la modération peut suspendre temporairement les demandes.</p></dd></div>
-        <div><dt>Test</dt><dd><code>tests/Moderation/DemandeAccesArtisteTest.php:146</code> · <code>testDesDemandesSuspenduesBloquentUneNouvelleDemande</code></dd></div>
+        <div><dt>Test</dt><dd><code>tests/Moderation/DemandeAccesArtisteTest.php:155</code> · <code>testDesDemandesSuspenduesBloquentUneNouvelleDemande</code></dd></div>
         <div><dt>Attendu</dt><dd><p>403 avec « suspendues jusqu'au 15/01/2030 à 10:00 » (heure de La Réunion).</p></dd></div>
         <div><dt>Code testé</dt><dd><code>src/Moderation/State/CreerDemandeAccesProcessor.php:71</code>
 <pre><code>$suspension = $this->sanctions->trouverSanctionActive($utilisateur, 'SUSPENSION_DEMANDES');
@@ -671,10 +690,70 @@ if ($suspension !== null) {
     </section>
   </article>
 
+  <!-- ============================ CONTRAINTES DE LA BASE ============================ -->
+  <article aria-labelledby="base">
+    <div class="intro">
+      <h2 id="base">7 · Intégrité assurée par la base</h2>
+      <p>Ces règles sont vérifiées par PostgreSQL lui-même : elles tiennent même si une requête contourne l'application (script, import, bug d'un autre module). Chaque ligne interdite est écrite directement en SQL. Elle est jouée dans un point de sauvegarde (<code>SAVEPOINT</code>), que PostgreSQL annule seul après le refus.</p>
+      <p>Code testé : <code>migrations/Version20261204140000.php</code> (index unique partiel et trois contraintes <code>CHECK</code>). Codes d'erreur attendus : <code>23505</code> pour un doublon, <code>23514</code> pour un <code>CHECK</code> non respecté.</p>
+    </div>
+
+    <section class="cas">
+      <h3><span class="id">BASE-01</span>La base refuse une seconde demande en attente pour le même utilisateur</h3>
+      <dl>
+        <div><dt>Règle</dt><dd><p><span class="regle">CDC §4</span> Une seule demande en cours par utilisateur, garantie aussi en base (voir MOD-01 et CONC-02 pour l'application).</p></dd></div>
+        <div><dt>Test</dt><dd><code>tests/Moderation/ContraintesBaseDemandeAccesTest.php:55</code> · <code>testLaBaseRefuseUneSecondeDemandeEnAttentePourLeMemeUtilisateur</code></dd></div>
+        <div><dt>Attendu</dt><dd><p>Seconde demande en attente refusée (23505). Les demandes refusées, aussi nombreuses soient-elles, et la demande en attente d'un autre utilisateur sont acceptées : l'index est « partiel ».</p></dd></div>
+        <div><dt>Code testé</dt><dd>
+<pre><code>CREATE UNIQUE INDEX demande_une_seule_en_attente ON demande_acces_artiste (utilisateur_id)
+    WHERE ((statut)::text = 'EN_ATTENTE'::text)</code></pre></dd></div>
+        <div><dt>Mutation</dt><dd>M49 : index supprimé → test en échec.</dd></div>
+        <div><dt>Verdict</dt><dd><span class="statut">Réussi</span></dd></div>
+      </dl>
+    </section>
+
+    <section class="cas">
+      <h3><span class="id">BASE-02</span>La base refuse un statut inconnu</h3>
+      <dl>
+        <div><dt>Règle</dt><dd><p><span class="regle">Intégrité</span> Seules les trois valeurs de l'enum <code>StatutAcces</code> sont possibles.</p></dd></div>
+        <div><dt>Test</dt><dd><code>tests/Moderation/ContraintesBaseDemandeAccesTest.php:72</code> · <code>testLaBaseRefuseUnStatutInconnu</code></dd></div>
+        <div><dt>Code testé</dt><dd>
+<pre><code>CHECK (statut IN ('EN_ATTENTE', 'ACCEPTEE', 'REFUSEE'))</code></pre></dd></div>
+        <div><dt>Mutation</dt><dd>M50 : contrainte supprimée → test en échec. Au premier passage, cette mutation a <strong>survécu</strong>. La ligne de test n'avait pas de date de traitement : elle était refusée par une autre contrainte (BASE-04), et le test passait pour une mauvaise raison. Le test fournit maintenant une date, pour que seul le <code>CHECK</code> du statut puisse refuser la ligne. La mutation rejouée est détectée.</dd></div>
+        <div><dt>Verdict</dt><dd><span class="statut">Réussi</span></dd></div>
+      </dl>
+    </section>
+
+    <section class="cas">
+      <h3><span class="id">BASE-03</span>La base refuse un SIRET mal formé</h3>
+      <dl>
+        <div><dt>Règle</dt><dd><p><span class="regle">Intégrité</span> Un SIRET fait exactement 14 chiffres (la clé de Luhn reste vérifiée par l'application, voir MOD-02).</p></dd></div>
+        <div><dt>Test</dt><dd><code>tests/Moderation/ContraintesBaseDemandeAccesTest.php:85</code> · <code>testLaBaseRefuseUnSiretMalForme</code></dd></div>
+        <div><dt>Attendu</dt><dd><p>13 chiffres refusé, une lettre refusée, 14 chiffres accepté.</p></dd></div>
+        <div><dt>Code testé</dt><dd>
+<pre><code>CHECK (siret IS NULL OR siret ~ '^[0-9]{14}$')</code></pre></dd></div>
+        <div><dt>Mutation</dt><dd>M51 : contrainte supprimée → test en échec.</dd></div>
+        <div><dt>Verdict</dt><dd><span class="statut">Réussi</span></dd></div>
+      </dl>
+    </section>
+
+    <section class="cas">
+      <h3><span class="id">BASE-04</span>Une demande traitée a une date de traitement, une demande en attente n'en a pas</h3>
+      <dl>
+        <div><dt>Règle</dt><dd><p><span class="regle">Intégrité</span> Cohérence entre deux colonnes : pas de décision sans date, pas de date sans décision.</p></dd></div>
+        <div><dt>Test</dt><dd><code>tests/Moderation/ContraintesBaseDemandeAccesTest.php:94</code> · <code>testUneDemandeTraiteeDoitAvoirUneDateDeTraitementEtUneDemandeEnAttenteAucune</code></dd></div>
+        <div><dt>Code testé</dt><dd>
+<pre><code>CHECK ((statut = 'EN_ATTENTE') = (date_traitement IS NULL))</code></pre></dd></div>
+        <div><dt>Mutation</dt><dd>M52 : contrainte supprimée → test en échec.</dd></div>
+        <div><dt>Verdict</dt><dd><span class="statut">Réussi</span></dd></div>
+      </dl>
+    </section>
+  </article>
+
   <!-- ============================ CONCURRENCE ============================ -->
   <article aria-labelledby="concurrence">
     <div class="intro">
-      <h2 id="concurrence">7 · Accès simultanés</h2>
+      <h2 id="concurrence">8 · Accès simultanés</h2>
       <p>Une seconde connexion PostgreSQL joue « l'autre requête » : elle pose un verrou ou insère une ligne sans valider. L'application abandonne une attente de verrou au bout de 300 ms (<code>SET lock_timeout</code>, réglage du test uniquement). Les données sont réellement validées puis supprimées à la fin du test.</p>
     </div>
 
@@ -720,7 +799,7 @@ $demande = $this->em->find(DemandeAccesArtiste::class, $uriVariables['id'] ?? 0,
   <!-- ============================ MUTATION ============================ -->
   <article aria-labelledby="mutation">
     <div class="intro">
-      <h2 id="mutation">8 · Preuve que les tests savent échouer</h2>
+      <h2 id="mutation">9 · Preuve que les tests savent échouer</h2>
       <p>Un test qui passe toujours ne protège de rien. Pour chaque test, un script sans bibliothèque externe :</p>
     </div>
     <ol>
@@ -729,8 +808,9 @@ $demande = $this->em->find(DemandeAccesArtiste::class, $uriVariables['id'] ?? 0,
       <li>lance ce test seul et vérifie qu'il échoue ;</li>
       <li>restaure le fichier, puis compare tous les fichiers à leur sauvegarde par empreinte SHA-256.</li>
     </ol>
-    <div class="bilan">45 mutations · 45 détectées · 0 survivante · 21 fichiers restaurés à l'identique</div>
-    <p>Le numéro de mutation (M01 à M45) est indiqué dans chaque fiche. Limite connue : la partie « jeton falsifié » d'AUTH-09 vérifie la bibliothèque LexikJWT, pas le code du projet ; aucune mutation du projet ne peut la casser.</p>
+    <p>Pour les contraintes de la base (M49 à M52), le « bug » consiste à supprimer la contrainte dans la base de test le temps du test, puis à la recréer.</p>
+    <div class="bilan">52 mutations · 52 détectées · 0 survivante</div>
+    <p>Le numéro de mutation (M01 à M52) est indiqué dans chaque fiche. La vérification a fait apparaître un test qui passait pour une mauvaise raison : il a été corrigé (voir BASE-02). Limite connue : la partie « jeton falsifié » d'AUTH-09 vérifie la bibliothèque LexikJWT, pas le code du projet ; aucune mutation du projet ne peut la casser.</p>
   </article>
 
   <!-- ============================ LIMITES ============================ -->
@@ -738,8 +818,9 @@ $demande = $this->em->find(DemandeAccesArtiste::class, $uriVariables['id'] ?? 0,
     <h2 id="limites">Hors périmètre de cette recette</h2>
     <ul>
       <li>Mot de passe oublié et vérification de l'email : fonctionnalités reportées, non développées.</li>
-      <li>Suppression des justificatifs après traitement d'une demande (CDC §4) : prévue, pas encore développée.</li>
-      <li>Commande <code>app:creer-admin</code> et jeu d'essai (fixtures) : vérifiés manuellement, sans test automatisé.</li>
+      <li>Commande <code>app:creer-admin</code> : vérifiée manuellement, sans test automatisé.</li>
+      <li>Jeu d'essai (<code>UtilisateurFixtures</code> : comptes, sanctions et une demande d'accès par cas) : chargé dans une base vierge et contrôlé par requête SQL. Les fixtures respectent les contraintes de la base. Pas de test automatisé.</li>
+      <li>Justificatif envoyé en fichier : aujourd'hui, c'est un lien <code>https://</code> ; il est effacé de la base au traitement. Quand le stockage de fichiers arrivera, le fichier devra aussi être supprimé.</li>
       <li>Modules Prestation, Commande et Paiement : voir le rapport <a href="index.html">Recette Prestation et Commande</a>.</li>
     </ul>
   </article>

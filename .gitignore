@@ -1,2 +1,3 @@
 # Identifiants PostgreSQL propres à ce poste, chargés par Docker Compose.
 /.env
+/zartist.dump
