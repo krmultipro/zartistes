@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Message } from '../../commun/Champ.jsx'
 import { Lien } from '../../commun/Lien.jsx'
 import { formaterDate } from '../../commun/outils.js'
+import { euros } from '../prestation/prix.js'
 import { useAdresse } from '../../navigation.js'
 import { useSession } from '../../session.jsx'
 import { listerMesCommandes } from './commandeApi.js'
@@ -71,7 +72,23 @@ export function MesCommandes({ artiste = false }) {
               </div>
               {artiste && <p><strong>{commande.titrePrestation}</strong></p>}
               {commande.descriptionDemande && <p>{commande.descriptionDemande}</p>}
-              {artiste && <ReponsesClient commande={commande} />}
+              {artiste && (
+                <>
+                  <ReponsesClient commande={commande} />
+                  <p>
+                    <strong>{commande.prixPropose != null ? 'Total proposé' : 'Total indicatif'} : </strong>
+                    {commande.prixPropose != null || commande.prixIndicatif != null
+                      ? euros.format(commande.prixPropose ?? commande.prixIndicatif)
+                      : 'Sur devis'}
+                  </p>
+                  {commande.statut === 'DEMANDE' && (
+                    <div className="za-actions">
+                      <button type="button" className="za-bouton" disabled>Accepter</button>
+                      <button type="button" className="za-bouton za-bouton--secondaire" disabled>Refuser</button>
+                    </div>
+                  )}
+                </>
+              )}
               <time className="za-aide" dateTime={commande.dateDemande}>{formaterDate(commande.dateDemande)}</time>
             </li>
           ))}
