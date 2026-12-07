@@ -105,6 +105,14 @@ use Symfony\Component\Serializer\Attribute\Groups;
 )]
 #[ApiFilter(BackedEnumFilter::class, properties: ['statut'])]
 #[ORM\Entity]
+// Intégrité garantie PAR LA BASE (même hors de l'application) : une seule demande EN_ATTENTE par
+// utilisateur. Index unique « partiel » : il ne porte que sur les lignes qui vérifient la condition WHERE.
+// Les contraintes CHECK (statut, format du SIRET) sont dans la migration Version20261204140000.
+#[ORM\UniqueConstraint(
+    name: 'demande_une_seule_en_attente',
+    columns: ['utilisateur_id'],
+    options: ['where' => "((statut)::text = 'EN_ATTENTE'::text)"],
+)]
 class DemandeAccesArtiste
 {
     #[ORM\Id]
@@ -224,5 +232,14 @@ class DemandeAccesArtiste
         $this->statut = $decision;
         $this->messageAdmin = $message;
         $this->dateTraitement = new DateTimeImmutable();
+
+        // RGPD (limitation de la conservation) + CDC §4 : les pièces ne servent qu'à prendre la décision.
+        // - Le justificatif (domicile, scolarité…) est effacé dans tous les cas.
+        // - Le SIRET est effacé en cas de refus. Accepté, il est conservé : c'est une donnée publique
+        //   (répertoire SIRENE) qui prouve le statut professionnel de l'artiste.
+        $this->justificatif = null;
+        if ($decision === StatutAcces::REFUSEE) {
+            $this->siret = null;
+        }
     }
 }

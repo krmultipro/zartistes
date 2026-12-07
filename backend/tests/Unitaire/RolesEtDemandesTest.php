@@ -68,4 +68,28 @@ final class RolesEtDemandesTest extends TestCase
         $this->expectException(\LogicException::class);
         $demande->accepter('Finalement oui.');
     }
+
+    public function testLesPiecesJustificativesSontEffaceesApresLeTraitement(): void
+    {
+        // CDC §4 + RGPD (limitation de la conservation) : les pièces ne servent qu'à décider.
+        $nouvelleDemande = fn (): DemandeAccesArtiste => new DemandeAccesArtiste(
+            $this->utilisateur(),
+            'Présentation',
+            'https://portfolio.exemple.re',
+            siret: '73282932000074',
+            justificatif: 'https://stockage.exemple.re/domicile.pdf',
+        );
+
+        // Acceptée : le justificatif est effacé, le SIRET (donnée publique) est conservé.
+        $acceptee = $nouvelleDemande();
+        $acceptee->accepter('Bienvenue');
+        self::assertNull($acceptee->getJustificatif());
+        self::assertSame('73282932000074', $acceptee->getSiret());
+
+        // Refusée : plus aucune pièce n'est conservée.
+        $refusee = $nouvelleDemande();
+        $refusee->refuser('Portfolio insuffisant.');
+        self::assertNull($refusee->getJustificatif());
+        self::assertNull($refusee->getSiret());
+    }
 }
