@@ -1,0 +1,53 @@
+/* Styles partagés par les composants de src/commun (complètent les classes za-… de App.css). */
+.obligatoire { color: var(--za-secondaire); font-size: .875rem; font-weight: 400; }
+.aide { color: var(--za-secondaire); font-size: .875rem; }
+
+.alerte, .succes {
+  margin: 0;
+  padding: .75rem 1rem;
+  border-radius: var(--za-rayon);
+  border: 1px solid;
+}
+.alerte { color: var(--za-erreur); background: #fbeeec; border-color: #e7b9b3; }
+.succes { color: var(--za-encre); background: var(--za-succes); border-color: var(--za-bordure); }
+
+/* Lien « Aller au contenu » : visible seulement au clavier (accessibilité). */
+.evitement { position: absolute; left: -999px; top: .5rem; z-index: 10; padding: .5rem 1rem; background: white; }
+.evitement:focus { left: .5rem; }
+
+.annonce { max-width: 1440px; margin: 1rem auto 0; padding-inline: var(--za-marge); width: 100%; }
+
+/* Bandeau : actions de droite (connexion, profil, déconnexion). */
+.compte { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem 1.25rem; }
+.boutonLien {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  text-decoration: none;
+}
+.boutonLien:hover { text-decoration: underline; }
+
+/* Page « en travaux » et pages d'erreur. */
+.encart {
+  max-width: 40rem;
+  margin: 2rem auto;
+  padding: 2rem;
+  border-radius: 24px;
+  background: var(--za-panneau);
+  display: grid;
+  gap: 1rem;
+  text-align: center;
+  justify-items: center;
+}
+.chantier {
+  font-size: .875rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: #7a5b00;
+  background: #fff3c4;
+  border-radius: 2rem;
+  padding: .3rem .875rem;
+}

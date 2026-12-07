@@ -1,0 +1,54 @@
+/* Écrans du module « Devenir artiste » (candidature, suivi, espace admin). */
+.formulaire {
+  display: grid;
+  gap: 1.1rem;
+  padding: clamp(1.25rem, 2vw, 1.75rem);
+  border-radius: 24px;
+  border: 1px solid var(--za-bordure);
+  background: var(--za-formulaire);
+}
+.groupe { display: grid; gap: .75rem; margin: 0; padding: 1rem; border: 1px solid var(--za-bordure); border-radius: var(--za-rayon); }
+.groupe legend { font-weight: 600; padding-inline: .25rem; }
+
+.encart { display: grid; gap: 1rem; justify-items: start; max-width: 40rem; }
+
+.carte {
+  display: grid;
+  gap: 1rem;
+  align-content: start;
+  padding: clamp(1.25rem, 2vw, 1.75rem);
+  border-radius: 24px;
+  border: 1px solid var(--za-bordure);
+  background: var(--za-panneau);
+}
+.carte p { margin: 0; }
+.carteSucces { background: var(--za-succes); }
+.carteRefus { background: #fbeeec; border-color: #e7b9b3; }
+.citation { margin: 0; padding: .75rem 1rem; border-left: 4px solid var(--za-action); background: var(--za-surface); white-space: pre-line; }
+
+.details { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .4rem 1rem; margin: 0; }
+.details dt { font-weight: 600; color: var(--za-encre); }
+.details dd { margin: 0; }
+.coupe { overflow-wrap: anywhere; }
+.petitTitre { margin: 0; font-size: 1rem; color: var(--za-encre); }
+.texteLibre { white-space: pre-line; overflow-wrap: anywhere; }
+
+/* Badges de statut : couleur + texte. */
+.statut { display: inline-block; border-radius: 2rem; padding: .2rem .75rem; font-size: .875rem; font-weight: 600; vertical-align: middle; }
+.EN_ATTENTE { background: #fff3c4; color: #6b4f00; }
+.ACCEPTEE { background: var(--za-succes); color: var(--za-encre); }
+.REFUSEE { background: #fbeeec; color: var(--za-erreur); }
+
+.historique { margin-top: 2rem; display: grid; gap: 1rem; }
+.filtres { display: flex; gap: 1rem; margin: 1.5rem 0 1rem; max-width: 16rem; }
+
+.tableau { width: 100%; border-collapse: collapse; background: var(--za-surface); border-radius: var(--za-rayon); overflow: hidden; margin-bottom: 1rem; }
+.tableau th, .tableau td { padding: .75rem; text-align: left; border-bottom: 1px solid var(--za-bordure); vertical-align: top; }
+.tableau th { background: var(--za-panneau); color: var(--za-encre); }
+.masque { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (max-width: 44rem) {
+  .tableau thead { display: none; }
+  .tableau tr { display: grid; padding: .5rem 0; border-bottom: 1px solid var(--za-bordure); }
+  .tableau td { border: 0; padding: .25rem .75rem; }
+}
