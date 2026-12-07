@@ -1,7 +1,10 @@
+import { useRef, useState } from 'react'
 import { Champ, Message } from '../../commun/Champ.jsx'
 import { Lien } from '../../commun/Lien.jsx'
+import { useSession } from '../../session.jsx'
 import { afficherPrixBase, euros } from '../prestation/prix.js'
 import { usePrestation } from '../prestation/usePrestation.js'
+import { creerCommande } from './commandeApi.js'
 
 function ChampPrestation({ champ }) {
   const aide = [champ.description]
@@ -29,20 +32,48 @@ function ChampPrestation({ champ }) {
 
 export function FormulaireCommande({ id }) {
   const { prestation, erreur } = usePrestation(id)
+  const { appeler } = useSession()
+  const verrouEnvoi = useRef(false)
+  const [envoiEnCours, setEnvoiEnCours] = useState(false)
+  const [erreurEnvoi, setErreurEnvoi] = useState(null)
+  const [numero, setNumero] = useState(null)
+
+  async function envoyer(event) {
+    event.preventDefault()
+    if (verrouEnvoi.current) return
+    verrouEnvoi.current = true
+    setEnvoiEnCours(true)
+    setErreurEnvoi(null)
+    try {
+      const commande = await creerCommande(appeler, prestation, new FormData(event.currentTarget))
+      setNumero(commande.id)
+    } catch (e) {
+      setErreurEnvoi(e)
+      verrouEnvoi.current = false
+    } finally {
+      setEnvoiEnCours(false)
+    }
+  }
+
   return (
     <>
       <Lien vers={`/prestations/${id}`}>← Retour à la fiche</Lien>
       {erreur && <Message>{erreur}</Message>}
       {!prestation && !erreur && <p role="status">Chargement du formulaire…</p>}
-      {prestation && (
-        <form className="za-formulaire" aria-labelledby="titre-demande" onSubmit={event => event.preventDefault()}>
+      {numero !== null && <Message type="succes">Commande n°{numero} créée pour « {prestation.titre} ».</Message>}
+      {prestation && numero === null && (
+        <form className="za-formulaire" aria-labelledby="titre-demande" onSubmit={envoyer}>
           <header>
             <h1 className="za-sous-titre" id="titre-demande">Demande de prestation · {prestation.titre}</h1>
             <p className="za-aide">{afficherPrixBase(prestation.prixBase)}</p>
           </header>
-          <Champ libelle="Description de votre demande" name="descriptionDemande" element="textarea" rows={4} required />
+          {erreurEnvoi && <Message>{erreurEnvoi.violations?.[''] || erreurEnvoi.message}</Message>}
+          <Champ libelle="Description de votre demande" name="descriptionDemande" element="textarea" rows={4}
+            erreur={erreurEnvoi?.violations?.descriptionDemande} required />
           {prestation.champsSupplementaires.map(champ => <ChampPrestation key={champ.id} champ={champ} />)}
-          <p className="za-aide">Saisie locale. L’envoi à l’artiste sera disponible à la prochaine étape.</p>
+          <button type="submit" className="za-bouton" disabled={envoiEnCours}>
+            {envoiEnCours ? 'Envoi en cours…' : 'Envoyer'}
+          </button>
         </form>
       )}
     </>
