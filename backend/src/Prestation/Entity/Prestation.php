@@ -215,6 +215,12 @@ class Prestation
         return $this->artiste;
     }
 
+    #[Groups(['prestation:catalogue'])]
+    public function getPseudoArtiste(): ?string
+    {
+        return $this->artiste->getPseudo();
+    }
+
     #[Groups(['prestation:lire', 'prestation:catalogue'])]
     public function getTitre(): string
     {

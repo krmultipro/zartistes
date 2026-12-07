@@ -17,6 +17,8 @@ import { Parametres } from './modules/authentification/Parametres.jsx'
 import { ParametresCompte } from './modules/authentification/ParametresCompte.jsx'
 import { ParametresProfil } from './modules/authentification/ParametresProfil.jsx'
 import { ExplorerPrestations } from './modules/prestation/ExplorerPrestations.jsx'
+import { TableauArtiste } from './modules/prestation/TableauArtiste.jsx'
+import { PublierPrestation } from './modules/prestation/PublierPrestation.jsx'
 import { FormulaireCommande } from './modules/commande/FormulaireCommande.jsx'
 import { MesCommandes } from './modules/commande/MesCommandes.jsx'
 import { FichePrestation } from './modules/prestation/FichePrestation.jsx'
@@ -69,6 +71,8 @@ const ROUTES = [
   [/^\/$/, () => <Accueil />],
   [/^\/explorer$/, () => <ExplorerPrestations />],
   [/^\/commandes$/, () => <PageProtegee><MesCommandes /></PageProtegee>],
+  [/^\/espace-artiste$/, () => <PageProtegee role="ROLE_ARTISTE"><TableauArtiste /></PageProtegee>],
+  [/^\/espace-artiste\/publier$/, () => <PageProtegee role="ROLE_ARTISTE"><PublierPrestation /></PageProtegee>],
   [/^\/commandes-en-cours$/, () => <PageProtegee role="ROLE_ARTISTE"><MesCommandes key="artiste" artiste /></PageProtegee>],
   [/^\/prestations\/([1-9]\d*)$/, (id) => <FichePrestation key={id} id={id} />],
   [/^\/prestations\/([1-9]\d*)\/demande$/, (id) => (

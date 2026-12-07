@@ -1,0 +1,32 @@
+.actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 1rem;
+  max-width: 52rem;
+  margin-block: 1.5rem;
+}
+
+.action {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.5rem;
+  border: 1px solid var(--za-bordure);
+  border-radius: var(--za-rayon);
+  background: var(--za-panneau);
+  color: var(--za-encre);
+  font-size: 1.125rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.action:hover, .action:focus-visible { text-decoration: underline; }
+.action::after {
+  content: '';
+  width: .55rem;
+  height: .55rem;
+  border: solid var(--za-action);
+  border-width: 2px 2px 0 0;
+  transform: rotate(45deg);
+}

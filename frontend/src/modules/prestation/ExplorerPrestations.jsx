@@ -8,7 +8,7 @@ import { afficherPrixBase } from './prix.js'
 import styles from './explorer.module.css'
 
 function CartePrestation({ prestation }) {
-  const { titre, domaine, description, prixBase, liensImage } = prestation
+  const { titre, pseudoArtiste, domaine, description, prixBase, liensImage } = prestation
   const image = liensImage?.map(lienHttps).find(Boolean)
   return (
     <li className={styles.carte}>
@@ -16,6 +16,7 @@ function CartePrestation({ prestation }) {
       <article className={styles.contenu}>
         {domaine && <span className="za-badge">{domaine}</span>}
         <h2 className="za-sous-titre">{titre}</h2>
+        {pseudoArtiste && <p className="za-aide"><mark className={styles.signature}>Par {pseudoArtiste}</mark></p>}
         <p>{description}</p>
         <strong>{afficherPrixBase(prixBase)}</strong>
         <Lien className={styles.lienFiche} vers={`/prestations/${prestation.id}`} aria-label={`Voir la prestation « ${titre} »`}>

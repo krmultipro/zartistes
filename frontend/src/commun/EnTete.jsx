@@ -2,6 +2,7 @@
 // Les liens n'apparaissent que pour les rôles concernés (confort) ; l'API reste la vraie protection.
 import { nomAffiche } from './outils.js'
 import { Lien } from './Lien.jsx'
+import { Avatar } from '../modules/authentification/Parametres.jsx'
 import { naviguer, useAdresse } from '../navigation.js'
 import { useSession } from '../session.jsx'
 import styles from './commun.module.css'
@@ -30,7 +31,7 @@ export function EnTete() {
         <Lien vers="/artistes" aria-current={courant('/artistes')}>Les artistes</Lien>
         {utilisateur ? <Lien vers="/commandes" aria-current={courant('/commandes')}>Mes commandes</Lien> : null}
         {aLeRole('ROLE_ARTISTE') && (
-          <Lien vers="/commandes-en-cours" aria-current={courant('/commandes-en-cours')}>Commandes en cours</Lien>
+          <Lien vers="/espace-artiste" aria-current={courant('/espace-artiste') || courant('/commandes-en-cours')}>Tableau de bord artiste</Lien>
         )}
         {utilisateur && !aLeRole('ROLE_ARTISTE') ? (
           <Lien vers="/devenir-artiste" aria-current={courant('/devenir-artiste')}>Devenir artiste</Lien>
@@ -42,7 +43,13 @@ export function EnTete() {
       <div className={styles.compte}>
         {utilisateur ? (
           <>
-            <Lien vers={`/profil/${utilisateur.id}`}>{nomAffiche(utilisateur)}</Lien>
+            <Lien className={styles.lienProfil} vers={`/profil/${utilisateur.id}`} aria-current={courant(`/profil/${utilisateur.id}`)}>
+              <Avatar utilisateur={utilisateur} taille={36} />
+              <span className={styles.identite}>
+                <small>Mon profil</small>
+                <strong>{nomAffiche(utilisateur)}</strong>
+              </span>
+            </Lien>
             <Lien vers="/parametres/profil" aria-current={courant('/parametres')}>Paramètres</Lien>
             <button type="button" className={styles.boutonLien} onClick={seDeconnecter}>Se déconnecter</button>
           </>
