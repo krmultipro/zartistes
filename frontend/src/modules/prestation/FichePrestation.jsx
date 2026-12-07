@@ -1,8 +1,7 @@
-import { useEffect, useState } from 'react'
 import { Message } from '../../commun/Champ.jsx'
 import { Lien } from '../../commun/Lien.jsx'
 import { lienHttps } from '../../commun/outils.js'
-import { lirePrestation } from './prestationApi.js'
+import { usePrestation } from './usePrestation.js'
 import { afficherPrixBase, euros } from './prix.js'
 import styles from './fiche.module.css'
 
@@ -21,19 +20,7 @@ function OptionPrestation({ champ }) {
 }
 
 export function FichePrestation({ id }) {
-  const [prestation, setPrestation] = useState(null)
-  const [erreur, setErreur] = useState('')
-
-  useEffect(() => {
-    let actif = true
-    lirePrestation(id)
-      .then(fiche => { if (actif) setPrestation(fiche) })
-      .catch(e => {
-        if (actif) setErreur(e.statut === 404 ? 'Cette prestation est indisponible.' : e.message)
-      })
-    return () => { actif = false }
-  }, [id])
-
+  const { prestation, erreur } = usePrestation(id)
   const image = prestation?.liensImage?.map(lienHttps).find(Boolean)
   return (
     <>
@@ -46,6 +33,7 @@ export function FichePrestation({ id }) {
             {prestation.domaine && <span className="za-badge">{prestation.domaine}</span>}
             <h1 className="za-titre">{prestation.titre}</h1>
             <strong>{afficherPrixBase(prestation.prixBase)}</strong>
+            <Lien className="za-bouton" vers={`/prestations/${prestation.id}/demande`}>Faire une demande</Lien>
           </header>
           <div className="za-colonnes">
             <section className="za-panneau">

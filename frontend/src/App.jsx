@@ -17,6 +17,7 @@ import { Parametres } from './modules/authentification/Parametres.jsx'
 import { ParametresCompte } from './modules/authentification/ParametresCompte.jsx'
 import { ParametresProfil } from './modules/authentification/ParametresProfil.jsx'
 import { ExplorerPrestations } from './modules/prestation/ExplorerPrestations.jsx'
+import { FormulaireCommande } from './modules/commande/FormulaireCommande.jsx'
 import { FichePrestation } from './modules/prestation/FichePrestation.jsx'
 import { ProfilPublic } from './modules/authentification/ProfilPublic.jsx'
 import { Lien } from './commun/Lien.jsx'
@@ -68,6 +69,9 @@ const ROUTES = [
   [/^\/$/, () => <Accueil />],
   [/^\/explorer$/, () => <ExplorerPrestations />],
   [/^\/prestations\/([1-9]\d*)$/, (id) => <FichePrestation key={id} id={id} />],
+  [/^\/prestations\/([1-9]\d*)\/demande$/, (id) => (
+    <PageProtegee><FormulaireCommande key={id} id={id} /></PageProtegee>
+  )],
   [/^\/connexion$/, () => <Connexion />],
   [/^\/inscription$/, () => <Inscription />],
   [/^\/profil\/(\d+)$/, (id) => <ProfilPublic key={id} id={id} />],
