@@ -11,6 +11,7 @@ use App\Authentification\Entity\Utilisateur;
 use App\Commande\Entity\Commande;
 use Doctrine\ORM\QueryBuilder;
 use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Component\Clock\Clock;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 final readonly class HistoriqueCommandeExtension implements QueryCollectionExtensionInterface
@@ -30,11 +31,23 @@ final readonly class HistoriqueCommandeExtension implements QueryCollectionExten
         }
 
         $commande = $queryBuilder->getRootAliases()[0];
-        $queryBuilder->setParameter('compte', $compte);
-        if ($operation?->getParameters()?->get('vue')->getValue('achats') === 'recues') {
-            $queryBuilder->join($commande.'.prestation', 'offre')->andWhere('offre.artiste = :compte');
+        $vue = $operation?->getParameters()?->get('vue')->getValue('achats');
+        $queryBuilder->join($commande.'.prestation', 'offre')->addSelect('offre')->setParameter('compte', $compte);
+        if (in_array($vue, ['recues', 'recues_en_cours'], true)) {
+            $queryBuilder->andWhere('offre.artiste = :compte');
         } else {
             $queryBuilder->andWhere($commande.'.client = :compte');
+        }
+
+        if ($vue === 'recues_en_cours') {
+            if (!$this->security->isGranted('ROLE_ARTISTE')) {
+                throw new AccessDeniedHttpException();
+            }
+            // Une demande ou proposition peut déjà être expirée avant le passage de la tâche planifiée.
+            $queryBuilder->andWhere(
+                "($commande.statut IN ('DEMANDE', 'PROPOSITION') AND ($commande.expireLe IS NULL OR $commande.expireLe > :maintenant))"
+                ." OR $commande.statut IN ('EN_FIL_ATTENTE', 'EN_COURS')"
+            )->setParameter('maintenant', Clock::get()->now());
         }
     }
 }

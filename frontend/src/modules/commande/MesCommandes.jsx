@@ -17,26 +17,31 @@ const STATUTS = {
   TERMINEE: 'Terminée',
 }
 
-export function MesCommandes() {
+const STATUTS_ARTISTE = { ...STATUTS, DEMANDE: 'Demande reçue', PROPOSITION: 'Proposition envoyée' }
+
+export function MesCommandes({ artiste = false }) {
   const { appeler } = useSession()
   const { recherche } = useAdresse()
   const numero = Number(new URLSearchParams(recherche).get('page'))
   const page = Number.isSafeInteger(numero) && numero > 0 ? numero : 1
   const [resultat, setResultat] = useState(null)
+  const chemin = artiste ? '/commandes-en-cours' : '/commandes'
+  const statuts = artiste ? STATUTS_ARTISTE : STATUTS
+  const messageVide = artiste ? 'Aucune commande en cours sur vos prestations.' : 'Vous n’avez pas encore passé de commande.'
 
   useEffect(() => {
     let actif = true
-    listerMesCommandes(appeler, page)
+    listerMesCommandes(appeler, page, artiste)
       .then(liste => actif && setResultat({ page, liste }))
       .catch(erreur => actif && setResultat({ page, erreur: erreur.message }))
     return () => { actif = false }
-  }, [appeler, page])
+  }, [appeler, page, artiste])
 
   const courant = resultat?.page === page ? resultat : null
   const liste = courant?.liste
   return (
     <section>
-      <h1 className="za-titre">Mes commandes</h1>
+      <h1 className="za-titre">{artiste ? 'Commandes en cours' : 'Mes commandes'}</h1>
       {!courant && <p role="status">Chargement des commandes…</p>}
       <Message>{courant?.erreur}</Message>
       {liste && (liste.member.length ? (
@@ -45,8 +50,9 @@ export function MesCommandes() {
             <li key={commande.id} className="za-panneau">
               <div className="za-actions">
                 <h2 className="za-sous-titre">Commande n°{commande.id}</h2>
-                <span className="za-badge">{STATUTS[commande.statut] ?? commande.statut ?? 'Statut indisponible'}</span>
+                <span className="za-badge">{statuts[commande.statut] ?? commande.statut ?? 'Statut indisponible'}</span>
               </div>
+              {artiste && <p><strong>{commande.titrePrestation}</strong></p>}
               {commande.descriptionDemande && <p>{commande.descriptionDemande}</p>}
               <time className="za-aide" dateTime={commande.dateDemande}>{formaterDate(commande.dateDemande)}</time>
             </li>
@@ -54,14 +60,14 @@ export function MesCommandes() {
         </ol>
       ) : (
         <div>
-          <p>{page === 1 ? 'Vous n’avez pas encore passé de commande.' : 'Aucune commande sur cette page.'}</p>
-          {page === 1 && <Lien vers="/explorer">Explorer les services</Lien>}
+          <p>{page === 1 ? messageVide : 'Aucune commande sur cette page.'}</p>
+          {page === 1 && !artiste && <Lien vers="/explorer">Explorer les services</Lien>}
         </div>
       ))}
       {(page > 1 || liste?.view?.next) && (
         <nav className="za-actions" aria-label="Pages des commandes">
-          {page > 1 && <Lien vers={`/commandes?page=${page - 1}`}>Page précédente</Lien>}
-          {liste?.view?.next && <Lien vers={`/commandes?page=${page + 1}`}>Page suivante</Lien>}
+          {page > 1 && <Lien vers={`${chemin}?page=${page - 1}`}>Page précédente</Lien>}
+          {liste?.view?.next && <Lien vers={`${chemin}?page=${page + 1}`}>Page suivante</Lien>}
         </nav>
       )}
     </section>

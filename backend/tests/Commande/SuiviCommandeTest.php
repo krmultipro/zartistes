@@ -47,6 +47,29 @@ final class SuiviCommandeTest extends CommandeApiTestCase
         self::assertResponseStatusCodeSame(401);
     }
 
+    public function testArtisteVoitSeulementSesCommandesRecuesEnCours(): void
+    {
+        $artiste = $this->connecterCompte('ROLE_ARTISTE');
+        $client = $this->connecterCompte('ROLE_USER');
+        $demande = $this->commander($client, $artiste);
+        $expiree = $this->commander($client, $artiste);
+        $annulee = $this->commander($client, $artiste);
+        $achat = $this->commander($artiste, $this->connecterCompte('ROLE_ARTISTE'));
+        $sql = $this->em->getConnection();
+        $sql->executeStatement("UPDATE commande SET expire_le = NOW() - INTERVAL '1 day' WHERE id = ?", [$expiree]);
+        $sql->executeStatement("UPDATE commande SET statut = 'ANNULEE' WHERE id = ?", [$annulee]);
+        $sql->executeStatement("UPDATE commande SET statut = 'EN_COURS' WHERE id = ?", [$achat]);
+        $this->em->clear();
+
+        $url = '/api/commandes?vue=recues_en_cours';
+        $this->requete($artiste, 'GET', $url);
+        self::assertResponseStatusCodeSame(200);
+        self::assertSame([$demande], array_column($this->lireJson(), 'id'));
+        self::assertSame($this->em->find(Commande::class, $demande)->getPrestation()->getTitre(), $this->lireJson()[0]['titrePrestation']);
+        $this->requete($client, 'GET', $url);
+        self::assertResponseStatusCodeSame(403);
+    }
+
     public function testCmd02PropositionRelueEtClientNotifieSurLesDeuxCanaux(): void
     {
         $artiste = $this->connecterCompte('ROLE_ARTISTE');
