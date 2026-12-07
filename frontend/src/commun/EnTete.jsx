@@ -1,6 +1,5 @@
 // Bandeau du site : liens principaux, puis les actions selon que l'on est connecté ou non, et le rôle.
 // Les liens n'apparaissent que pour les rôles concernés (confort) ; l'API reste la vraie protection.
-import { nomAffiche } from './outils.js'
 import { Lien } from './Lien.jsx'
 import { naviguer, useAdresse } from '../navigation.js'
 import { useSession } from '../session.jsx'
@@ -42,7 +41,6 @@ export function EnTete() {
       <div className={styles.compte}>
         {utilisateur ? (
           <>
-            <Lien vers={`/profil/${utilisateur.id}`}>{nomAffiche(utilisateur)}</Lien>
             <Lien vers="/parametres/profil" aria-current={courant('/parametres')}>Paramètres</Lien>
             <button type="button" className={styles.boutonLien} onClick={seDeconnecter}>Se déconnecter</button>
           </>
