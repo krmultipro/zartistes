@@ -41,7 +41,8 @@ export function MesCommandes({ artiste = false }) {
   const liste = courant?.liste
   return (
     <section>
-      <h1 className="za-titre">{artiste ? 'Commandes en cours' : 'Mes commandes'}</h1>
+      {artiste && <Lien vers="/espace-artiste">← Tableau de bord artiste</Lien>}
+      <h1 className="za-titre">{artiste ? 'Demandes en cours' : 'Mes commandes'}</h1>
       {!courant && <p role="status">Chargement des commandes…</p>}
       <Message>{courant?.erreur}</Message>
       {liste && (liste.member.length ? (
