@@ -34,6 +34,7 @@
 }
 
 .contenu p { margin: 0; color: var(--za-secondaire); }
+.signature { padding-inline: .2em; background: var(--za-succes); color: var(--za-encre); }
 .contenu strong { margin-top: auto; color: var(--za-encre); }
 .lienFiche { font-weight: 600; }
 .lienFiche::after { content: ''; position: absolute; inset: 0; }

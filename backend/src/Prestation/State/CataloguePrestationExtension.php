@@ -15,7 +15,10 @@ final class CataloguePrestationExtension implements QueryCollectionExtensionInte
     {
         if ($operation?->getName() === 'api_prestations_catalogue') {
             $prestation = $queryBuilder->getRootAliases()[0];
-            $queryBuilder->andWhere($prestation.'.estActif = true');
+            $artiste = $queryNameGenerator->generateJoinAlias('artiste');
+            $queryBuilder->innerJoin($prestation.'.artiste', $artiste)
+                ->addSelect($artiste)
+                ->andWhere($prestation.'.estActif = true');
         }
     }
 }
