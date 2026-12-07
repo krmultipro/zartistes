@@ -4,9 +4,8 @@ import { Message } from '../../commun/Champ.jsx'
 import { lienHttps } from '../../commun/outils.js'
 import { useAdresse } from '../../navigation.js'
 import { listerPrestations } from './prestationApi.js'
+import { afficherPrixBase } from './prix.js'
 import styles from './explorer.module.css'
-
-const euros = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' })
 
 function CartePrestation({ prestation }) {
   const { titre, domaine, description, prixBase, liensImage } = prestation
@@ -18,7 +17,10 @@ function CartePrestation({ prestation }) {
         {domaine && <span className="za-badge">{domaine}</span>}
         <h2 className="za-sous-titre">{titre}</h2>
         <p>{description}</p>
-        <strong>{prixBase == null ? 'Sur devis' : `À partir de ${euros.format(prixBase)}`}</strong>
+        <strong>{afficherPrixBase(prixBase)}</strong>
+        <Lien className={styles.lienFiche} vers={`/prestations/${prestation.id}`} aria-label={`Voir la prestation « ${titre} »`}>
+          Voir la prestation
+        </Lien>
       </article>
     </li>
   )

@@ -8,6 +8,7 @@
 }
 
 .carte {
+  position: relative;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -34,3 +35,6 @@
 
 .contenu p { margin: 0; color: var(--za-secondaire); }
 .contenu strong { margin-top: auto; color: var(--za-encre); }
+.lienFiche { font-weight: 600; }
+.lienFiche::after { content: ''; position: absolute; inset: 0; }
+.carte:focus-within { outline: 3px solid var(--za-action); outline-offset: 3px; }
