@@ -4,12 +4,14 @@ import { Lien } from '../../commun/Lien.jsx'
 import { useSession } from '../../session.jsx'
 import { publierPrestation } from './prestationApi.js'
 import { QuestionsPrestation } from './QuestionsPrestation.jsx'
+import { motifMontant, normaliserMontant } from './prix.js'
 
 function definirChamps(questions) {
-  return questions.map(({ categorie, type, estObligatoire, choix }) => ({
+  return questions.map(({ categorie, type, estObligatoire, choix, prixSupplementaire }) => ({
     categorie: categorie.trim(),
     type,
     estObligatoire,
+    prixSupplementaire: normaliserMontant(prixSupplementaire) ?? '0.00',
     options: type === 'texte' ? [] : choix.map(({ libelle }, index) => ({
       code: `option_${index + 1}`,
       libelle: libelle.trim(),
@@ -37,7 +39,7 @@ export function PublierPrestation() {
         titre: saisie.get('titre').trim(),
         description: saisie.get('description').trim(),
         conditions: saisie.get('conditions').trim(),
-        prixBase: saisie.get('prixBase').trim().replace(',', '.') || null,
+        prixBase: normaliserMontant(saisie.get('prixBase')),
         estActif: true,
         champsSupplementaires: definirChamps(questions),
       })
@@ -66,7 +68,7 @@ export function PublierPrestation() {
           <Champ name="titre" libelle="Titre" maxLength={255} required erreur={erreur?.violations?.titre} />
           <Champ name="description" libelle="Description" element="textarea" required erreur={erreur?.violations?.description} />
           <Champ name="conditions" libelle="Conditions de la prestation" element="textarea" required erreur={erreur?.violations?.conditions} />
-          <Champ name="prixBase" libelle="Prix de base (€)" inputMode="decimal" pattern="[0-9]{1,8}([.,][0-9]{1,2})?"
+          <Champ name="prixBase" libelle="Prix de base (€)" inputMode="decimal" pattern={motifMontant}
             aide="Laisser vide pour une prestation sur devis." erreur={erreur?.violations?.prixBase} />
           <QuestionsPrestation questions={questions} disabled={enCours} violations={erreur?.violations}
             onChange={valeur => {

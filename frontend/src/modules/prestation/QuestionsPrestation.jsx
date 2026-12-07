@@ -1,5 +1,6 @@
 import { useRef } from 'react'
 import { Champ } from '../../commun/Champ.jsx'
+import { motifMontant } from './prix.js'
 import styles from './questionsPrestation.module.css'
 
 export function QuestionsPrestation({ questions, onChange, violations, disabled }) {
@@ -11,7 +12,7 @@ export function QuestionsPrestation({ questions, onChange, violations, disabled 
 
   function ajouter() {
     const cle = prochaineCle.current++
-    onChange([...questions, { cle, categorie: '', type: 'texte', choix: [nouveauChoix()], estObligatoire: false }])
+    onChange([...questions, { cle, categorie: '', type: 'texte', choix: [nouveauChoix()], estObligatoire: false, prixSupplementaire: '' }])
   }
 
   function modifier(cle, changement) {
@@ -21,7 +22,7 @@ export function QuestionsPrestation({ questions, onChange, violations, disabled 
   return (
     <fieldset className={styles.questions} disabled={disabled}>
       <legend>Questions pour le client</legend>
-      {questions.map(({ cle, categorie, type, choix, estObligatoire }, index) => {
+      {questions.map(({ cle, categorie, type, choix, estObligatoire, prixSupplementaire }, index) => {
         const chemin = `champsSupplementaires[${index}]`
         return (
           <fieldset className={styles.question} key={cle}>
@@ -60,6 +61,12 @@ export function QuestionsPrestation({ questions, onChange, violations, disabled 
                 onChange={event => modifier(cle, { estObligatoire: event.target.checked })} />
               Exiger une réponse du client
             </label>
+            <Champ libelle="Supplément pour cette question (€)" inputMode="decimal" pattern={motifMontant}
+              placeholder="0,00" value={prixSupplementaire}
+              aide="Laissez vide pour une question gratuite. Le supplément compte une fois si le client répond."
+              title="Saisissez un montant positif ou nul avec au maximum deux décimales."
+              erreur={violations?.[`${chemin}.prixSupplementaire`]}
+              onChange={event => modifier(cle, { prixSupplementaire: event.target.value })} />
             <button type="button" className="za-bouton za-bouton--secondaire" aria-label={`Retirer la question ${index + 1}`}
               onClick={() => onChange(questions.filter(question => question.cle !== cle))}>Retirer la question</button>
           </fieldset>
