@@ -69,6 +69,7 @@ const ROUTES = [
   [/^\/$/, () => <Accueil />],
   [/^\/explorer$/, () => <ExplorerPrestations />],
   [/^\/commandes$/, () => <PageProtegee><MesCommandes /></PageProtegee>],
+  [/^\/commandes-en-cours$/, () => <PageProtegee role="ROLE_ARTISTE"><MesCommandes key="artiste" artiste /></PageProtegee>],
   [/^\/prestations\/([1-9]\d*)$/, (id) => <FichePrestation key={id} id={id} />],
   [/^\/prestations\/([1-9]\d*)\/demande$/, (id) => (
     <PageProtegee><FormulaireCommande key={id} id={id} /></PageProtegee>

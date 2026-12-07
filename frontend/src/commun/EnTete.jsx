@@ -29,6 +29,9 @@ export function EnTete() {
         <Lien vers="/explorer" aria-current={courant('/explorer')}>Explorer</Lien>
         <Lien vers="/artistes" aria-current={courant('/artistes')}>Les artistes</Lien>
         {utilisateur ? <Lien vers="/commandes" aria-current={courant('/commandes')}>Mes commandes</Lien> : null}
+        {aLeRole('ROLE_ARTISTE') && (
+          <Lien vers="/commandes-en-cours" aria-current={courant('/commandes-en-cours')}>Commandes en cours</Lien>
+        )}
         {utilisateur && !aLeRole('ROLE_ARTISTE') ? (
           <Lien vers="/devenir-artiste" aria-current={courant('/devenir-artiste')}>Devenir artiste</Lien>
         ) : null}

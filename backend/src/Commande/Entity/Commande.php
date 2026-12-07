@@ -42,13 +42,14 @@ use Symfony\Component\Serializer\Attribute\Groups;
             uriTemplate: '/commandes',
             openapi: new Operation(
                 summary: 'Consulter mon historique de commandes',
-                description: 'Affiche mes achats par défaut. Avec `vue=recues`, affiche les commandes passées sur mes prestations.',
+                description: 'Affiche mes achats par défaut. Un artiste peut consulter les commandes reçues ou uniquement celles dont le suivi est en cours.',
             ),
             order: ['dateDemande' => 'DESC', 'id' => 'DESC'],
+            normalizationContext: ['groups' => ['commande:lire', 'commande:liste']],
             parameters: [
                 'vue' => new QueryParameter(
-                    schema: ['type' => 'string', 'enum' => ['achats', 'recues']],
-                    description: 'Achats du compte (par défaut) ou commandes reçues pour ses prestations.',
+                    schema: ['type' => 'string', 'enum' => ['achats', 'recues', 'recues_en_cours']],
+                    description: 'Achats du compte, historique reçu ou commandes reçues en cours de suivi dans Zartist.',
                 ),
             ],
             name: 'api_commandes_liste',
@@ -297,6 +298,12 @@ class Commande
     public function getPrestation(): Prestation
     {
         return $this->prestation;
+    }
+
+    #[Groups(['commande:liste'])]
+    public function getTitrePrestation(): string
+    {
+        return $this->prestation->getTitre();
     }
 
     public function getClient(): ?Utilisateur
