@@ -1,5 +1,6 @@
 .env
 .git
+frontend
 backend/.env.local
 backend/.env.*.local
 backend/config/jwt/*.pem

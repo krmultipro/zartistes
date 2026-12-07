@@ -1,32 +1,32 @@
-# Zartist — démarrage sur Windows
+# Zartist — démarrer le projet en local
 
-**Prérequis** — Installe Git et lance Docker Desktop. Tape les commandes dans PowerShell, dans l’ordre.
+Les deux postes utilisent Git et Docker avec Compose. Les commandes de démarrage ci-dessous sont les mêmes pour vous deux.
 
-## 1. Récupérer le projet
+| Poste | Où taper les commandes |
+|---|---|
+| Kery · Linux | Dans un terminal Bash, avec Docker démarré. |
+| Binôme · Windows | Lancer Docker Desktop, attendre qu’il soit prêt, puis ouvrir **Git Bash**. |
 
-**Si tu as déjà le projet**, ouvre PowerShell dans le dossier qui contient `compose.yaml` et lance `git pull`.
+## 1. Récupérer la branche du frontend
 
-**Si c’est ton premier téléchargement**, utilise ces deux commandes.
-
-```powershell
-git clone https://github.com/krmultipro/zartistes.git zartist
+```bash
+git clone --branch 44-frontend https://github.com/krmultipro/zartistes.git zartist
 cd zartist
 ```
 
-## 2. Démarrer Symfony et PostgreSQL
+Si le dépôt est déjà présent, ouvrir un terminal dans le dossier qui contient `compose.yaml`, passer sur la branche `44-frontend` puis récupérer ses mises à jour.
 
-```powershell
-docker build -t zartist-php-dev .
-docker run --rm --mount "type=bind,source=${PWD},target=/projet" zartist-php-dev php /projet/scripts/postgresql/identifiants.php
-docker compose up -d --wait database
-docker compose exec -T database sh /docker-entrypoint-initdb.d/10-roles.sh
-docker compose run --rm --no-deps php composer install
-docker compose up -d --wait --no-build
+## 2. Premier démarrage
+
+```bash
+bash scripts/demarrer.sh
 ```
 
-Le générateur conserve les mots de passe existants dans le fichier local `.env` à la racine du dépôt. Garde ce fichier privé. Sur Linux, lance le générateur avec `php scripts/postgresql/identifiants.php` sur l’hôte, ou ajoute `--user "$(id -u):$(id -g)"` à la commande `docker run` pour que le fichier t’appartienne. Le script PostgreSQL peut être rejoué sur un volume existant. Il met aussi à jour le mot de passe du compte d’administration local `zartist` (par exemple pour pgAdmin). La sauvegarde en ligne de commande utilise toujours ce compte depuis le conteneur PostgreSQL.
+Le script installe les dépendances dans Docker, prépare les mots de passe PostgreSQL et les clés JWT sur ce poste, applique les migrations à la base de développement et lance les trois services. Il peut être relancé sur une installation existante. Au premier lancement, Docker, Composer et npm téléchargent leurs dépendances.
 
-Ouvre [localhost:8000](http://localhost:8000). Tu devrais voir la page d’accueil de Symfony.
+Ouvrir [le frontend React](http://localhost:5173). Dans React, utiliser des chemins relatifs comme `/api/moi`. Vite relaie ces appels au service Symfony sur le réseau Docker. Pour vérifier ce trajet dans le navigateur, ouvrir [Swagger en passant par le frontend](http://localhost:5173/api/docs).
+
+Modifier les fichiers de `frontend/src/` sur le poste pour actualiser la page. Pour le jeu de données Portrait et la base de tests, suivre les sections ci-dessous.
 
 ### Ouvrir la documentation API Platform
 

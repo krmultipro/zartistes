@@ -1,0 +1,124 @@
+/* Structure commune aux écrans de la maquette. */
+.za-app {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+}
+.za-barre, .za-pied { padding-inline: var(--za-marge); }
+.za-barre {
+  min-height: 72px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .75rem 2rem;
+  padding-block: .75rem;
+  background: var(--za-bandeau);
+  color: white;
+}
+.za-marque, .za-nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.za-marque { gap: .875rem; font-size: 1.5rem; font-weight: 650; }
+.za-marque img { width: 40px; height: auto; }
+.za-nav { gap: .5rem clamp(1rem, 3vw, 3rem); }
+.za-barre a { color: inherit; text-decoration: none; }
+.za-barre a:hover, .za-nav [aria-current="page"] { text-decoration: underline; }
+.za-barre :focus-visible { outline-color: white; }
+.za-page {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding: clamp(1.5rem, 2.8vw, 2.5rem) var(--za-marge) 3rem;
+  flex: 1;
+}
+.za-pied {
+  margin-top: auto;
+  padding-block: 1.75rem;
+  color: var(--za-secondaire);
+  background: var(--za-pied);
+  border-top: 1px solid var(--za-bordure);
+  font-size: .875rem;
+}
+.za-titre, .za-sous-titre { color: var(--za-encre); line-height: 1.2; margin: 0; }
+.za-titre { font-size: clamp(1.875rem, 3vw, 2.5rem); font-weight: 650; }
+.za-sous-titre { font-size: 1.25rem; }
+.za-aide { color: var(--za-secondaire); margin: 0; }
+.za-colonnes {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 1.5rem;
+  margin-top: 1.75rem;
+}
+.za-panneau, .za-formulaire {
+  padding: clamp(1.25rem, 2vw, 1.625rem);
+  border-radius: 24px;
+  background: var(--za-panneau);
+  overflow-wrap: anywhere;
+}
+.za-formulaire {
+  width: 100%;
+  max-width: 48rem;
+  display: grid;
+  gap: 1.5rem;
+  margin-inline: auto;
+  padding: clamp(1.25rem, 3.5vw, 3rem) clamp(1.25rem, 4vw, 4rem);
+  border: 1px solid var(--za-bordure);
+  background: var(--za-formulaire);
+}
+.za-auth {
+  display: grid;
+  grid-template-columns: minmax(0, 43fr) minmax(0, 57fr);
+  align-items: stretch;
+  flex: 1;
+}
+.za-auth > img { width: 100%; height: 100%; min-height: 0; object-fit: cover; }
+.za-auth > form { align-self: center; width: min(100%, 36rem); margin: 2rem auto; padding: 0 var(--za-marge); }
+
+/* Utiliser ces classes dans le JSX de chaque module. */
+.za-champ { display: grid; gap: .4rem; min-width: 0; }
+.za-controle {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  border: 1px solid #abb8ad;
+  border-radius: var(--za-rayon);
+  padding: .6rem .875rem;
+  background: var(--za-surface);
+  color: var(--za-texte);
+}
+textarea.za-controle { min-height: 5.25rem; resize: vertical; }
+.za-controle[aria-invalid="true"] { border-color: var(--za-erreur); }
+.za-choix { display: inline-flex; align-items: center; gap: .6rem; }
+.za-choix input { width: 1rem; height: 1rem; accent-color: var(--za-action); }
+.za-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+.za-bouton {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 44px;
+  padding: .625rem 1.5rem;
+  border: 1px solid transparent;
+  border-radius: var(--za-rayon);
+  background: var(--za-action);
+  color: white;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+.za-bouton:hover { background: #006a39; }
+.za-bouton--secondaire { background: #e3e3e3; border-color: #878787; color: var(--za-texte); }
+.za-bouton--secondaire:hover { background: #d7dad7; }
+.za-bouton:disabled { opacity: .55; cursor: default; }
+.za-badge { display: inline-block; border-radius: 2rem; background: var(--za-succes); color: var(--za-encre); padding: .3rem .875rem; font-size: .875rem; font-weight: 600; }
+.za-erreur { margin: 0; color: var(--za-erreur); }
+
+@media (max-width: 44rem) {
+  .za-colonnes, .za-auth { grid-template-columns: minmax(0, 1fr); }
+  .za-auth > img { max-height: 12rem; }
+  .za-actions > .za-bouton { flex: 1 1 12rem; }
+}
