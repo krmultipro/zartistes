@@ -32,12 +32,32 @@ services:
       SYMFONY_DOCKER: "0"
       # « database » est le nom du service PostgreSQL sur le réseau Compose.
       DATABASE_URL: "postgresql://zartist_app:${ZARTIST_APP_PASSWORD:?Initialiser les identifiants PostgreSQL}@database:5432/zartist?serverVersion=16&charset=utf8"
-    volumes:
+    volumes: &php-volumes
       - ./backend:/app
+      - php_vendor:/app/vendor
+      - symfony_cache:/app/var/cache
     ports:
       # Le serveur de développement est accessible depuis ton PC.
       - "127.0.0.1:8000:8000"
     command: ["php", "-S", "0.0.0.0:8000", "-t", "public"]
+    depends_on: &php-depends-on
+      database:
+        condition: service_healthy
+      dependances-php:
+        condition: service_completed_successfully
+
+  # Initialise les volumes même après une mise à jour depuis un clone Windows existant.
+  dependances-php:
+    image: zartist-php-dev
+    pull_policy: never
+    environment: *php-environment
+    volumes: *php-volumes
+    command:
+      - sh
+      - -ec
+      - |
+        chown "${ZARTIST_UID:-1000}:${ZARTIST_GID:-1000}" /app/vendor /app/var/cache
+        exec setpriv --reuid="${ZARTIST_UID:-1000}" --regid="${ZARTIST_GID:-1000}" --clear-groups composer install --no-interaction --prefer-dist
     depends_on:
       database:
         condition: service_healthy
@@ -50,13 +70,10 @@ services:
     environment:
       SYMFONY_DOCKER: "0"
       DATABASE_URL: "postgresql://zartist_migrations:${ZARTIST_MIGRATIONS_PASSWORD:?Initialiser les identifiants PostgreSQL}@database:5432/zartist?serverVersion=16&charset=utf8"
-    volumes:
-      - ./backend:/app
+    volumes: *php-volumes
     entrypoint: ["php", "bin/console"]
     command: ["doctrine:migrations:migrate", "--no-interaction"]
-    depends_on:
-      database:
-        condition: service_healthy
+    depends_on: *php-depends-on
 
   mailpit:
     image: axllent/mailpit:v1.21.8
@@ -70,13 +87,11 @@ services:
     profiles: [emails]
     user: "${ZARTIST_UID:-1000}:${ZARTIST_GID:-1000}"
     environment: *php-environment
-    volumes:
-      - ./backend:/app
+    volumes: *php-volumes
     command: ["php", "bin/console", "messenger:consume", "emails", "--sleep=2"]
     restart: on-failure
     depends_on:
-      database:
-        condition: service_healthy
+      <<: *php-depends-on
       mailpit:
         condition: service_started
 
@@ -86,8 +101,7 @@ services:
     profiles: [emails]
     user: "${ZARTIST_UID:-1000}:${ZARTIST_GID:-1000}"
     environment: *php-environment
-    volumes:
-      - ./backend:/app
+    volumes: *php-volumes
     command:
       [
         "sh",
@@ -95,9 +109,7 @@ services:
         "while php bin/console app:expirer-commandes --quiet; do sleep 60; done; exit 1",
       ]
     restart: on-failure
-    depends_on:
-      database:
-        condition: service_healthy
+    depends_on: *php-depends-on
 
   database:
     image: postgres:16-alpine
@@ -131,5 +143,7 @@ services:
 
 volumes:
   postgres_data:
+  php_vendor:
+  symfony_cache:
   frontend_modules:
   frontend_npm_cache:
