@@ -1,16 +1,8 @@
-# React + Vite
+# Frontend React de Zartist
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Depuis la racine du dépôt, lancer `bash scripts/demarrer.sh` dans Git Bash (Windows) ou dans un terminal Linux/macOS, puis ouvrir [React](http://localhost:5173).
 
-Currently, two official plugins are available:
+Les appels du frontend utilisent `/api/…`. Le proxy Vite transmet la requête à Symfony, y compris l’en-tête d’authentification. Les sources de `src/` sont montées dans le conteneur pour le rechargement pendant le développement.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+- [Premier démarrage et gestion de Docker](../README.md)
+- [Modules et fichiers partagés par le binôme](ARCHITECTURE.md)

@@ -1,1 +1,2 @@
 scripts/postgresql/configurer.sh text eol=lf
+scripts/demarrer.sh text eol=lf
