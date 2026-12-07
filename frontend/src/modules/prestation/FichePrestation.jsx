@@ -22,6 +22,7 @@ function OptionPrestation({ champ }) {
 export function FichePrestation({ id }) {
   const { prestation, erreur } = usePrestation(id)
   const image = prestation?.liensImage?.map(lienHttps).find(Boolean)
+  const places = prestation?.placesDisponible
   return (
     <>
       <Lien vers="/explorer">← Retour aux prestations</Lien>
@@ -33,7 +34,12 @@ export function FichePrestation({ id }) {
             {prestation.domaine && <span className="za-badge">{prestation.domaine}</span>}
             <h1 className="za-titre">{prestation.titre}</h1>
             <strong>{afficherPrixBase(prestation.prixBase)}</strong>
-            <Lien className="za-bouton" vers={`/prestations/${prestation.id}/demande`}>Faire une demande</Lien>
+            {places > 0 && <span>{places === 1 ? '1 place disponible' : `${places} places disponibles`}</span>}
+            {places === 0 ? (
+              <span className="za-badge">Prestation complète</span>
+            ) : (
+              <Lien className="za-bouton" vers={`/prestations/${prestation.id}/demande`}>Faire une demande</Lien>
+            )}
           </header>
           <div className="za-colonnes">
             <section className="za-panneau">

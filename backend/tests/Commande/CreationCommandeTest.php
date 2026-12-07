@@ -66,6 +66,23 @@ final class CreationCommandeTest extends PrestationApiTestCase
         self::assertSame(0, $this->em->getRepository(Commande::class)->count(['prestation' => $this->prestationId]));
         self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
         self::assertContains('descriptionDemande', array_column($this->lireJson()['violations'], 'propertyPath'));
+        $this->consulterSansCompte('/api/prestations/'.$this->prestationId);
+        self::assertSame(2, $this->lireJson()['placesDisponible']);
+    }
+
+    public function testChaqueDemandeReserveUnePlaceJusquaEpuisement(): void
+    {
+        $url = '/api/prestations/'.$this->prestationId;
+        foreach ([1, 0] as $restantes) {
+            $this->envoyerDemande('Un portrait au crayon.');
+            self::assertResponseStatusCodeSame(Response::HTTP_CREATED);
+            $this->consulterSansCompte($url);
+            self::assertSame($restantes, $this->lireJson()['placesDisponible']);
+        }
+
+        $this->envoyerDemande('Un portrait de plus.');
+        self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
+        self::assertSame(2, $this->em->getRepository(Commande::class)->count(['prestation' => $this->prestationId]));
     }
 
     public function testLaCommandeEstVisibleParSonArtisteEtPriveePourLesAutres(): void
