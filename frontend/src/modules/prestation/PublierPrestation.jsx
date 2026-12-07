@@ -3,6 +3,19 @@ import { Champ, Message } from '../../commun/Champ.jsx'
 import { Lien } from '../../commun/Lien.jsx'
 import { useSession } from '../../session.jsx'
 import { publierPrestation } from './prestationApi.js'
+import { QuestionsPrestation } from './QuestionsPrestation.jsx'
+
+function definirChamps(questions) {
+  return questions.map(({ categorie, type, estObligatoire, choix }) => ({
+    categorie: categorie.trim(),
+    type,
+    estObligatoire,
+    options: type === 'texte' ? [] : choix.map(({ libelle }, index) => ({
+      code: `option_${index + 1}`,
+      libelle: libelle.trim(),
+    })),
+  }))
+}
 
 export function PublierPrestation() {
   const { appeler } = useSession()
@@ -10,6 +23,7 @@ export function PublierPrestation() {
   const [enCours, setEnCours] = useState(false)
   const [erreur, setErreur] = useState(null)
   const [prestation, setPrestation] = useState(null)
+  const [questions, setQuestions] = useState([])
 
   async function publier(event) {
     event.preventDefault()
@@ -25,6 +39,7 @@ export function PublierPrestation() {
         conditions: saisie.get('conditions').trim(),
         prixBase: saisie.get('prixBase').trim().replace(',', '.') || null,
         estActif: true,
+        champsSupplementaires: definirChamps(questions),
       })
       setPrestation(fiche)
     } catch (e) {
@@ -53,6 +68,11 @@ export function PublierPrestation() {
           <Champ name="conditions" libelle="Conditions de la prestation" element="textarea" required erreur={erreur?.violations?.conditions} />
           <Champ name="prixBase" libelle="Prix de base (€)" inputMode="decimal" pattern="[0-9]{1,8}([.,][0-9]{1,2})?"
             aide="Laisser vide pour une prestation sur devis." erreur={erreur?.violations?.prixBase} />
+          <QuestionsPrestation questions={questions} disabled={enCours} violations={erreur?.violations}
+            onChange={valeur => {
+              setQuestions(valeur)
+              setErreur(null)
+            }} />
           <button type="submit" className="za-bouton" disabled={enCours}>{enCours ? 'Publication en cours…' : 'Publier'}</button>
         </form>
       )}

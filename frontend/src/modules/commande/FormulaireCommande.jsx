@@ -6,6 +6,27 @@ import { afficherPrixBase, euros } from '../prestation/prix.js'
 import { usePrestation } from '../prestation/usePrestation.js'
 import { creerCommande } from './commandeApi.js'
 
+function ChoixMultiple({ champ, name, aide }) {
+  function valider(groupe) {
+    if (!groupe) return
+    const sansReponse = champ.estObligatoire && !groupe.querySelector('input:checked')
+    groupe.elements[0]?.setCustomValidity(sansReponse ? 'Cochez au moins une réponse.' : '')
+  }
+
+  return (
+    <fieldset className="za-champ" ref={valider} onChange={event => valider(event.currentTarget)}>
+      <legend>{champ.categorie}{champ.estObligatoire && ' (au moins une réponse obligatoire)'}</legend>
+      {aide && <p className="za-aide">{aide}</p>}
+      {champ.options.map(option => (
+        <label key={option.code} className="za-choix">
+          <input type="checkbox" name={name} value={option.code} />
+          {option.libelle}
+        </label>
+      ))}
+    </fieldset>
+  )
+}
+
 function ChampPrestation({ champ }) {
   const aide = [champ.description]
   if (Number(champ.prixSupplementaire) > 0) {
@@ -21,10 +42,13 @@ function ChampPrestation({ champ }) {
     return <Champ {...props} element="textarea" rows={2} />
   }
 
-  const multiple = champ.type === 'choix_multiple'
+  if (champ.type === 'choix_multiple') {
+    return <ChoixMultiple champ={champ} name={props.name} aide={props.aide} />
+  }
+
   return (
-    <Champ {...props} element="select" multiple={multiple} defaultValue={multiple ? [] : ''}>
-      {!multiple && <option value="">Choisir une option</option>}
+    <Champ {...props} element="select" defaultValue="">
+      <option value="">Choisir une option</option>
       {champ.options.map(option => <option key={option.code} value={option.code}>{option.libelle}</option>)}
     </Champ>
   )

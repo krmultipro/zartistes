@@ -1,0 +1,19 @@
+.questions, .question {
+  display: grid;
+  min-width: 0;
+  margin: 0;
+  gap: 1rem;
+}
+
+.questions { border: 0; padding: 0; }
+.questions legend { padding: 0 0 .4rem; font-weight: 600; }
+.questions button { justify-self: start; }
+.reponses { display: grid; gap: .75rem; }
+.reponse { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .5rem; }
+.reponse label { flex: 1 1 14rem; }
+.question {
+  padding: 1rem;
+  border: 1px solid var(--za-bordure);
+  border-radius: var(--za-rayon);
+  background: var(--za-surface);
+}
