@@ -28,7 +28,7 @@ final readonly class DemandeExterneProcessor implements ProcessorInterface
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): Commande
     {
         return $this->em->wrapInTransaction(function () use ($data): Commande {
-            $fiche = $this->em->find(Prestation::class, $data->prestationId, LockMode::PESSIMISTIC_READ);
+            $fiche = $this->em->find(Prestation::class, $data->prestationId, LockMode::PESSIMISTIC_WRITE);
             if (!$fiche || !$fiche->estActif()) {
                 throw new NotFoundHttpException('Prestation introuvable.');
             }
@@ -36,11 +36,9 @@ final readonly class DemandeExterneProcessor implements ProcessorInterface
             if (!$profil?->getAccepteCommandeExterne()) {
                 throw new AccessDeniedHttpException('Cet artiste refuse les demandes externes.');
             }
-            if ($fiche->getPlacesDisponible() === 0) {
-                throw new UnprocessableEntityHttpException('Cette prestation est complète.');
-            }
             try {
                 $supplements = $this->formulaire->valider($fiche, $data->reponsesForm);
+                $fiche->reserverUnePlace();
                 $nom = trim($data->nomClientExterne ?? '');
                 $commande = new Commande($fiche, null, $data->descriptionDemande, estExterne: true,
                     emailClientExterne: $data->emailClientExterne, nomClientExterne: $nom === '' ? null : $nom, reference: $data->reference,

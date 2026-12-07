@@ -53,6 +53,8 @@ final class DemandeExterneTest extends CommandeApiTestCase
         self::assertSame($email, $this->lireJson()['emailClientExterne']);
         self::assertSame('Léa', $this->lireJson()['nomClientExterne']);
         self::assertSame('Un portrait en couleur.', $this->lireJson()['descriptionDemande']);
+        $this->consulterSansCompte('/api/prestations/'.$prestation);
+        self::assertSame(1, $this->lireJson()['placesDisponible']);
     }
 
     public function testLeNomDuVisiteurEstFacultatif(): void

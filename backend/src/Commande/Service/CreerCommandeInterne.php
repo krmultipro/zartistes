@@ -36,15 +36,16 @@ final class CreerCommandeInterne
         array $reponses = [],
     ): Commande {
         return $this->em->wrapInTransaction(function () use ($prestation, $client, $description, $references, $reponses): Commande {
-            // Vérifier la disponibilité même si l’artiste vient de modifier la fiche.
-            $this->em->refresh($prestation, LockMode::PESSIMISTIC_READ);
-            if (!$prestation->estActif() || $prestation->getPlacesDisponible() === 0) {
+            // Relire sous verrou pour que deux demandes ne prennent pas la même place.
+            $this->em->refresh($prestation, LockMode::PESSIMISTIC_WRITE);
+            if (!$prestation->estActif()) {
                 throw new \InvalidArgumentException('Cette prestation ne prend plus de demandes.');
             }
             if ($client->getId() === $prestation->getArtiste()->getId()) {
                 throw new \InvalidArgumentException('Un artiste ne peut pas commander sa propre prestation.');
             }
             $supplements = $this->validerReponses->valider($prestation, $reponses);
+            $prestation->reserverUnePlace();
             $commande = new Commande(
                 prestation: $prestation,
                 client: $client,

@@ -168,6 +168,17 @@ class Prestation
         return $this->placesDisponible;
     }
 
+    public function reserverUnePlace(): void
+    {
+        if ($this->placesDisponible === null) {
+            return;
+        }
+        if ($this->placesDisponible === 0) {
+            throw new \InvalidArgumentException('Cette prestation est complète.');
+        }
+        --$this->placesDisponible;
+    }
+
     /** @return list<Oeuvre> */
     #[Groups(['prestation:lire'])]
     public function getOeuvreExpo(): array
