@@ -30,7 +30,29 @@ frontend/
             └── commandeApi.js
 ```
 
-Le CSS propre à un écran se place à côté du composant, par exemple `commande/FormulaireCommande.css`.
+Le CSS propre à un écran se place à côté du composant. Par exemple, importer `./FormulaireCommande.module.css` dans le composant de commande. Vite isole les classes des fichiers `.module.css`, ce qui permet aux deux modules d’utiliser le même nom local.
+
+## Utiliser le CSS commun
+
+L’accueil de développement affiche un aperçu local des styles. Les couleurs et les espacements partagés sont dans `src/index.css`, les classes `za-…` dans `src/App.css`. Les deux feuilles sont déjà chargées. Pour créer un écran, utiliser ces classes directement dans le JSX du module.
+
+| Besoin | Classes à utiliser |
+|---|---|
+| Bandeau, marque, navigation et pied de page | `za-barre`, `za-marque`, `za-nav`, `za-pied` |
+| Page et panneaux | `za-page`, `za-titre`, `za-colonnes`, `za-panneau`, `za-sous-titre` |
+| Connexion avec visuel à gauche | `za-auth` sur le parent de l’image et du formulaire |
+| Formulaire de demande | `za-formulaire` sur le formulaire, `za-champ` sur le label et `za-controle` sur l’input, le select ou le textarea |
+| Actions | `za-actions` sur le groupe, `za-bouton` sur l’action principale, ajouter `za-bouton--secondaire` sur l’action secondaire |
+| Aide, choix et états | `za-aide`, `za-choix`, `za-badge`, `za-erreur`. Pour un champ refusé, ajouter `aria-invalid="true"` et relier le message avec `aria-describedby`. |
+
+Par exemple, dans le formulaire de connexion du binôme comme dans le formulaire de commande de Kery, le label entoure son champ.
+
+```jsx
+<label className="za-champ">
+  Adresse e-mail
+  <input className="za-controle" type="email" name="email" required />
+</label>
+```
 
 ## Dossiers et fichiers communs
 
