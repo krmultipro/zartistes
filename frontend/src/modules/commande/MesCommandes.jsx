@@ -72,22 +72,18 @@ export function MesCommandes({ artiste = false }) {
               </div>
               {artiste && <p><strong>{commande.titrePrestation}</strong></p>}
               {commande.descriptionDemande && <p>{commande.descriptionDemande}</p>}
-              {artiste && (
-                <>
-                  <ReponsesClient commande={commande} />
-                  <p>
-                    <strong>{commande.prixPropose != null ? 'Total proposé' : 'Total indicatif'} : </strong>
-                    {commande.prixPropose != null || commande.prixIndicatif != null
-                      ? euros.format(commande.prixPropose ?? commande.prixIndicatif)
-                      : 'Sur devis'}
-                  </p>
-                  {commande.statut === 'DEMANDE' && (
-                    <div className="za-actions">
-                      <button type="button" className="za-bouton" disabled>Accepter</button>
-                      <button type="button" className="za-bouton za-bouton--secondaire" disabled>Refuser</button>
-                    </div>
-                  )}
-                </>
+              {artiste && <ReponsesClient commande={commande} />}
+              <p>
+                <strong>{commande.prixPropose != null ? 'Total proposé' : 'Total indicatif'} : </strong>
+                {commande.prixPropose != null || commande.prixIndicatif != null
+                  ? euros.format(commande.prixPropose ?? commande.prixIndicatif)
+                  : 'Sur devis'}
+              </p>
+              {artiste && commande.statut === 'DEMANDE' && (
+                <div className="za-actions">
+                  <button type="button" className="za-bouton" disabled>Accepter</button>
+                  <button type="button" className="za-bouton za-bouton--secondaire" disabled>Refuser</button>
+                </div>
               )}
               <time className="za-aide" dateTime={commande.dateDemande}>{formaterDate(commande.dateDemande)}</time>
             </li>
