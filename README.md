@@ -1,6 +1,11 @@
 # Zartist — démarrer le projet en local
 
-**Prérequis** — Git et Docker avec Compose. Sous Windows, lancer Docker Desktop puis ouvrir **Git Bash**.
+Les deux postes utilisent Git et Docker avec Compose. Les commandes de démarrage ci-dessous sont les mêmes pour vous deux.
+
+| Poste | Où taper les commandes |
+|---|---|
+| Kery · Linux | Dans un terminal Bash, avec Docker démarré. |
+| Binôme · Windows | Lancer Docker Desktop, attendre qu’il soit prêt, puis ouvrir **Git Bash**. |
 
 ## 1. Récupérer la branche du frontend
 
