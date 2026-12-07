@@ -1,0 +1,114 @@
+/* Écrans du module authentification (connexion, inscription, paramètres, profil public). */
+
+/* Connexion / inscription : visuel à gauche (pas encore d'illustration : dégradé aux couleurs Zartist). */
+.visuel {
+  display: flex;
+  align-items: flex-end;
+  min-height: 16rem;
+  padding: 2rem var(--za-marge);
+  background:
+    radial-gradient(circle at 30% 20%, rgba(255, 255, 255, .18), transparent 45%),
+    linear-gradient(160deg, #2f6b55, var(--za-bandeau));
+}
+.accroche { margin: 0; color: white; font-size: clamp(1.75rem, 3vw, 2.5rem); font-weight: 650; }
+.formulaire { display: grid; gap: 1.1rem; }
+.lienDiscret { justify-self: end; font-size: .875rem; }
+.dejaConnecte { display: grid; gap: 1rem; justify-items: start; }
+
+/* Paramètres : menu à gauche, cartes à droite. */
+.parametres {
+  display: grid;
+  grid-template-columns: minmax(12rem, 16rem) minmax(0, 1fr);
+  gap: 1.5rem;
+  margin-top: 1.5rem;
+  align-items: start;
+}
+.menu { padding: 1.25rem; border-radius: 24px; background: var(--za-panneau); }
+.menu ul { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: .35rem; }
+.menu a { display: block; padding: .4rem .6rem; border-radius: var(--za-rayon); text-decoration: none; }
+.menu a:hover { background: var(--za-formulaire); }
+.menu a[aria-current="page"] { background: var(--za-action); color: white; }
+.identite { display: flex; align-items: center; gap: .75rem; overflow-wrap: anywhere; }
+.contenu { display: grid; gap: 1.5rem; min-width: 0; }
+.carte {
+  display: grid;
+  gap: 1rem;
+  padding: clamp(1.25rem, 2vw, 1.75rem);
+  border-radius: 24px;
+  border: 1px solid var(--za-bordure);
+  background: var(--za-formulaire);
+}
+.carte p { margin: 0; }
+.deuxColonnes { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem; }
+.groupe { display: grid; gap: .75rem; margin: 0; padding: 1rem; border: 1px solid var(--za-bordure); border-radius: var(--za-rayon); }
+.groupe legend { font-weight: 600; padding-inline: .25rem; }
+.ligneReseau { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .75rem; align-items: end; }
+.danger { background: #fbeeec; border-color: #e7b9b3; }
+.boutonDanger { background: var(--za-erreur); }
+.boutonDanger:hover { background: #7a241d; }
+
+.avatar {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--za-action);
+  color: white;
+  font-weight: 700;
+  font-size: 1.25rem;
+  border: 3px solid white;
+}
+
+/* Profil public. */
+.banniere {
+  display: block;
+  width: 100%;
+  height: clamp(7rem, 18vw, 12rem);
+  object-fit: cover;
+  border-radius: 24px;
+  background: linear-gradient(120deg, #2f6b55, var(--za-bandeau));
+}
+.entete { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 1rem 1.5rem; margin: -2.5rem 1.5rem 0; }
+.enteteTexte { flex: 1 1 16rem; display: grid; gap: .35rem; }
+.enteteTexte p { margin: 0; }
+.statut { font-style: italic; }
+.badges { display: flex; flex-wrap: wrap; gap: .5rem; }
+.profilCorps {
+  display: grid;
+  grid-template-columns: minmax(14rem, 22rem) minmax(0, 1fr);
+  gap: 1.5rem;
+  margin-top: 1.75rem;
+  align-items: start;
+}
+.description { white-space: pre-line; }
+.reseaux { margin: 0; padding-left: 1.1rem; display: grid; gap: .25rem; }
+.onglets { display: flex; gap: 1.5rem; margin-bottom: 1rem; }
+.onglet, .ongletActif {
+  padding: .25rem 0;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: var(--za-encre);
+  font-size: 1.25rem;
+  cursor: pointer;
+}
+.ongletActif { border-bottom-color: var(--za-action); font-weight: 650; }
+.chantier {
+  display: inline-block;
+  font-size: .8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: #7a5b00;
+  background: #fff3c4;
+  border-radius: 2rem;
+  padding: .25rem .75rem;
+}
+
+@media (max-width: 44rem) {
+  .parametres, .profilCorps { grid-template-columns: minmax(0, 1fr); }
+  .entete { margin-inline: .5rem; }
+}
